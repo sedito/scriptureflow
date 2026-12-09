@@ -1,0 +1,826 @@
+// ScriptureFlow - Electron main process
+const { app, BrowserWindow, ipcMain, protocol, net, screen, dialog, session, Menu, shell, safeStorage, desktopCapturer } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const { pathToFileURL } = require('url');
+
+// Development/testing: run with a separate profile folder.
+if (process.env.LW_USERDATA) app.setPath('userData', process.env.LW_USERDATA);
+else {
+  // ScriptureFlow was called LiveWord: keep using its data folder (songs, settings, media, Bibles)
+  const oldData = path.join(app.getPath('appData'), 'LiveWord');
+  if (!fs.existsSync(path.join(app.getPath('appData'), 'ScriptureFlow')) && fs.existsSync(oldData)) app.setPath('userData', oldData);
+}
+
+const SRC_DIR = path.join(__dirname, '..');                     // .../src
+const RES_DIR = app.isPackaged ? process.resourcesPath : path.join(__dirname, '..', '..', 'resources');
+const DATA_DIR = path.join(app.getPath('userData'), 'data');
+const MEDIA_DIR = path.join(app.getPath('userData'), 'media');
+const USER_BIBLE_DIR = path.join(app.getPath('userData'), 'bibles');
+const ORIGIN = 'app://liveword';
+const STORE_NAMES = new Set(['songs', 'themes', 'settings', 'schedule-current', 'media']);
+const { WhisperService } = require('./whisper');
+const whisper = new WhisperService(RES_DIR);
+const { AiService, CLAUDE_MODEL } = require('./ai');
+const ai = new AiService(DATA_DIR);
+const { Recorder } = require('./recorder');
+const { Streamer, SERVICES } = require('./streamer');
+const { Archive } = require('./archive');
+const { Backup, googleDriveFolders } = require('./backup');
+const { Updater } = require('./updater');
+const { Outputs, allDisplays } = require('./outputs');
+const { Remote } = require('./remote');
+const { setupBrowser } = require('./browser');
+// created when the app is ready (they need the Documents path)
+let recorder = null, streamer = null, archive = null, backup = null, updater = null;
+
+let controlWin = null;
+let outputs = null;          // projector / stage / stream output windows (outputs.js)
+let remote = null;           // phone remote web server (remote.js)
+let projectorState = null;   // last state sent to the projector (replayed when it opens)
+
+// The UI is served from app://liveword/ so the speech-model worker can fetch the model same-origin.
+protocol.registerSchemesAsPrivileged([{
+  scheme: 'app',
+  privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true }
+}]);
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (controlWin) { if (controlWin.isMinimized()) controlWin.restore(); controlWin.focus(); }
+  });
+}
+
+// ---------------------------------------------------------------- protocol
+function safeJoin(base, rel) {
+  const full = path.normalize(path.join(base, rel));
+  if (full !== base && !full.startsWith(base + path.sep)) return null;
+  return full;
+}
+
+function resolveAppPath(pathname) {
+  const rel = decodeURIComponent(pathname).replace(/^\/+/, '');
+  if (rel === 'vendor/vosk.js') return require.resolve('vosk-browser/dist/vosk.js');
+  if (rel.startsWith('models/')) return safeJoin(path.join(RES_DIR, 'models'), rel.slice(7));
+  if (rel.startsWith('bible/')) return safeJoin(path.join(RES_DIR, 'bible'), rel.slice(6));
+  if (rel.startsWith('media/')) return safeJoin(MEDIA_DIR, rel.slice(6));
+  if (rel.startsWith('userbible/')) return safeJoin(USER_BIBLE_DIR, rel.slice(10));
+  if (rel.startsWith('bench/') && process.env.LW_BENCH) return safeJoin(path.resolve(process.env.LW_BENCH), rel.slice(6));
+  return safeJoin(SRC_DIR, rel);
+}
+
+function registerAppProtocol() {
+  protocol.handle('app', async (request) => {
+    const url = new URL(request.url);
+    const file = resolveAppPath(url.pathname);
+    if (!file) return new Response('Forbidden', { status: 403 });
+    try {
+      const res = await net.fetch(pathToFileURL(file).toString(), { headers: request.headers });
+      return res;
+    } catch (e) {
+      return new Response('Not found', { status: 404 });
+    }
+  });
+}
+
+// ---------------------------------------------------------------- storage
+function storePath(name) { return path.join(DATA_DIR, name + '.json'); }
+
+function readJson(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
+}
+
+function writeJsonAtomic(file, data) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = file + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 1));
+  fs.renameSync(tmp, file);
+}
+
+ipcMain.handle('store:load', (_e, name) => {
+  if (!STORE_NAMES.has(name)) throw new Error('Unknown store ' + name);
+  return readJson(storePath(name), null);
+});
+
+ipcMain.handle('store:save', (_e, name, data) => {
+  if (!STORE_NAMES.has(name)) throw new Error('Unknown store ' + name);
+  writeJsonAtomic(storePath(name), data);
+  return true;
+});
+
+function recordingsRoot() {
+  const docs = app.getPath('documents');
+  const now = path.join(docs, 'ScriptureFlow', 'Recordings'), old = path.join(docs, 'LiveWord', 'Recordings');
+  return !fs.existsSync(now) && fs.existsSync(old) ? old : now;
+}
+
+// ---------------------------------------------------------------- files & dialogs
+const SCHEDULE_FILTER = [{ name: 'ScriptureFlow Schedule', extensions: ['lwschedule'] }];
+
+ipcMain.handle('schedule:saveAs', async (_e, schedule, currentPath) => {
+  let file = currentPath;
+  if (!file) {
+    const r = await dialog.showSaveDialog(controlWin, {
+      title: 'Save Schedule', filters: SCHEDULE_FILTER,
+      defaultPath: (schedule.name || 'Service') + '.lwschedule'
+    });
+    if (r.canceled || !r.filePath) return null;
+    file = r.filePath;
+  }
+  writeJsonAtomic(file, { format: 'liveword-schedule', version: 1, ...schedule });
+  return file;
+});
+
+ipcMain.handle('schedule:open', async () => {
+  const r = await dialog.showOpenDialog(controlWin, { title: 'Open Schedule', filters: SCHEDULE_FILTER, properties: ['openFile'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const data = readJson(r.filePaths[0], null);
+  if (!data || data.format !== 'liveword-schedule') throw new Error('Not a ScriptureFlow schedule file');
+  return { path: r.filePaths[0], schedule: data };
+});
+
+ipcMain.handle('songs:importText', async () => {
+  const r = await dialog.showOpenDialog(controlWin, {
+    title: 'Import Songs (plain text)', properties: ['openFile', 'multiSelections'],
+    filters: [{ name: 'Text files', extensions: ['txt'] }]
+  });
+  if (r.canceled) return [];
+  return r.filePaths.map(f => ({ name: path.basename(f, path.extname(f)), text: fs.readFileSync(f, 'utf8').replace(/^﻿/, '') }));
+});
+
+ipcMain.handle('songs:export', async (_e, songs) => {
+  const r = await dialog.showSaveDialog(controlWin, {
+    title: 'Export Song Library', defaultPath: 'ScriptureFlow Songs.json',
+    filters: [{ name: 'JSON', extensions: ['json'] }]
+  });
+  if (r.canceled || !r.filePath) return null;
+  writeJsonAtomic(r.filePath, { format: 'liveword-songs', version: 1, songs });
+  return r.filePath;
+});
+
+ipcMain.handle('songs:importLibrary', async () => {
+  const r = await dialog.showOpenDialog(controlWin, {
+    title: 'Import Song Library', properties: ['openFile'], filters: [{ name: 'JSON', extensions: ['json'] }]
+  });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const data = readJson(r.filePaths[0], null);
+  if (!data || data.format !== 'liveword-songs' || !Array.isArray(data.songs)) throw new Error('Not a ScriptureFlow song library');
+  return data.songs;
+});
+
+// Copy picked images/videos into the app's media folder and return their app:// URLs.
+const IMAGE_EXT = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'];
+const VIDEO_EXT = ['mp4', 'webm', 'mov', 'm4v', 'mkv', 'ogv'];
+
+// Content hash from the size and the first and last 4 MB, so large videos import quickly.
+function quickHash(file) {
+  const st = fs.statSync(file);
+  const h = crypto.createHash('sha1').update(String(st.size));
+  const fd = fs.openSync(file, 'r');
+  try {
+    const CH = 4 * 1024 * 1024;
+    const buf = Buffer.alloc(Math.min(CH, st.size));
+    fs.readSync(fd, buf, 0, buf.length, 0); h.update(buf);
+    if (st.size > CH) { fs.readSync(fd, buf, 0, buf.length, Math.max(CH, st.size - CH)); h.update(buf); }
+  } finally { fs.closeSync(fd); }
+  return h.digest('hex').slice(0, 16);
+}
+
+async function importMediaFile(src) {
+  const ext = path.extname(src).toLowerCase();
+  fs.mkdirSync(MEDIA_DIR, { recursive: true });
+  const name = quickHash(src) + ext;
+  const dest = path.join(MEDIA_DIR, name);
+  if (!fs.existsSync(dest)) await fs.promises.copyFile(src, dest);
+  const isVideo = VIDEO_EXT.includes(ext.slice(1));
+  return { url: `${ORIGIN}/media/${name}`, type: isVideo ? 'video' : 'image', name: path.basename(src, path.extname(src)) };
+}
+
+ipcMain.handle('media:pick', async () => {
+  const r = await dialog.showOpenDialog(controlWin, {
+    title: 'Choose Background', properties: ['openFile'],
+    filters: [{ name: 'Images & Videos', extensions: [...IMAGE_EXT, ...VIDEO_EXT] }]
+  });
+  if (r.canceled || !r.filePaths[0]) return null;
+  return importMediaFile(r.filePaths[0]);
+});
+
+ipcMain.handle('media:import', async (_e, kind) => {
+  const isVideo = kind === 'video';
+  const r = await dialog.showOpenDialog(controlWin, {
+    title: isVideo ? 'Import Videos' : 'Import Photos', properties: ['openFile', 'multiSelections'],
+    filters: [isVideo ? { name: 'Videos', extensions: VIDEO_EXT } : { name: 'Images', extensions: IMAGE_EXT }]
+  });
+  if (r.canceled) return [];
+  const out = [];
+  for (const f of r.filePaths) out.push(await importMediaFile(f));
+  return out;
+});
+
+// ---------------------------------------------------------------- song import (other programs)
+ipcMain.handle('songs:importFiles', async () => {
+  const { parseFile, EXTENSIONS } = require('./songimport');
+  // testing aid: LW_TEST_SONG_FILES='["a.pro6","b.osz"]' skips the file dialog
+  const r = process.env.LW_TEST_SONG_FILES ? { canceled: false, filePaths: JSON.parse(process.env.LW_TEST_SONG_FILES) } : await dialog.showOpenDialog(controlWin, {
+    title: 'Import Songs', properties: ['openFile', 'multiSelections'],
+    filters: [
+      { name: 'Song files', extensions: EXTENSIONS },
+      { name: 'EasyWorship (Songs.db, .ewsx)', extensions: ['db', 'ewsx'] },
+      { name: 'OpenLP (songs.sqlite, .osz, OpenLyrics .xml)', extensions: ['sqlite', 'osz', 'xml'] },
+      { name: 'ProPresenter (.pro, .pro6)', extensions: ['pro', 'pro6', 'pro5', 'pro4'] },
+      { name: 'Text (.txt)', extensions: ['txt'] },
+      { name: 'All files', extensions: ['*'] }
+    ]
+  });
+  if (r.canceled) return null;
+  const songs = [], errors = [];
+  for (const f of r.filePaths) {
+    try {
+      const list = parseFile(f);
+      for (const x of list) songs.push(Object.assign(x, { file: path.basename(f) }));
+      if (!list.length) errors.push({ file: path.basename(f), error: 'No songs found' });
+    } catch (e) {
+      errors.push({ file: path.basename(f), error: e.message });
+    }
+  }
+  return { songs, errors };
+});
+
+// ---------------------------------------------------------------- presentations (PowerPoint, PDF)
+// PDF bytes go to the control window, which draws each page with pdf.js; the pictures come back
+// here and are stored with the media.
+ipcMain.handle('present:check', () => {
+  const { findLibreOffice } = require('./present');
+  return { libreOffice: findLibreOffice() };
+});
+ipcMain.handle('present:pick', async () => {
+  const { OFFICE_EXT, convertToPdf } = require('./present');
+  // testing aid: LW_TEST_PRESENT_FILE=<path> skips the file dialog
+  const r = process.env.LW_TEST_PRESENT_FILE ? { canceled: false, filePaths: [process.env.LW_TEST_PRESENT_FILE] } : await dialog.showOpenDialog(controlWin, {
+    title: 'Import PowerPoint or PDF', properties: ['openFile'],
+    filters: [{ name: 'Presentations and PDF', extensions: ['pdf', ...OFFICE_EXT] }, { name: 'PDF', extensions: ['pdf'] },
+      { name: 'PowerPoint', extensions: OFFICE_EXT }]
+  });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const file = r.filePaths[0];
+  const name = path.basename(file, path.extname(file));
+  if (/\.pdf$/i.test(file)) return { name, pdf: fs.readFileSync(file) };
+  try {
+    return { name, pdf: await convertToPdf(file), converted: true };
+  } catch (e) {
+    if (e.code === 'NO_LIBREOFFICE') return { name, error: 'NO_LIBREOFFICE' };
+    throw e;
+  }
+});
+ipcMain.handle('present:savePage', (_e, id, index, png) => {
+  if (!/^[a-z0-9-]{4,40}$/i.test(String(id))) throw new Error('Bad presentation id');
+  const dir = path.join(MEDIA_DIR, 'presentations', id);
+  fs.mkdirSync(dir, { recursive: true });
+  const name = `page-${String(index + 1).padStart(3, '0')}.png`;
+  fs.writeFileSync(path.join(dir, name), Buffer.from(png));
+  return `${ORIGIN}/media/presentations/${id}/${name}`;
+});
+
+// ---------------------------------------------------------------- motion backgrounds library
+let backgrounds = null;
+function bgList() {
+  const l = backgrounds.list();
+  // is Chromium decoding video on the graphics card? ('enabled' = hardware)
+  try { l.videoDecode = app.getGPUFeatureStatus().video_decode; } catch { l.videoDecode = 'unknown'; }
+  return l;
+}
+function setupBackgrounds() {
+  const { Backgrounds } = require('./backgrounds');
+  backgrounds = new Backgrounds({
+    dataDir: DATA_DIR, mediaDir: MEDIA_DIR, origin: ORIGIN, ffmpeg: path.join(RES_DIR, 'ffmpeg', 'ffmpeg.exe'),
+    BrowserWindow, safeStorage, bggenUrl: ORIGIN + '/bggen/bggen.html'
+  });
+  backgrounds.on('changed', () => toControl('bg:changed', bgList()));
+}
+// the built-in loops are made once, in the background, but never while recording or streaming
+function makeBuiltinBackgrounds() {
+  const busy = (recorder && ['starting', 'recording', 'stopping'].includes(recorder.status().state)) ||
+    (streamer && !['idle', 'error', 'ended'].includes(streamer.status().state));
+  if (busy) return setTimeout(makeBuiltinBackgrounds, 60000).unref();
+  backgrounds.ensureBuiltins().catch(e => console.error('backgrounds', e));
+}
+const isFile = (p) => typeof p === 'string' && p.length < 1024 && fs.existsSync(p) && fs.statSync(p).isFile();
+ipcMain.handle('bg:list', () => bgList());
+ipcMain.handle('bg:import', (_e, paths, folder) => backgrounds.importFiles((Array.isArray(paths) ? paths : []).filter(isFile).slice(0, 100), folder));
+ipcMain.handle('bg:importDialog', async (_e, folder) => {
+  const r = await dialog.showOpenDialog(controlWin, {
+    title: 'Import Motion Backgrounds', properties: ['openFile', 'multiSelections'],
+    filters: [{ name: 'Videos (MP4, MOV)', extensions: ['mp4', 'mov', 'm4v', 'webm', 'mkv'] }]
+  });
+  if (r.canceled || !r.filePaths.length) return null;
+  return backgrounds.importFiles(r.filePaths, folder);
+});
+ipcMain.handle('bg:update', (_e, id, patch) => backgrounds.update(String(id), patch || {}));
+ipcMain.handle('bg:remove', (_e, id) => backgrounds.remove(String(id)));
+ipcMain.handle('bg:builtins', (_e, force) => { backgrounds.ensureBuiltins({ force: !!force }); return true; });
+ipcMain.handle('pexels:setKey', (_e, key) => backgrounds.setKey(key));
+ipcMain.handle('pexels:search', (_e, q, page) => backgrounds.pexelsSearch(q, page));
+ipcMain.handle('pexels:download', (_e, id, folder) => backgrounds.pexelsDownload(id, folder).then(x => x && x.id));
+
+// ---------------------------------------------------------------- phone remote
+function setupRemote() {
+  remote = new Remote();
+  remote.on('command', (c) => { if (controlWin && !controlWin.isDestroyed()) controlWin.webContents.send('remote:command', c); });
+  remote.on('phones', () => { if (controlWin && !controlWin.isDestroyed()) controlWin.webContents.send('remote:status', remote.status()); });
+  // pictures for the phones: the whole control window, or the projector output
+  remote.capture = async (kind) => {
+    let win = null;
+    if (kind === 'output') {
+      const w = outputs && outputs.windows.find(x => x.kind === 'projector' && !x.win.isDestroyed());
+      win = w && w.win;
+    } else win = controlWin;
+    if (!win || win.isDestroyed() || win.isMinimized()) return null;
+    let img = await win.webContents.capturePage();
+    if (img.isEmpty()) return null;
+    const max = kind === 'output' ? 960 : 1400;
+    if (img.getSize().width > max) img = img.resize({ width: max, quality: 'good' });
+    return img.toJPEG(kind === 'output' ? 70 : 65);
+  };
+}
+ipcMain.handle('remote:configure', async (_e, cfg) => {
+  cfg = cfg || {};
+  if (!cfg.enabled) { await remote.stop(); return remote.status(); }
+  return remote.start({ port: +cfg.port || 8090, pin: String(cfg.pin || '') });
+});
+ipcMain.handle('remote:status', () => remote.status());
+ipcMain.handle('remote:qr', (_e, url) => remote.qr(String(url)));
+
+// ---------------------------------------------------------------- Bible versions
+// Built-in versions live in resources/bible, imported ones in userData/bibles. Each file starts with
+// {"translation":"ABBR","name":"Full name", ...} so the list only reads the first bytes.
+function bibleHeader(file) {
+  const fd = fs.openSync(file, 'r');
+  const buf = Buffer.alloc(600);
+  const n = fs.readSync(fd, buf, 0, 600, 0);
+  fs.closeSync(fd);
+  const head = buf.toString('utf8', 0, n);
+  const t = /"translation"\s*:\s*"([^"]*)"/.exec(head), nm = /"name"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(head);
+  return { abbrev: t ? t[1] : path.basename(file, '.json').toUpperCase(), name: nm ? JSON.parse('"' + nm[1] + '"') : '' };
+}
+
+function listBibles() {
+  const out = [];
+  const scan = (dir, builtin) => {
+    if (!fs.existsSync(dir)) return;
+    for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
+      try {
+        const h = bibleHeader(path.join(dir, f));
+        if (out.some(b => b.abbrev === h.abbrev)) continue;
+        out.push({ ...h, builtin, file: f, url: `${ORIGIN}/${builtin ? 'bible' : 'userbible'}/${encodeURIComponent(f)}` });
+      } catch { /* unreadable file */ }
+    }
+  };
+  scan(path.join(RES_DIR, 'bible'), true);
+  scan(USER_BIBLE_DIR, false);
+  // KJV first, then alphabetical
+  return out.sort((a, b) => (a.abbrev === 'KJV' ? -1 : b.abbrev === 'KJV' ? 1 : a.abbrev.localeCompare(b.abbrev)));
+}
+
+const pendingBibles = new Map();   // token -> parsed Bible waiting for the operator to confirm
+
+ipcMain.handle('bible:list', () => listBibles());
+
+ipcMain.handle('bible:import', async () => {
+  const r = await dialog.showOpenDialog(controlWin, {
+    title: 'Import a Bible version', properties: ['openFile'],
+    filters: [
+      { name: 'Bible files', extensions: ['xml', 'xmm', 'osis', 'zef', 'json', 'txt', 'csv', 'tsv', 'sqlite3', 'sqlite', 'db', 'SQLite3'] },
+      { name: 'All files', extensions: ['*'] }
+    ]
+  });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const { parseBibleFile } = require('./bibleimport');
+  const parsed = parseBibleFile(r.filePaths[0]);
+  const token = crypto.randomBytes(8).toString('hex');
+  pendingBibles.set(token, parsed);
+  return { token, name: parsed.name, abbrev: parsed.abbrev, verses: parsed.verses, booksPresent: parsed.booksPresent, missing: parsed.missing, file: path.basename(r.filePaths[0]) };
+});
+
+ipcMain.handle('bible:install', (_e, token, abbrev, name, overwrite) => {
+  const parsed = pendingBibles.get(token);
+  if (!parsed) throw new Error('Import expired, please choose the file again');
+  abbrev = String(abbrev || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+  if (!abbrev) throw new Error('Enter a short name such as NIV');
+  const existing = listBibles().find(b => b.abbrev === abbrev);
+  if (existing && existing.builtin) throw new Error(`${abbrev} is a built-in version; choose another short name`);
+  if (existing && !overwrite) return { exists: true };
+  fs.mkdirSync(USER_BIBLE_DIR, { recursive: true });
+  const file = path.join(USER_BIBLE_DIR, abbrev.toLowerCase() + '.json');
+  writeJsonAtomic(file, { translation: abbrev, name: String(name || abbrev).slice(0, 120), books: parsed.books.map(b => ({ name: b.name, chapters: b.chapters })) });
+  pendingBibles.delete(token);
+  return { ok: true, abbrev };
+});
+
+ipcMain.handle('bible:remove', (_e, abbrev) => {
+  const b = listBibles().find(x => x.abbrev === abbrev && !x.builtin);
+  if (!b) throw new Error('Only imported versions can be removed');
+  fs.unlinkSync(path.join(USER_BIBLE_DIR, b.file));
+  return true;
+});
+
+ipcMain.handle('app:info', () => ({
+  version: app.getVersion(), dataDir: DATA_DIR, packaged: app.isPackaged,
+  modelUrl: `${ORIGIN}/models/vosk-model-small-en-us.tar.gz`,
+  modelPresent: fs.existsSync(path.join(RES_DIR, 'models', 'vosk-model-small-en-us.tar.gz')),
+  biblePresent: fs.existsSync(path.join(RES_DIR, 'bible', 'kjv.json')),
+  whisperPresent: whisper.available
+}));
+
+// ---------------------------------------------------------------- recording (FFmpeg in a child process)
+function setupRecorder() {
+  // LW_FFMPEG_CMD='["node.exe","scripts/fake-ffmpeg.js"]' swaps in a stand-in for testing
+  const cmd = process.env.LW_FFMPEG_CMD ? JSON.parse(process.env.LW_FFMPEG_CMD) : [path.join(RES_DIR, 'ffmpeg', 'ffmpeg.exe')];
+  recorder = new Recorder({
+    ffmpegPath: cmd[0], ffmpegPrefix: cmd.slice(1),
+    preload: path.join(__dirname, 'preload.js'),
+    origin: ORIGIN,
+    appVersion: app.getVersion(),
+    // Documents\ScriptureFlow\Recordings\YYYY-MM-DD, or the old Documents\LiveWord folder if it has recordings
+    // (LW_RECORDINGS_DIR overrides it for testing)
+    rootDir: process.env.LW_RECORDINGS_DIR || recordingsRoot()
+  });
+  recorder.lastState = projectorState;
+  recorder.on('status', st => toControl('rec:status', st));
+  setInterval(() => { if (recorder) recorder.idleTick(); }, 2000).unref();
+
+  streamer = new Streamer({
+    recorder, preload: path.join(__dirname, 'preload.js'), origin: ORIGIN,
+    keyFile: path.join(DATA_DIR, 'stream-keys.json')
+  });
+  streamer.lastState = projectorState;
+  streamer.on('status', st => toControl('stream:status', st));
+
+  archive = new Archive(recorder.rootDir);
+
+  backup = new Backup({
+    dataDir: DATA_DIR, mediaDir: MEDIA_DIR, bibleDir: USER_BIBLE_DIR, recordingsRoot: recorder.rootDir,
+    queueFile: path.join(DATA_DIR, 'backup-queue.json'), isBusy
+  });
+  backup.on('status', st => toControl('backup:status', st));
+  // after each service: queue its files, the schedules and the library for backup
+  recorder.on('finished', ({ files }) => {
+    const sched = readJson(storePath('schedule-current'), null);
+    backup.enqueueService({ files, schedulePath: sched && sched.path && fs.existsSync(sched.path) ? sched.path : null });
+  });
+
+  updater = new Updater({ isBusy });
+  updater.on('status', st => toControl('update:status', st));
+
+  const settings = readJson(storePath('settings'), {}) || {};
+  backup.configure(settings.backup || {});
+  updater.configure(settings.updates || {});
+}
+
+function isBusy() {
+  return (recorder && ['starting', 'settling', 'recording', 'stopping'].includes(recorder.state)) ||
+    (streamer && streamer.state !== 'idle' && streamer.state !== 'error');
+}
+
+function toControl(channel, data) {
+  if (controlWin && !controlWin.isDestroyed()) controlWin.webContents.send(channel, data);
+}
+
+// ---- streaming
+ipcMain.handle('stream:info', () => ({ status: streamer.status(), keys: streamer.hasKeys(), services: SERVICES }));
+ipcMain.handle('stream:setKey', (_e, id, key) => { streamer.setKey(String(id), key); return streamer.hasKeys(); });
+ipcMain.handle('stream:start', async (_e, opts) => {
+  try { return { ok: true, status: await streamer.start(opts || {}) }; }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('stream:stop', async () => ({ ok: true, status: await streamer.stop() }));
+
+// ---- live captions from the speech engine
+ipcMain.on('captions:line', (_e, c) => {
+  try { recorder.addCaption(c); } catch { /* ignore */ }
+  try { streamer.caption(c); } catch { /* ignore */ }
+});
+ipcMain.on('captions:style', (_e, s) => { try { streamer.setCaptionStyle(s); } catch { /* ignore */ } });
+
+// ---- sermon archive
+ipcMain.handle('archive:list', (_e, query) => archive.list(query));
+ipcMain.handle('archive:get', (_e, file) => archive.get(file));
+ipcMain.handle('archive:update', (_e, file, fields) => archive.update(file, fields));
+ipcMain.handle('archive:open', (_e, file) => {
+  if (!archive.inside(file) || !fs.existsSync(file)) return 'Not found';
+  return shell.openPath(path.resolve(file));
+});
+
+// ---- backup
+ipcMain.handle('backup:status', () => backup.status());
+ipcMain.handle('backup:configure', (_e, cfg) => backup.configure(cfg));
+ipcMain.handle('backup:now', () => {
+  const sched = readJson(storePath('schedule-current'), null);
+  return backup.backupNow(sched && sched.path && fs.existsSync(sched.path) ? sched.path : null);
+});
+ipcMain.handle('backup:pickFolder', async () => {
+  const r = await dialog.showOpenDialog(controlWin, { title: 'Choose the backup folder (a NAS, network share or Google Drive folder)', properties: ['openDirectory', 'createDirectory'] });
+  return r.canceled ? null : r.filePaths[0];
+});
+ipcMain.handle('backup:driveFolders', () => googleDriveFolders());
+
+// ---- crash recovery: the control window saves its state every few seconds; a normal close marks it clean
+const SESSION_FILE = () => path.join(DATA_DIR, 'session.json');
+ipcMain.handle('session:load', () => {
+  const s = readJson(SESSION_FILE(), null);
+  return s ? { session: s, crashed: s.clean === false } : { session: null, crashed: false };
+});
+ipcMain.on('session:save', (_e, s) => {
+  if (!s || typeof s !== 'object') return;
+  try { writeJsonAtomic(SESSION_FILE(), Object.assign({}, s, { clean: false, savedAt: Date.now() })); } catch { /* next time */ }
+});
+function markSessionClean() {
+  const s = readJson(SESSION_FILE(), null);
+  if (s) { try { writeJsonAtomic(SESSION_FILE(), Object.assign(s, { clean: true })); } catch { /* ignore */ } }
+}
+
+// ---- updates
+ipcMain.handle('update:configure', (_e, cfg) => updater.configure(cfg));
+ipcMain.handle('update:check', () => updater.check(true));
+ipcMain.handle('update:install', () => { updater.install(); return true; });
+ipcMain.handle('rec:info', () => ({ available: recorder.available(), status: recorder.status(), rootDir: recorder.rootDir }));
+ipcMain.handle('rec:encoder', () => recorder.detectEncoder());
+ipcMain.handle('rec:disk', (_e, opts) => recorder.diskInfo(opts || {}));
+ipcMain.handle('rec:start', async (_e, opts) => {
+  try { return { ok: true, status: await recorder.start(opts || {}) }; }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('rec:stop', async () => {
+  try { return { ok: true, status: await recorder.stop() }; }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.on('rec:audio', (_e, buf) => {
+  // the mixer audio feeds both the recording and the stream
+  if (recorder) { try { recorder.writeAudio(buf); } catch { /* recorder reports */ } }
+  if (streamer) { try { streamer.writeAudio(Buffer.from(buf)); } catch { /* streamer reports */ } }
+});
+ipcMain.handle('rec:openFolder', (_e, which) => {
+  const dir = which === 'root' ? recorder.rootDir : (recorder.dir || recorder.folderFor());
+  fs.mkdirSync(dir, { recursive: true });
+  return shell.openPath(dir);
+});
+ipcMain.handle('rec:showFile', (_e, file) => {
+  // only files inside the recordings folder
+  const full = path.resolve(String(file || ''));
+  if (full.startsWith(path.resolve(recorder.rootDir) + path.sep) && fs.existsSync(full)) shell.showItemInFolder(full);
+});
+
+// ---------------------------------------------------------------- whisper speech engine
+ipcMain.handle('whisper:start', async () => { await whisper.start(); return true; });
+ipcMain.handle('whisper:stop', () => { whisper.stop(); return true; });
+ipcMain.handle('whisper:transcribe', (_e, pcm, prompt) => whisper.transcribe(pcm, prompt));
+app.on('will-quit', () => whisper.stop());
+
+// ---------------------------------------------------------------- optional AI verse finder
+ipcMain.handle('ai:status', () => ({ hasKey: ai.hasKey(), model: CLAUDE_MODEL }));
+ipcMain.handle('ai:setKey', (_e, key) => ai.setKey(key));
+ipcMain.handle('ai:find', (_e, opts) => ai.find(opts || {}));
+ipcMain.handle('ai:ollamaModels', (_e, url) => ai.ollamaModels(url));
+
+ipcMain.handle('app:openDataFolder', () => shell.openPath(app.getPath('userData')));
+
+// ---------------------------------------------------------------- displays
+function listDisplays() {
+  const primary = screen.getPrimaryDisplay();
+  return allDisplays().map((d, i) => ({
+    id: d.id,
+    label: `${i + 1}: ${d.label || 'Display'} (${d.size.width}×${d.size.height})${d.id === primary.id ? ' – primary' : ''}`,
+    primary: d.id === primary.id,
+    bounds: d.bounds
+  }));
+}
+
+ipcMain.handle('displays:list', () => listDisplays());
+
+// ---------------------------------------------------------------- outputs (projector, stage, stream)
+function setupOutputs() {
+  outputs = new Outputs({ origin: ORIGIN, preload: path.join(__dirname, 'preload.js') });
+  outputs.on('status', (st) => {
+    if (controlWin && !controlWin.isDestroyed()) {
+      controlWin.webContents.send('outputs:status', st);
+      controlWin.webContents.send('projector:status', { open: st.open });
+    }
+  });
+  outputs.on('shown', () => { if (controlWin && !controlWin.isDestroyed()) controlWin.focus(); });
+}
+
+// opts: {roles: {displayId: 'projector'|'stage'|'none'}, displayId (fallback projector), windowed}
+ipcMain.handle('projector:open', (_e, opts) => outputs.open(opts || {}));
+ipcMain.handle('projector:close', () => outputs.close());
+ipcMain.handle('outputs:status', () => outputs.status());
+ipcMain.handle('outputs:stream', (_e, cfg) => outputs.setStream(cfg || {}));
+ipcMain.on('projector:state', (_e, state) => {
+  projectorState = state;
+  try { outputs.sendState(state); } catch (e) { console.error('outputs', e); }
+  if (recorder) { try { recorder.stateChanged(state); } catch (e) { console.error('recorder', e); } }
+  if (streamer) { try { streamer.stateChanged(state); } catch (e) { console.error('streamer', e); } }
+  if (remote) { try { remote.setOutput(state); } catch (e) { console.error('remote', e); } }
+});
+// the stage display (confidence monitor): current/next slide, timer, message
+ipcMain.on('stage:state', (_e, st) => {
+  try { outputs.sendStage(st); } catch (e) { console.error('outputs', e); }
+  if (remote) { try { remote.setStage(st); } catch (e) { console.error('remote', e); } }
+});
+ipcMain.handle('stage:getState', () => outputs && outputs.stageState);
+// a media file that failed to load on an output: tell the operator, the output keeps running
+ipcMain.on('output:mediaError', (_e, info) => {
+  if (controlWin && !controlWin.isDestroyed()) controlWin.webContents.send('output:mediaError', info);
+});
+ipcMain.handle('projector:getState', () => projectorState);
+// keys pressed while the output window has focus are forwarded to the control window
+ipcMain.on('projector:key', (_e, key) => {   // from projector, stage and stream windows
+  if (controlWin && !controlWin.isDestroyed()) controlWin.webContents.send('projector:key', key);
+});
+
+// ---------------------------------------------------------------- control window
+function createControlWindow() {
+  const settings = readJson(storePath('settings'), {}) || {};
+  const wb = settings.windowBounds;
+  controlWin = new BrowserWindow({
+    width: wb?.width || 1440,
+    height: wb?.height || 900,
+    x: wb?.x, y: wb?.y,
+    minWidth: 1100,
+    minHeight: 700,
+    title: 'ScriptureFlow',
+    backgroundColor: '#15171c',
+    show: false,
+    icon: app.isPackaged ? undefined : path.join(__dirname, '..', '..', 'build', 'icon.png'),
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      webviewTag: true,             // the Browser tab (locked down in browser.js)
+      backgroundThrottling: false   // keep speech recognition running when minimised
+    }
+  });
+  controlWin.setMenu(null);
+  if (settings.windowMaximized !== false) controlWin.maximize();
+  controlWin.loadURL(`${ORIGIN}/renderer/index.html`);
+  controlWin.once('ready-to-show', () => controlWin.show());
+  // if the page crashes, reload it: it reopens the schedule on the same slide (crash recovery)
+  controlWin.webContents.on('render-process-gone', (_e, d) => {
+    if (d.reason === 'clean-exit') return;
+    setTimeout(() => { if (controlWin && !controlWin.isDestroyed()) controlWin.loadURL(`${ORIGIN}/renderer/index.html`); }, 500);
+  });
+
+  controlWin.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown') return;
+    // F12 is the panic key (handled in the page); developer tools are Ctrl+Shift+I
+    if (input.control && input.shift && input.key.toLowerCase() === 'i') {
+      controlWin.webContents.toggleDevTools(); event.preventDefault();
+    } else if (input.control && input.key.toLowerCase() === 'r' && !app.isPackaged) {
+      controlWin.webContents.reload(); event.preventDefault();
+    }
+  });
+
+  controlWin.on('close', () => {
+    markSessionClean();
+    // remember window placement
+    try {
+      const s = readJson(storePath('settings'), {}) || {};
+      s.windowMaximized = controlWin.isMaximized();
+      if (!controlWin.isMaximized()) s.windowBounds = controlWin.getBounds();
+      writeJsonAtomic(storePath('settings'), s);
+    } catch { /* ignore */ }
+  });
+  controlWin.on('closed', () => {
+    controlWin = null;
+    if (outputs) outputs.shutdown();
+    if (remote) remote.stop();
+    if (backgrounds) backgrounds.stop();
+    // finish any recording (closes its hidden windows), then quit
+    const done = () => app.quit();
+    Promise.all([recorder && recorder.shutdown(), streamer && streamer.shutdown()]).then(done, done);
+  });
+
+  // Open external links in the default browser, never inside the app.
+  controlWin.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+}
+
+function setupPermissions() {
+  const ses = session.defaultSession;
+  const allowed = new Set(['media', 'audioCapture', 'mediaKeySystem', 'display-capture']);   // display-capture: desktop audio
+  ses.setPermissionRequestHandler((wc, permission, callback, details) => {
+    const fromApp = (details.requestingUrl || wc.getURL()).startsWith(ORIGIN);
+    callback(fromApp && allowed.has(permission));
+  });
+  ses.setPermissionCheckHandler((wc, permission, origin) => {
+    return (origin || '').startsWith(ORIGIN) && allowed.has(permission);
+  });
+  // Desktop audio: the control window asks for the screen with sound and gets the sound of
+  // everything playing on this computer (Windows loopback). The picture is a requirement of the
+  // API only; the window stops that track at once. No picker is shown, and only the app may ask.
+  ses.setDisplayMediaRequestHandler(async (request, callback) => {
+    try {
+      const fromApp = controlWin && !controlWin.isDestroyed() && request.frame && request.frame === controlWin.webContents.mainFrame;
+      if (!fromApp || !request.audioRequested) return callback({});
+      const [src] = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } });
+      if (!src) return callback({});
+      callback({ video: src, audio: 'loopback' });
+    } catch {
+      callback({});
+    }
+  }, { useSystemPicker: false });
+}
+
+app.whenReady().then(() => {
+  Menu.setApplicationMenu(null);
+  registerAppProtocol();
+  setupPermissions();
+  setupRecorder();
+  setupOutputs();
+  setupRemote();
+  setupBackgrounds();
+  setupBrowser({ getControlWin: () => controlWin, importMediaFile, IMAGE_EXT, VIDEO_EXT });
+  // make the built-in motion backgrounds a little after start-up (tests: only with LW_BGGEN=1)
+  if (!process.env.LW_SCREENSHOT || process.env.LW_BGGEN) setTimeout(makeBuiltinBackgrounds, process.env.LW_BGGEN ? 500 : 8000).unref();
+  createControlWindow();
+
+  const notifyDisplays = () => {
+    if (controlWin) controlWin.webContents.send('displays:changed', listDisplays());
+    clearTimeout(notifyDisplays.t);
+    notifyDisplays.t = setTimeout(() => outputs.displaysChanged(), 1500);   // reopen with the same roles
+  };
+  screen.on('display-added', notifyDisplays);
+  screen.on('display-removed', notifyDisplays);
+  screen.on('display-metrics-changed', notifyDisplays);
+
+  if (process.env.LW_SELFTEST) runSelfTest(process.env.LW_SELFTEST);
+  if (process.env.LW_SCREENSHOT) runScreenshot(process.env.LW_SCREENSHOT);
+  if (process.env.LW_BENCH) runBench(process.env.LW_BENCH);
+});
+
+// LW_SCREENSHOT=<folder> electron .  -> saves screenshots of the control and output windows.
+// LW_SCRIPT=<js> runs in the control window first (to set up a scene).
+function runScreenshot(dir) {
+  controlWin.webContents.on('console-message', (e) => { if (e.level === 'error' || e.level === 3) console.log('[renderer error]', e.message); });
+  controlWin.webContents.once('did-finish-load', async () => {
+    try {
+      await controlWin.webContents.executeJavaScript('window.LWReady');
+      if (process.env.LW_SCRIPT) await controlWin.webContents.executeJavaScript(process.env.LW_SCRIPT);
+      await new Promise(r => setTimeout(r, 2500));
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, 'control.png'), (await controlWin.webContents.capturePage()).toPNG());
+      const done = new Set();
+      for (const w of outputs.windows) {
+        const name = w.kind === 'stage' ? 'stage.png' : 'output.png';
+        if (w.win.isDestroyed() || done.has(name)) continue;
+        done.add(name);
+        fs.writeFileSync(path.join(dir, name), (await w.win.webContents.capturePage()).toPNG());
+      }
+      if (outputs.streamWin && !outputs.streamWin.isDestroyed()) {
+        fs.writeFileSync(path.join(dir, 'stream-output.png'), (await outputs.streamWin.webContents.capturePage()).toPNG());
+      }
+      console.log('SCREENSHOTS SAVED ' + dir);
+    } catch (e) { console.log('SCREENSHOT ERROR ' + e.message); }
+    app.exit(0);
+  });
+}
+
+app.on('window-all-closed', () => app.quit());
+
+// ---------------------------------------------------------------- self test (development aid)
+// LW_SELFTEST=<path to wav> electron .   -> runs the audio file through speech recognition
+// and verse detection, prints the result and exits.
+function runSelfTest(wavPath) {
+  const wavName = 'selftest' + path.extname(wavPath);
+  fs.mkdirSync(MEDIA_DIR, { recursive: true });
+  fs.copyFileSync(wavPath, path.join(MEDIA_DIR, wavName));
+  controlWin.webContents.on('console-message', (e) => {
+    if (e.message) console.log('[renderer]', e.message);
+  });
+  controlWin.webContents.once('did-finish-load', async () => {
+    try {
+      const result = await controlWin.webContents.executeJavaScript(`window.LWReady.then(() => window.LWDetect.selfTest('${ORIGIN}/media/${wavName}'))`);
+      console.log('SELFTEST RESULT ' + JSON.stringify(result, null, 2));
+    } catch (e) {
+      console.log('SELFTEST ERROR ' + e.message);
+    }
+    app.exit(0);
+  });
+}
+
+// LW_BENCH=<folder of audio clips> electron .  -> transcribes each clip and prints JSON results.
+function runBench(dir) {
+  const files = fs.readdirSync(dir).filter(f => /\.(wav|mp3)$/i.test(f)).sort();
+  controlWin.webContents.once('did-finish-load', async () => {
+    try {
+      const urls = files.map(f => `${ORIGIN}/bench/${encodeURIComponent(f)}`);
+      const result = await controlWin.webContents.executeJavaScript(
+        `window.LWReady.then(() => { window.LWDetect.configure({ engine: ${JSON.stringify(process.env.LW_ENGINE || 'whisper')} }); return window.LWDetect.bench(${JSON.stringify(urls)}); })`);
+      console.log('BENCH ' + JSON.stringify(result.map((r, i) => ({ file: files[i], ...r }))));
+    } catch (e) { console.log('BENCH ERROR ' + e.message); }
+    app.exit(0);
+  });
+}

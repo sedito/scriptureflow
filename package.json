@@ -1,0 +1,91 @@
+{
+  "name": "scriptureflow",
+  "productName": "ScriptureFlow",
+  "version": "1.8.0",
+  "description": "Church presentation software with live verse detection",
+  "main": "src/main/main.js",
+  "author": "ScriptureFlow",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "setup-assets": "node scripts/setup-assets.js",
+    "icon": "node scripts/make-icon.js",
+    "test": "node scripts/test-parser.js && node scripts/test-follow.js && node scripts/test-recorder.js && node scripts/test-services.js && node scripts/test-songimport.js",
+    "dist": "node scripts/setup-assets.js && electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "electron-updater": "^6.8.11",
+    "koffi": "^3.4.0",
+    "qrcode": "^1.5.4",
+    "vosk-browser": "^0.0.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "allowScripts": {
+    "electron@45.6.1": true
+  },
+  "build": {
+    "appId": "org.liveword.presenter",
+    "productName": "ScriptureFlow",
+    "copyright": "ScriptureFlow",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/bible",
+        "to": "bible"
+      },
+      {
+        "from": "resources/models",
+        "to": "models"
+      },
+      {
+        "from": "resources/whisper",
+        "to": "whisper"
+      },
+      {
+        "from": "resources/ffmpeg",
+        "to": "ffmpeg"
+      }
+    ],
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://example.invalid/liveword/"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ScriptureFlow",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "ScriptureFlow-Setup-${version}.exe"
+    }
+  }
+}

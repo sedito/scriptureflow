@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#15171c">
+  <title>ScriptureFlow Remote</title>
+  <link rel="stylesheet" href="remote.css">
+</head>
+<body>
+  <section id="login" hidden>
+    <div class="brand">✦ ScriptureFlow Remote</div>
+    <p class="hint">Enter the 4-digit PIN shown in ScriptureFlow (Settings ⚙ → Phone remote).</p>
+    <div class="pin" id="pin-dots"><span></span><span></span><span></span><span></span></div>
+    <div class="err" id="login-err"></div>
+    <div class="keypad" id="keypad">
+      <button>1</button><button>2</button><button>3</button>
+      <button>4</button><button>5</button><button>6</button>
+      <button>7</button><button>8</button><button>9</button>
+      <button class="ghost" data-k="clear">Clear</button><button>0</button><button class="ghost" data-k="back">⌫</button>
+    </div>
+  </section>
+
+  <section id="main" hidden>
+    <header>
+      <div class="brand">✦ <span id="sched-name">ScriptureFlow</span></div>
+      <div class="badges" id="badges"></div>
+      <div class="conn" id="conn" title="Connection"></div>
+    </header>
+    <div class="tabs" id="tabs"><button data-v="control" class="on">Control</button><button data-v="screen">Host screen</button></div>
+
+    <div id="view-screen" hidden>
+      <div class="shot-wrap" id="host-wrap"><img id="host-img" alt="The host's screen"></div>
+      <p class="hint" id="host-hint">The ScriptureFlow window on the PC, updated every second. Tap the picture to zoom; turn the phone sideways for a bigger view.</p>
+      <div class="nav">
+        <button class="big" id="btn-prev2">◀ Back</button>
+        <button class="big primary" id="btn-golive2">Go Live</button>
+        <button class="big" id="btn-next2">Next ▶</button>
+      </div>
+    </div>
+
+    <div id="view-control">
+    <div class="card output" id="out-card" hidden>
+      <div class="label">Live output <span class="muted">(what the congregation sees)</span></div>
+      <img id="out-img" alt="Live output">
+    </div>
+
+    <div class="card current">
+      <div class="label">Now <span id="cur-meta"></span></div>
+      <div class="slide" id="cur-text"></div>
+    </div>
+    <div class="card next">
+      <div class="label">Next <span id="next-meta"></span></div>
+      <div class="slide small" id="next-text"></div>
+    </div>
+
+    <div class="nav">
+      <button class="big" id="btn-prev">◀ Back</button>
+      <button class="big primary" id="btn-next">Next ▶</button>
+    </div>
+    <div class="row">
+      <button class="toggle" id="btn-black">Black</button>
+      <button class="toggle" id="btn-clear">Clear</button>
+    </div>
+
+    <div class="card live">
+      <div class="label">Live <span id="live-title" class="muted"></span></div>
+      <ul class="slides" id="live-slides"></ul>
+    </div>
+
+    <div class="card prev">
+      <div class="label">Preview <span id="prev-title" class="muted"></span></div>
+      <div class="row"><button class="primary" id="btn-golive">Go Live ▶</button></div>
+      <ul class="slides" id="prev-slides"></ul>
+    </div>
+
+    <div class="card">
+      <div class="label">Stage message <span id="msg-now" class="muted"></span></div>
+      <div class="row">
+        <input type="text" id="msg" maxlength="120" placeholder="e.g. 5 minutes left" enterkeyhint="send">
+      </div>
+      <div class="row quick" id="quick">
+        <button data-m="5 minutes left">5 min</button><button data-m="2 minutes left">2 min</button><button data-m="Please wrap up">Wrap up</button>
+      </div>
+      <div class="row">
+        <button class="primary" id="btn-msg">Show</button>
+        <button id="btn-msg-clear">Clear message</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Sermon timer <span id="timer-now" class="mono"></span></div>
+      <div class="row">
+        <button id="btn-t-start">Start</button><button id="btn-t-pause">Pause</button><button id="btn-t-reset">Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Schedule <span class="muted">(tap an item to show it)</span></div>
+      <ul id="schedule"></ul>
+    </div>
+    </div>
+    <div class="foot"><button class="ghost" id="btn-logout">Sign out</button></div>
+  </section>
+  <div id="toast" hidden></div>
+  <script src="remote.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+﻿.env
+node_modules/
+dist/
+out/
+release/
+.vite/
+*.log
+.DS_Store
+Thumbs.db

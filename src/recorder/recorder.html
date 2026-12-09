@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; font-src 'self' data:">
+  <title>ScriptureFlow Recorder</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    #out { position: absolute; inset: 0; }
+    #out video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+    /* live captions (stream): roll-up, newest line at the bottom */
+    #captions { position: absolute; visibility: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+      overflow: hidden; text-align: center; pointer-events: none; }
+    #captions > div { text-align: center; }
+    #captions span { background: rgba(0,0,0,.78); color: #fff; padding: .08em .4em;
+      font-family: "Segoe UI", sans-serif; font-weight: 600; box-decoration-break: clone; -webkit-box-decoration-break: clone; border-radius: .15em; }
+  </style>
+</head>
+<body>
+  <div id="out"></div>
+  <script src="../shared/render.js"></script>
+  <script src="recorder.js"></script>
+</body>
+</html>

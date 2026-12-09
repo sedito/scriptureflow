@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://images.pexels.com; media-src 'self' blob: mediastream:; font-src 'self' data:">
+  <title>ScriptureFlow</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ================= Toolbar ================= -->
+  <header class="toolbar">
+    <div class="brand"><span class="brand-mark">✦</span> ScriptureFlow</div>
+    <div class="tb-group menu-wrap">
+      <button id="btn-menu" title="Menu: schedule files, Clear text and Settings" aria-haspopup="true" aria-expanded="false">☰ Menu</button>
+      <div class="app-menu" id="app-menu" role="menu" hidden>
+        <button role="menuitem" id="btn-new-schedule">New schedule</button>
+        <button role="menuitem" id="btn-open-schedule">Open schedule…<kbd>Ctrl+O</kbd></button>
+        <button role="menuitem" id="btn-save-schedule">Save<kbd>Ctrl+S</kbd></button>
+        <button role="menuitem" id="btn-saveas-schedule">Save As…<kbd>Ctrl+Shift+S</kbd></button>
+        <div class="menu-sep"></div>
+        <button role="menuitemcheckbox" id="btn-clear" title="Hide the words but keep the background picture or video">Clear text (keep background)<kbd>C</kbd></button>
+        <div class="menu-sep"></div>
+        <button role="menuitem" id="btn-settings">Settings…</button>
+      </div>
+    </div>
+    <div class="tb-spacer"></div>
+    <div class="tb-group output-group">
+      <button id="btn-displays" title="Choose which display shows the slides (Projector) and which the confidence monitor (Stage); Stream output and NDI">Displays</button>
+      <button id="btn-projector" class="toggle" title="Turn the projector output window on or off">Output Off</button>
+      <div class="seg" id="seg-mode" title="Output mode">
+        <button data-mode="full" class="active" title="Full screen output">Full screen</button>
+        <button data-mode="lowerthird" title="Lower third over a transparent background, for OBS or vMix">Lower third</button>
+      </div>
+      <button id="btn-black" class="toggle danger" title="Black screen (B)">Black <kbd>B</kbd></button>
+      <button id="btn-panic" class="toggle danger panic-btn" title="Panic: show the logo (or black) on every output at once (F12). Press again to go back.">Panic <kbd>F12</kbd></button>
+      <button id="btn-remote" title="Phone remote: control ScriptureFlow from a phone on the church Wi-Fi">📱</button>
+    </div>
+    <div class="tb-group rec-group">
+      <button id="btn-rec" class="rec-btn" title="Start or stop recording (settings in the Record tab)"><span class="rec-icon"></span><span id="rec-label">Record</span></button>
+      <span class="rec-stats" id="rec-stats" hidden title="Recording: time, audio level (left/right) and CPU use of this PC">
+        <span class="rec-tcol"><span class="rec-timer" id="rec-timer" hidden>00:00:00</span><span class="rec-cpu-mini" id="rec-cpu-mini">CPU –</span></span>
+        <span class="mini-meter"><i id="rec-mini-l"></i></span><span class="mini-meter"><i id="rec-mini-r"></i></span>
+      </span>
+      <button id="btn-stream" class="stream-btn" title="Start or end the livestream (settings in the Stream tab)"><span class="stream-dot" id="stream-dot"></span><span id="stream-label">Go Live</span></button>
+      <span class="stream-health" id="stream-health" hidden></span>
+    </div>
+  </header>
+  <div class="rec-banner" id="rec-banner" hidden>
+    <span class="rec-banner-icon">⚠</span>
+    <span class="rec-banner-text" id="rec-banner-text"></span>
+    <span class="rec-banner-note">The output and verse detection are still running.</span>
+    <div class="tb-spacer"></div>
+    <button id="btn-rec-restart" class="primary">Restart recording</button>
+    <button id="btn-rec-folder">Open folder</button>
+    <button id="btn-rec-dismiss">Dismiss</button>
+  </div>
+
+  <!-- ================= Workspace ================= -->
+  <main class="workspace" id="workspace">
+    <section class="panel schedule-panel">
+      <div class="panel-head">
+        <span class="panel-title">Schedule</span>
+        <span class="schedule-name" id="schedule-name">Untitled</span>
+      </div>
+      <ul class="schedule-list" id="schedule-list"></ul>
+      <div class="panel-foot">
+        <button id="btn-sched-up" title="Move up">▲</button>
+        <button id="btn-sched-down" title="Move down">▼</button>
+        <button id="btn-sched-remove" title="Remove item (Delete)">✕</button>
+        <div class="tb-spacer"></div>
+        <button id="btn-sched-custom" title="Add a custom text slide">+ Text slide</button>
+      </div>
+    </section>
+
+    <section class="panel preview-panel">
+      <div class="panel-head">
+        <span class="panel-title preview-title">Preview</span>
+        <span class="item-title" id="preview-title"></span>
+        <div class="tb-spacer"></div>
+        <button id="btn-golive" class="primary" title="Send preview to Live (Enter)">Go Live ▶</button>
+      </div>
+      <ol class="slide-list" id="preview-slides"></ol>
+    </section>
+
+    <section class="panel live-panel">
+      <div class="panel-head">
+        <span class="panel-title live-title"><span class="live-dot"></span>Live</span>
+        <span class="item-title" id="live-title"></span>
+        <div class="tb-spacer"></div>
+        <span class="follow-ind" id="follow-ind">
+          <button id="btn-follow-toggle" class="small toggle" title="Follow mode: next verse, read-along and voice commands">Follow</button>
+          <span id="follow-label"></span>
+          <button id="btn-follow-lock" class="small toggle" title="Lock the followed passage">🔓</button>
+        </span>
+        <span class="media-ctl" id="live-media-ctl" hidden>
+          <button id="btn-vid-play" class="small" title="Play / pause the video">❚❚ Pause</button>
+          <button id="btn-vid-restart" class="small" title="Restart the video">⟲</button>
+          <button id="btn-vid-mute" class="small" title="Mute / unmute the video sound">🔊</button>
+        </span>
+        <span class="state-tags" id="live-tags"></span>
+      </div>
+      <ol class="slide-list" id="live-slides"></ol>
+      <div class="alert-strip" id="alert-strip" hidden>
+        <span class="lbl">ALERT</span><span class="txt" id="alert-strip-text"></span>
+        <button id="btn-alert-strip-stop" class="small live">Stop</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="splitter" id="splitter" title="Drag to resize"></div>
+
+  <!-- ================= Resources ================= -->
+  <section class="resources" id="resources">
+    <nav class="tabs" id="tabs">
+      <button data-tab="songs" class="active">Songs</button>
+      <button data-tab="scripture">Scriptures</button>
+      <button data-tab="detect">Verse Detection <span class="badge" id="detect-badge" hidden>0</span> <span class="rec-dot" id="detect-rec" hidden></span></button>
+      <button data-tab="themes">Themes</button>
+      <button data-tab="media">Media</button>
+      <button data-tab="alerts">Alerts <span class="rec-dot" id="alert-dot" hidden></span></button>
+      <button data-tab="stage">Stage <span class="rec-dot" id="stage-dot" hidden></span></button>
+      <button data-tab="timers">Timers</button>
+      <button data-tab="record">Record <span class="rec-dot" id="record-dot" hidden></span></button>
+      <button data-tab="stream">Stream <span class="rec-dot" id="stream-tab-dot" hidden></span></button>
+      <button data-tab="browser">Browser</button>
+    </nav>
+
+    <!-- Songs -->
+    <div class="tab-body" data-tab="songs">
+      <div class="col col-list">
+        <input type="search" id="song-search" placeholder="Search songs (title, author or lyrics)…">
+        <ul class="list" id="song-list"></ul>
+        <div class="list-foot" id="song-count"></div>
+      </div>
+      <div class="col col-detail">
+        <div class="detail-head"><span id="song-detail-title">Select a song</span></div>
+        <div class="song-slides" id="song-detail"></div>
+      </div>
+      <div class="col col-actions">
+        <button id="btn-song-preview" class="primary">Preview</button>
+        <button id="btn-song-schedule">Add to Schedule</button>
+        <button id="btn-song-live" class="live">Go Live</button>
+        <hr>
+        <button id="btn-song-new">New Song</button>
+        <button id="btn-song-edit">Edit</button>
+        <button id="btn-song-delete">Delete</button>
+        <hr>
+        <button id="btn-song-import" title="EasyWorship, OpenLP, ProPresenter or text files">Import Songs…</button>
+        <button id="btn-song-import-lib">Import Library</button>
+        <button id="btn-song-export">Export Library</button>
+      </div>
+    </div>
+
+    <!-- Scriptures -->
+    <div class="tab-body" data-tab="scripture" hidden>
+      <div class="col scr-side">
+        <div class="scr-side-title">Scriptures</div>
+        <ul class="list scr-versions" id="scr-versions"></ul>
+        <button class="scr-more" id="btn-bible-manage" title="Add, import or remove Bible versions">More available…</button>
+      </div>
+      <div class="col col-scripture">
+        <div class="scripture-bar">
+          <input type="search" id="scripture-input" autocomplete="off" spellcheck="false" placeholder="Type a book, a reference (Genesis 5:1, John 3:16-18) or words to search…">
+        </div>
+        <div class="scr-table-wrap" id="verse-list"></div>
+      </div>
+      <div class="col col-actions">
+        <div class="sel-ref" id="scripture-selection">No verses selected</div>
+        <button id="btn-scr-preview" class="primary">Preview</button>
+        <button id="btn-scr-schedule">Add to Schedule</button>
+        <button id="btn-scr-live" class="live">Go Live</button>
+        <hr>
+        <label class="field">Verses per slide
+          <select id="sel-verses-per-slide"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+        </label>
+        <p class="hint">Type “isa” and ScriptureFlow loads <b>Isaiah 1:1</b>; press → and type <b>40:31</b> to jump there. ↑ ↓ move verse by verse, Enter previews. Click a verse, Shift+click for a range, double-click to preview.</p>
+      </div>
+    </div>
+
+    <!-- Themes -->
+    <div class="tab-body" data-tab="themes" hidden>
+      <div class="col col-themes">
+        <div class="theme-grid" id="theme-grid"></div>
+      </div>
+      <div class="col col-actions">
+        <button id="btn-theme-new" class="primary">New Theme</button>
+        <button id="btn-theme-edit">Edit</button>
+        <button id="btn-theme-dup">Duplicate</button>
+        <button id="btn-theme-delete">Delete</button>
+        <hr>
+        <button id="btn-theme-songs">Default for Songs</button>
+        <button id="btn-theme-scripture">Default for Scripture</button>
+        <button id="btn-theme-apply">Apply to Schedule Item</button>
+      </div>
+    </div>
+
+    <!-- Media library -->
+    <!-- Motion backgrounds -->
+    <div class="tab-body bg-tab" data-tab="backgrounds" hidden>
+      <div class="media-bar">
+        <div class="seg" id="seg-media-bg">
+          <button data-k="image">Photos</button>
+          <button data-k="video">Videos</button>
+          <button data-k="camera">Cameras</button>
+          <button data-k="backgrounds" class="active">Backgrounds</button>
+        </div>
+      </div>
+      <div class="bg-row">
+      <div class="col bg-folders-col">
+        <ul class="list bg-folders" id="bg-folders"></ul>
+        <p class="hint" id="bg-gpu"></p>
+      </div>
+      <div class="col bg-main" id="bg-drop">
+        <div class="row">
+          <input type="search" id="bg-filter" placeholder="Filter by name" style="width:200px">
+          <div class="tb-spacer"></div>
+          <button id="bg-import" title="Add MP4 or MOV files (or drag them here)">Import…</button>
+          <button id="bg-get" class="primary" title="Search free motion backgrounds on Pexels">Get backgrounds…</button>
+        </div>
+        <div class="bg-jobs" id="bg-jobs" hidden></div>
+        <div class="bg-grid" id="bg-grid"></div>
+        <div class="bg-dropzone">Drop MP4 or MOV files to add them</div>
+      </div>
+      <div class="col bg-detail" id="bg-detail"></div>
+      </div>
+    </div>
+
+    <div class="tab-body" data-tab="media" hidden>
+      <div class="col col-media">
+        <div class="media-bar">
+          <div class="seg" id="seg-media">
+            <button data-k="image" class="active">Photos</button>
+            <button data-k="video">Videos</button>
+            <button data-k="camera">Cameras</button>
+            <button data-k="backgrounds">Backgrounds</button>
+          </div>
+          <input type="search" id="media-search" placeholder="Filter by name…">
+          <div class="tb-spacer"></div>
+          <span class="hint" id="media-count"></span>
+        </div>
+        <div class="media-grid" id="media-grid"></div>
+      </div>
+      <div class="col col-actions">
+        <div class="sel-ref" id="media-selection">Nothing selected</div>
+        <button id="btn-media-preview" class="primary">Preview</button>
+        <button id="btn-media-schedule">Add to Schedule</button>
+        <button id="btn-media-live" class="live">Go Live</button>
+        <hr>
+        <label class="field">Scaling
+          <select id="sel-media-fit"><option value="contain">Fit (whole picture)</option><option value="cover">Fill screen (crop)</option></select>
+        </label>
+        <label class="check" id="row-media-loop"><input type="checkbox" id="chk-media-loop"> <span>Loop video</span></label>
+        <hr>
+        <button id="btn-media-import">Import Photos…</button>
+        <button id="btn-media-remove">Remove</button>
+        <button id="btn-cam-refresh" hidden>⟳ Refresh cameras</button>
+        <button id="btn-present-import" title="Each slide or page becomes a picture in a presentation item in the schedule">Import PowerPoint / PDF…</button>
+        <p class="hint" id="media-hint">Ctrl+click or Shift+click to pick several photos for a slideshow.</p>
+      </div>
+    </div>
+
+    <!-- Stage display -->
+    <div class="tab-body" data-tab="stage" hidden>
+      <div class="col col-stage-ctl">
+        <div class="section-title">Sermon timer</div>
+        <div class="row">
+          <label class="field">Minutes<input type="number" id="st-min" min="1" max="300" value="30"></label>
+          <label class="field">Turns amber at (min left)<input type="number" id="st-warn" min="0" max="60" value="5"></label>
+          <div class="stage-timer" id="st-timer-show">30:00</div>
+        </div>
+        <div class="row">
+          <button id="st-start" class="primary">▶ Start</button><button id="st-pause">❚❚ Pause</button><button id="st-reset">⟲ Reset</button>
+          <button id="st-minus" title="One minute less">−1 min</button><button id="st-plus" title="One minute more">+1 min</button>
+        </div>
+        <div class="row">
+          <label class="field" style="flex:1">Where the timer shows (for the preacher)
+            <select id="st-onlive">
+              <option value="off">Stage display, at the top</option>
+              <option value="full">Stage display: timer only, full screen</option>
+              <option value="corner">Also in the corner of the live screen</option>
+            </select></label>
+        </div>
+        <div class="section-title">Message to the stage</div>
+        <div class="row">
+          <input type="text" id="st-msg" maxlength="120" placeholder="e.g. 5 minutes left" style="flex:1">
+          <button id="st-msg-send" class="primary">Show</button><button id="st-msg-clear">Clear</button>
+        </div>
+        <div class="row quick" id="st-quick">
+          <button data-m="5 minutes left">5 minutes left</button><button data-m="2 minutes left">2 minutes left</button>
+          <button data-m="Please wrap up">Please wrap up</button><button data-m="Next song coming">Next song coming</button>
+        </div>
+        <div class="section-title">Options</div>
+        <label class="check"><input type="checkbox" id="st-clock24"> 24-hour clock</label>
+        <label class="check"><input type="checkbox" id="st-shownext" checked> Show the next slide</label>
+        <p class="hint" id="st-hint"></p>
+      </div>
+      <div class="col col-stage-preview">
+        <div class="stage-preview" id="stage-preview"></div>
+      </div>
+    </div>
+
+    <!-- Countdown timers and announcement loops -->
+    <div class="tab-body" data-tab="timers" hidden>
+      <div class="col col-timer">
+        <div class="section-title">Countdown</div>
+        <label class="field">Text above the countdown<input type="text" id="cd-label" value="The service begins in"></label>
+        <div class="row cd-when">
+          <label class="check"><input type="radio" name="cd-mode" value="time" checked> Until</label><input type="time" id="cd-time" value="10:00">
+          <label class="check"><input type="radio" name="cd-mode" value="duration"> For</label><input type="number" id="cd-min" value="5" min="1" max="600" style="width:70px"> minutes
+        </div>
+        <label class="field">At zero, show<input type="text" id="cd-zero" value="Welcome!"></label>
+        <div class="row">
+          <label class="field">Background<select id="cd-bg"><option value="black">Black (full screen)</option><option value="theme">Theme background (picture or motion video)</option></select></label>
+          <label class="field">Theme<select id="cd-theme"></select></label>
+        </div>
+        <div class="row"><button id="cd-preview" class="primary">Preview</button><button id="cd-schedule">Add to Schedule</button><button id="cd-live" class="live">Go Live</button></div>
+      </div>
+      <div class="col col-loop">
+        <div class="section-title">Announcement loop <span class="hint">(slides advance by themselves)</span></div>
+        <div class="loop-photos" id="loop-photos"></div>
+        <label class="field">Text slides (a blank line between slides)<textarea id="loop-text" rows="3" placeholder="Youth camp sign-up closes Sunday&#10;&#10;Coffee and tea in the hall after the service"></textarea></label>
+        <div class="row">
+          <label class="field">Title<input type="text" id="loop-title" value="Announcements"></label>
+          <label class="field">Seconds per slide<input type="number" id="loop-sec" value="8" min="2" max="600" style="width:90px"></label>
+          <label class="check"><input type="checkbox" id="loop-loop" checked> Start again after the last slide</label>
+        </div>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="loop-cd"> Countdown in the corner until</label><input type="time" id="loop-cd-time" value="10:00">
+        </div>
+        <div class="row"><button id="loop-preview" class="primary">Preview</button><button id="loop-schedule">Add to Schedule</button><button id="loop-live" class="live">Go Live</button></div>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <div class="tab-body" data-tab="alerts" hidden>
+      <div class="col col-alert-edit">
+        <label class="field">Alert message (crawls across the live output)
+          <textarea id="alert-text" rows="3" placeholder="e.g. Will the parent of child number 24 please come to the children's church"></textarea>
+        </label>
+        <div class="row">
+          <button id="btn-alert-show" class="primary big">▶ Show Alert</button>
+          <button id="btn-alert-stop" class="live big">■ Stop</button>
+          <div class="tb-spacer"></div>
+          <button id="btn-alert-save">Save message</button>
+        </div>
+        <div class="detect-status" id="alert-status">No alert showing</div>
+      </div>
+      <div class="col col-alert-saved">
+        <div class="detail-head"><span>Saved messages</span></div>
+        <ul class="list" id="alert-saved"></ul>
+      </div>
+      <div class="col col-alert-opts">
+        <div class="form-grid">
+          <label class="field">Position
+            <select data-a="position"><option value="bottom">Bottom</option><option value="top">Top</option></select></label>
+          <label class="field">Speed
+            <select data-a="speed"><option value="110">Slow</option><option value="180">Normal</option><option value="280">Fast</option></select></label>
+          <label class="field">Repeat
+            <select data-a="repeat"><option value="1">Once</option><option value="2">2 times</option><option value="3">3 times</option><option value="5">5 times</option><option value="0">Until stopped</option></select></label>
+          <label class="field">Text size<input type="number" min="24" max="140" data-a="fontSize"></label>
+          <div class="field">Text colour<input type="color" data-a="color"></div>
+          <div class="field">Bar colour<input type="color" data-a="bg"></div>
+          <label class="field full">Bar opacity<input type="range" min="0" max="1" step="0.05" data-a="bgOpacity"></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recording -->
+    <div class="tab-body" data-tab="record" hidden>
+      <div class="col col-rec-cam">
+        <label class="field">Camera (webcam or HDMI/SDI capture card)
+          <div class="row">
+            <select id="sel-rec-cam"></select>
+            <button id="btn-rec-cam-refresh" title="Refresh devices">⟳</button>
+          </div>
+        </label>
+        <div class="rec-cam-tile" id="rec-cam-tile"><div class="rec-cam-empty">No camera</div></div>
+        <label class="check"><input type="checkbox" id="chk-lt-camera"> <span>Use this camera behind the <b>lower third</b> on the output (instead of the key colour)</span></label>
+      </div>
+      <div class="col col-rec-opts">
+        <div class="seg rec-mode" id="seg-rec-mode">
+          <button data-rmode="program" class="active" title="Camera with the live slide as a lower third, one file">Program</button>
+          <button data-rmode="iso" title="A clean camera file and a separate slides file">ISO</button>
+          <button data-rmode="audio" title="Sound only, MP3">Audio only</button>
+        </div>
+        <p class="hint" id="rec-mode-hint"></p>
+        <div class="rec-sound">
+        <div class="field"><span><b>Sound</b> for recording and streaming</span>
+          <div class="rec-src">
+            <span class="rec-src-name">Audio input</span>
+            <select id="sel-rec-audio" title="The mixer feed, an audio interface or a microphone"></select>
+          </div>
+          <div class="rec-src">
+            <span class="rec-src-name"></span>
+            <input type="range" id="rec-mic-gain" min="0" max="2" step="0.05" title="Audio input volume">
+            <span class="rec-src-val" id="rec-mic-gainv">100%</span>
+            <div class="meter rec-src-meter"><div class="meter-fill" id="rec-mic-level"></div></div>
+          </div>
+          <label class="check rec-src-check"><input type="checkbox" id="chk-rec-desktop"> <span><b>Desktop audio</b>: everything playing on this computer (videos, music, online calls)</span></label>
+          <div class="rec-src" id="rec-desk-row">
+            <span class="rec-src-name"></span>
+            <input type="range" id="rec-desk-gain" min="0" max="2" step="0.05" title="Desktop audio volume">
+            <span class="rec-src-val" id="rec-desk-gainv">100%</span>
+            <div class="meter rec-src-meter"><div class="meter-fill" id="rec-desk-level"></div></div>
+          </div>
+          <p class="hint" id="rec-desk-hint" hidden>Notification sounds are captured too: turn them off during the service. Use headphones, not speakers, if a microphone is also on, to avoid echo.</p>
+        </div>
+        <div class="rec-meters" title="The combined sound that is recorded and streamed">
+          <div class="rec-meter"><span>L</span><div class="meter"><div class="meter-fill" id="rec-level-l"></div></div></div>
+          <div class="rec-meter"><span>R</span><div class="meter"><div class="meter-fill" id="rec-level-r"></div></div></div>
+          <span class="rec-db" id="rec-db">– dB</span>
+        </div>
+        </div>
+        <div class="form-grid">
+          <label class="field">Service title<input type="text" id="rec-title" placeholder="e.g. Sunday Service – Walking by Faith"></label>
+          <label class="field">Preacher<input type="text" id="rec-preacher" placeholder="e.g. Pastor Ade" list="rec-preacher-list"><datalist id="rec-preacher-list"></datalist></label>
+          <label class="field" data-video>Quality
+            <select id="sel-rec-quality">
+              <option value="1920x1080@30">1080p, 30 fps</option>
+              <option value="1920x1080@25">1080p, 25 fps</option>
+              <option value="1280x720@30">720p, 30 fps</option>
+              <option value="1280x720@25">720p, 25 fps</option>
+            </select></label>
+          <label class="field" data-video>Video bitrate (Mbps)<input type="number" id="rec-mbps" min="2" max="50" step="1"></label>
+          <label class="field" data-iso>ISO slides file
+            <select id="sel-rec-iso"><option value="full">Full-screen slides</option><option value="lowerthird">Lower third on key colour</option></select></label>
+          <label class="field">A/V sync: audio delay (ms)<input type="number" id="rec-offset" min="-2000" max="2000" step="10" title="Positive delays the sound, negative makes it earlier"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="chk-rec-split"> <span>Start a new file every 30 minutes</span></label>
+        <label class="check" data-video><input type="checkbox" id="chk-rec-remux"> <span>Convert to MP4 (with chapters) after stopping</span></label>
+        <label class="check" data-video><input type="checkbox" id="chk-rec-delmkv"> <span>Delete the MKV once the MP4 is made</span></label>
+      </div>
+      <div class="col col-rec-status">
+        <button id="btn-rec-big" class="rec-big"><span class="rec-icon"></span><span id="rec-big-label">Start Recording</span></button>
+        <div class="rec-time" id="rec-time">00:00:00</div>
+        <div class="rec-stats">
+          <div><span>Encoder</span><b id="rec-encoder">–</b></div>
+          <div><span>CPU</span><b id="rec-cpu">–</b></div>
+          <div><span>Disk</span><b id="rec-disk">–</b></div>
+          <div><span>Frames</span><b id="rec-frames">–</b></div>
+        </div>
+        <div class="detect-status" id="rec-message">Ready</div>
+        <div class="rec-folder"><span id="rec-folder" title="Recordings folder"></span> <button class="small" id="btn-rec-open">Open folder</button></div>
+        <ul class="rec-files" id="rec-files"></ul>
+        <div class="rec-backup">
+        <div class="section-title">Auto-backup</div>
+        <label class="check"><input type="checkbox" id="chk-backup"> <span>After each service, back up the recordings, schedules and library</span></label>
+        <label class="field">Destination
+          <select id="sel-backup-target"><option value="folder">Folder or network share (NAS)</option><option value="gdrive">Google Drive (Google Drive for desktop)</option></select></label>
+        <label class="field">Folder
+          <div class="row"><input type="text" id="backup-folder" placeholder="e.g. \\NAS\Church or G:\My Drive" style="flex:1" spellcheck="false"><button id="btn-backup-pick">Choose…</button></div></label>
+        <label class="check"><input type="checkbox" id="chk-backup-media"> <span>Include photos, videos and backgrounds</span></label>
+        <div class="detect-status" id="backup-status">Off</div>
+        <div class="row"><button id="btn-backup-now">Back up everything now</button></div>
+        <p class="hint" id="backup-hint">If the destination is offline, the files wait in a queue and are copied when it is back, even after ScriptureFlow restarts.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Streaming -->
+    <div class="tab-body" data-tab="stream" hidden>
+      <div class="col col-stream-dest">
+        <label class="field">Stream to
+          <select id="sel-stream-service">
+            <option value="youtube">YouTube</option>
+            <option value="facebook">Facebook</option>
+            <option value="restream">Restream</option>
+            <option value="custom">Custom RTMP server</option>
+          </select></label>
+        <label class="field">Server<input type="text" id="stream-server" spellcheck="false"></label>
+        <label class="field">Stream key <span class="hint" id="stream-keystate"></span>
+          <div class="row"><input type="password" id="stream-key" placeholder="Paste the key (leave empty to keep the saved one)" style="flex:1" autocomplete="off"><button id="btn-stream-key-save">Save</button><button id="btn-stream-key-clear">Remove</button></div></label>
+        <p class="hint">Keys are stored encrypted for your Windows account and never shown again. The stream carries the <b>Program</b> picture: the camera chosen in the Record tab with the live slide as a lower third (or the output as shown, with no camera), and the sound chosen in the Record tab.</p>
+      </div>
+      <div class="col col-stream-opts">
+        <label class="field">Quality
+          <select id="sel-stream-quality">
+            <option value="1280x720@30:3000">720p, 30 fps · 3 Mbps (slower internet)</option>
+            <option value="1280x720@30:4500">720p, 30 fps · 4.5 Mbps</option>
+            <option value="1920x1080@30:4500">1080p, 30 fps · 4.5 Mbps</option>
+            <option value="1920x1080@30:6000">1080p, 30 fps · 6 Mbps</option>
+          </select></label>
+        <p class="hint">Your upload speed should be at least twice the stream bitrate.</p>
+        <div class="section-title">Sound</div>
+        <label class="check"><input type="checkbox" id="chk-stream-desktop"> <span><b>Desktop audio</b>: add everything playing on this computer (videos, music, online calls) to the mixer sound</span></label>
+        <p class="hint">The audio input and both volumes are set in the <b>Record</b> tab.</p>
+        <div class="section-title">Live captions</div>
+        <label class="check"><input type="checkbox" id="chk-captions"> <span>Show the sermon as subtitles on the stream (from the speech engine; Verse Detection must be listening)</span></label>
+        <div class="form-grid three">
+          <label class="field">Position<select id="sel-cap-pos"><option value="bottom">Bottom</option><option value="top">Top</option></select></label>
+          <label class="field">Text size<input type="number" id="cap-size" min="24" max="90" step="2"></label>
+          <label class="field">Lines<select id="sel-cap-lines"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+        </div>
+        <p class="hint">Recordings always get an .srt subtitle file with the transcript, whether or not captions are shown on the stream.</p>
+      </div>
+      <div class="col col-stream-status">
+        <button id="btn-stream-big" class="stream-big"><span class="stream-dot"></span><span id="stream-big-label">Go Live</span></button>
+        <div class="rec-time" id="stream-time">00:00:00</div>
+        <div class="rec-stats">
+          <div><span>Bitrate</span><b id="stream-kbps">–</b></div>
+          <div><span>Frames</span><b id="stream-fps">–</b></div>
+          <div><span>Dropped</span><b id="stream-drops">–</b></div>
+          <div><span>Encoder</span><b id="stream-encoder">–</b></div>
+        </div>
+        <div class="detect-status" id="stream-message">Not streaming</div>
+      </div>
+    </div>
+
+    <!-- Browser: quick web searches for songs, pictures and videos -->
+    <div class="tab-body browser-tab" data-tab="browser" hidden>
+      <div class="col col-browser">
+        <div class="row br-bar">
+          <button id="br-back" title="Back">◀</button><button id="br-fwd" title="Forward">▶</button><button id="br-reload" title="Reload">⟳</button>
+          <input type="search" id="br-q" placeholder="Search, or type a web address" spellcheck="false" style="flex:1">
+          <button class="primary" id="br-go">Search</button>
+        </div>
+        <div class="row br-quick" id="br-quick">
+          <span class="hint">Search for:</span>
+          <button data-s="web">Web</button><button data-s="lyrics">♪ Song lyrics</button><button data-s="images">🖼 Pictures</button>
+          <button data-s="youtube">▶ YouTube</button><button data-s="unsplash">Free photos</button><button data-s="pexels">Free videos</button>
+          <span style="flex:1"></span>
+          <button id="br-song" title="Select the lyrics on the page first">♪ New song from selection</button>
+        </div>
+        <div class="br-frame">
+          <webview id="br-view" partition="persist:sfbrowser" src="about:blank"></webview>
+          <div class="br-start" id="br-start">
+            <div class="brand-big">Find songs, pictures and videos</div>
+            <p>Type above and choose what to search for. Then:</p>
+            <ul>
+              <li><b>Lyrics</b>: select the words on the page and click <b>♪ New song from selection</b> (or right-click them).</li>
+              <li><b>Pictures and videos</b>: right-click one and choose <b>Add to Media</b>. Downloads from <b>Free photos</b> and <b>Free videos</b> go into Media too.</li>
+              <li>YouTube videos play here but can’t be downloaded.</li>
+            </ul>
+            <p class="hint">Check that you may use what you find (copyright, CCLI licence).</p>
+          </div>
+        </div>
+        <div class="hint" id="br-status"></div>
+      </div>
+    </div>
+
+    <!-- Verse detection -->
+    <div class="tab-body" data-tab="detect" hidden>
+      <div class="col col-detect-cfg">
+        <label class="field">Audio input (mixer feed)
+          <div class="row">
+            <select id="sel-mic"></select>
+            <button id="btn-mic-refresh" title="Refresh devices">⟳</button>
+          </div>
+        </label>
+        <label class="check"><input type="checkbox" id="chk-detect-desktop"> <span><b>Desktop audio</b>: also listen to everything playing on this computer (a sermon video, an online preacher)</span></label>
+        <label class="field">Speech engine
+          <select id="sel-engine">
+            <option value="whisper">Whisper (accurate, handles accents)</option>
+            <option value="vosk">Vosk (lighter, US accents only)</option>
+          </select>
+        </label>
+        <button id="btn-detect-toggle" class="primary big">▶ Start Listening</button>
+        <div class="meter"><div class="meter-fill" id="mic-level"></div></div>
+        <div class="detect-status" id="detect-status">Idle</div>
+        <label class="check"><input type="checkbox" id="chk-autolive"> <span><b>Auto-live</b>: send detected verses straight to the output</span></label>
+        <label class="check"><input type="checkbox" id="chk-followups"> <span>Follow-ups: “verse seventeen” uses the last book and chapter</span></label>
+        <div class="section-title">Follow mode</div>
+        <label class="check"><input type="checkbox" id="chk-follow"> <span><b>Follow the passage</b>: “next verse”, “previous verse”, “verse 18”, “next chapter”, “read on”</span></label>
+        <label class="check"><input type="checkbox" id="chk-readalong"> <span>Read-along: move to the next verse when the preacher starts reading it</span></label>
+        <label class="check"><input type="checkbox" id="chk-quotes"> <span>Quote search: suggest verses the preacher quotes without saying the reference</span></label>
+        <label class="check"><input type="checkbox" id="chk-voice-version"> <span><b>Bible version by voice</b>: “switch to the NIV”, “read it in the King James”, “John 3:16 in the ESV” (versions installed in the Scriptures tab)</span></label>
+        <p class="hint">Auto-live only applies to spoken references, voice commands and read-along. Quote matches and AI suggestions are never sent live automatically. Automation pauses for 10 s after you change the output yourself.</p>
+        <label class="check"><input type="checkbox" id="chk-focused"> <span>Focused vocabulary (Vosk only: listen just for references; experimental)</span></label>
+      </div>
+      <div class="col col-detect-queue">
+        <div class="detail-head">
+          <span>Detected references</span>
+          <div class="tb-spacer"></div>
+          <button id="btn-queue-clear" class="small">Clear</button>
+        </div>
+        <ul class="queue" id="detect-queue"></ul>
+      </div>
+      <div class="col col-detect-transcript">
+        <div class="detail-head"><span>Transcript</span><div class="tb-spacer"></div><button id="btn-transcript-clear" class="small">Clear</button></div>
+        <div class="transcript" id="transcript"><div class="partial" id="transcript-partial"></div></div>
+        <div class="test-row">
+          <input type="text" id="detect-test" placeholder="Test: type what the preacher might say, then Enter">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="modal-root"></div>
+  <div id="toasts"></div>
+
+  <script src="../shared/refparser.js"></script>
+  <script src="../shared/render.js"></script>
+  <script src="../shared/follow.js"></script>
+  <script src="../vendor/vosk.js"></script>
+  <script src="detection.js"></script>
+  <script src="recording.js"></script>
+  <script src="streaming.js"></script>
+  <script src="archive.js"></script>
+  <script src="../shared/stagerender.js"></script>
+  <script src="outputs.js"></script>
+  <script src="timers.js"></script>
+  <script src="importers.js"></script>
+  <script src="backgrounds.js"></script>
+  <script src="browser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
