@@ -32,8 +32,10 @@ const { Updater } = require('./updater');
 const { Outputs, allDisplays } = require('./outputs');
 const { Remote } = require('./remote');
 const { setupBrowser } = require('./browser');
+const { setupBibles } = require('./bibles');
 // created when the app is ready (they need the Documents path)
 let recorder = null, streamer = null, archive = null, backup = null, updater = null;
+let bibles = null;          // Bible Manager (src/main/bibles)
 
 let controlWin = null;
 let outputs = null;          // projector / stage / stream output windows (outputs.js)
@@ -249,6 +251,26 @@ ipcMain.handle('songs:importFiles', async () => {
   return { songs, errors };
 });
 
+// one-click EasyWorship import. With no argument it auto-detects installed libraries and returns
+// the candidates; given chosen candidates it parses them into the same { songs, errors } shape.
+ipcMain.handle('songs:easyworship', async (_e, chosen) => {
+  const { findEasyWorshipDatabases, parseEasyWorshipDb } = require('./songimport');
+  if (!Array.isArray(chosen)) return { candidates: findEasyWorshipDatabases() };
+  const songs = [], errors = [];
+  for (const c of chosen) {
+    if (!c || typeof c.songsFile !== 'string') continue;
+    const label = c.label || path.basename(path.dirname(c.songsFile));
+    try {
+      const list = parseEasyWorshipDb(c.songsFile);
+      for (const x of list) songs.push(Object.assign(x, { file: label }));
+      if (!list.length) errors.push({ file: label, error: 'No songs found' });
+    } catch (e) {
+      errors.push({ file: label, error: e.message });
+    }
+  }
+  return { songs, errors };
+});
+
 // ---------------------------------------------------------------- presentations (PowerPoint, PDF)
 // PDF bytes go to the control window, which draws each page with pdf.js; the pictures come back
 // here and are stored with the media.
@@ -374,12 +396,13 @@ function listBibles() {
       try {
         const h = bibleHeader(path.join(dir, f));
         if (out.some(b => b.abbrev === h.abbrev)) continue;
-        out.push({ ...h, builtin, file: f, url: `${ORIGIN}/${builtin ? 'bible' : 'userbible'}/${encodeURIComponent(f)}` });
+        out.push({ ...h, builtin, file: f, path: path.join(dir, f), url: `${ORIGIN}/${builtin ? 'bible' : 'userbible'}/${encodeURIComponent(f)}` });
       } catch { /* unreadable file */ }
     }
   };
-  scan(path.join(RES_DIR, 'bible'), true);
+  // a downloaded copy (e.g. WEB updated from eBible.org) takes the place of the built-in one
   scan(USER_BIBLE_DIR, false);
+  scan(path.join(RES_DIR, 'bible'), true);
   // KJV first, then alphabetical
   return out.sort((a, b) => (a.abbrev === 'KJV' ? -1 : b.abbrev === 'KJV' ? 1 : a.abbrev.localeCompare(b.abbrev)));
 }
@@ -390,21 +413,27 @@ ipcMain.handle('bible:list', () => listBibles());
 
 ipcMain.handle('bible:import', async () => {
   const r = await dialog.showOpenDialog(controlWin, {
-    title: 'Import a Bible version', properties: ['openFile'],
+    title: 'Import Bible versions', properties: ['openFile', 'multiSelections'],
     filters: [
-      { name: 'Bible files', extensions: ['xml', 'xmm', 'osis', 'zef', 'json', 'txt', 'csv', 'tsv', 'sqlite3', 'sqlite', 'db', 'SQLite3'] },
+      { name: 'Bible files', extensions: ['vpc', 'vps', 'usfm', 'sfm', 'zip', 'xml', 'xmm', 'osis', 'zef', 'json', 'txt', 'csv', 'tsv', 'sqlite3', 'sqlite', 'db', 'SQLite3'] },
       { name: 'All files', extensions: ['*'] }
     ]
   });
-  if (r.canceled || !r.filePaths[0]) return null;
+  if (r.canceled || !r.filePaths.length) return null;
   const { parseBibleFile } = require('./bibleimport');
-  const parsed = parseBibleFile(r.filePaths[0]);
-  const token = crypto.randomBytes(8).toString('hex');
-  pendingBibles.set(token, parsed);
-  return { token, name: parsed.name, abbrev: parsed.abbrev, verses: parsed.verses, booksPresent: parsed.booksPresent, missing: parsed.missing, file: path.basename(r.filePaths[0]) };
+  const items = r.filePaths.map(fp => {
+    const file = path.basename(fp);
+    try {
+      const parsed = parseBibleFile(fp);
+      const token = crypto.randomBytes(8).toString('hex');
+      pendingBibles.set(token, parsed);
+      return { token, name: parsed.name, abbrev: parsed.abbrev, verses: parsed.verses, booksPresent: parsed.booksPresent, missing: parsed.missing, file };
+    } catch (e) { return { file, error: e.message }; }
+  });
+  return { items };
 });
 
-ipcMain.handle('bible:install', (_e, token, abbrev, name, overwrite) => {
+ipcMain.handle('bible:install', (_e, token, abbrev, name, overwrite, extra) => {
   const parsed = pendingBibles.get(token);
   if (!parsed) throw new Error('Import expired, please choose the file again');
   abbrev = String(abbrev || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
@@ -416,15 +445,17 @@ ipcMain.handle('bible:install', (_e, token, abbrev, name, overwrite) => {
   const file = path.join(USER_BIBLE_DIR, abbrev.toLowerCase() + '.json');
   writeJsonAtomic(file, { translation: abbrev, name: String(name || abbrev).slice(0, 120), books: parsed.books.map(b => ({ name: b.name, chapters: b.chapters })) });
   pendingBibles.delete(token);
+  // licence statement, language, credit line and the Bible's own book names (USFM)
+  extra = extra || {};
+  if (bibles) bibles.setMeta(abbrev, {
+    source: 'imported', licensed: !!extra.licensed, language: String(extra.language || 'Other').slice(0, 40),
+    credit: String(extra.credit || abbrev).slice(0, 200), licence: String(extra.licence || '').slice(0, 4000),
+    bookNames: parsed.bookNames ? bibles.localNames(parsed.bookNames) : null, installedAt: Date.now()
+  });
   return { ok: true, abbrev };
 });
 
-ipcMain.handle('bible:remove', (_e, abbrev) => {
-  const b = listBibles().find(x => x.abbrev === abbrev && !x.builtin);
-  if (!b) throw new Error('Only imported versions can be removed');
-  fs.unlinkSync(path.join(USER_BIBLE_DIR, b.file));
-  return true;
-});
+ipcMain.handle('bible:remove', (_e, abbrev) => bibles.remove(String(abbrev)));
 
 ipcMain.handle('app:info', () => ({
   version: app.getVersion(), dataDir: DATA_DIR, packaged: app.isPackaged,
@@ -743,6 +774,15 @@ app.whenReady().then(() => {
   setupRemote();
   setupBackgrounds();
   setupBrowser({ getControlWin: () => controlWin, importMediaFile, IMAGE_EXT, VIDEO_EXT });
+  bibles = setupBibles({
+    ipcMain, dataDir: DATA_DIR, userBibleDir: USER_BIBLE_DIR, resDir: RES_DIR, safeStorage, writeJsonAtomic,
+    listLocalFiles: listBibles, fetch: (u, o) => net.fetch(u, o),
+    // development: API.Bible settings may come from .env (never packaged; Settings override it)
+    envFile: app.isPackaged ? null : path.join(__dirname, '..', '..', '.env'),
+    notify: (ch, data) => { if (controlWin && !controlWin.isDestroyed()) controlWin.webContents.send(ch, data); },
+    controlHwnd: () => { try { return controlWin ? controlWin.getNativeWindowHandle().readBigUInt64LE(0).toString() : 0; } catch { return 0; } },
+    refocus: () => { if (controlWin && !controlWin.isDestroyed()) { controlWin.show(); controlWin.focus(); } }
+  });
   // make the built-in motion backgrounds a little after start-up (tests: only with LW_BGGEN=1)
   if (!process.env.LW_SCREENSHOT || process.env.LW_BGGEN) setTimeout(makeBuiltinBackgrounds, process.env.LW_BGGEN ? 500 : 8000).unref();
   createControlWindow();

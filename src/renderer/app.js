@@ -39,7 +39,7 @@
     panic: { mode: 'black', logoUrl: '' },
     updates: { enabled: true, url: '', notSunday: true },
     outputs: { roles: {}, stream: { window: false, ndi: false, background: 'green', ndiName: 'ScriptureFlow', size: '1920x1080' } },
-    stage: { clock24: false, showNext: true, minutes: 30, warnMinutes: 5 },
+    stage: { clock24: false, showNext: true, minutes: 30, warnMinutes: 5, scriptureLook: '' },
     remote: { enabled: false, pin: '', port: 8090, address: '' },
     follow: { enabled: true, readAlong: true, quotes: true },
     ai: { enabled: false, provider: 'claude', ollamaUrl: 'http://localhost:11434', ollamaModel: 'llama3.1', minInterval: 5 },
@@ -74,7 +74,7 @@
   const saveThemes = debounce(() => lw.save('themes', S.themes), 300);
   const saveSettings = debounce(() => lw.save('settings', Object.assign({}, S.settingsRaw, S.settings)), 300);
   const saveCurrentSchedule = debounce(() => lw.save('schedule-current', {
-    name: S.schedule.name, path: S.schedule.path, items: S.schedule.items, dirty: S.schedule.dirty
+    name: S.schedule.name, path: S.schedule.path, items: itemsForSave(S.schedule.items), dirty: S.schedule.dirty
   }), 400);
 
   // ============================================================ toasts & modals
@@ -157,29 +157,60 @@
     return ch ? ch[verse - 1] : '';
   }
 
-  function scriptureSlides(ref, perSlide) {
+  // the small credit line on slides (a modern version's copyright notice; the KJV needs none)
+  function creditFor(version) {
+    const b = bibleInfo(version);
+    const c = b && b.credit ? String(b.credit) : '';
+    return c && c !== version ? c : '';
+  }
+
+  // themeId: the item's own theme, whose second version (dual display) is added to each slide
+  function scriptureSlides(ref, perSlide, themeId) {
     let version = ref.version || currentVersion();
     let bible = S.bibleCache[version] || S.bible;
+    if (bible.source === 'easyworship') {
+      // licensed inside EasyWorship: ScriptureFlow sends it the reference and never holds the text
+      return [{ verses: [], text: '', ref: RefParser.formatRef(ref.book, ref.chapter, ref.verse, ref.verseEnd) + ' (' + version + ')', label: 'EW', note: 'EasyWorship · ' + version, ew: true }];
+    }
     let ch = bible.books[ref.book] && bible.books[ref.book].chapters[ref.chapter - 1];
-    if (!ch || !ch.length) {
+    if (!bible.virtual && (!ch || !ch.length)) {
       // this version lacks the passage (e.g. an imported New Testament): fall back to the KJV
       version = 'KJV'; bible = S.bibleCache.KJV || S.bible;
       ch = bible.books[ref.book].chapters[ref.chapter - 1] || [];
     }
+    ch = ch || [];
     const start = ref.verse || 1;
-    const end = ref.verse ? (ref.verseEnd || ref.verse) : ch.length;
+    const end = ref.verse ? Math.min(ref.verseEnd || ref.verse, ch.length || 999) : ch.length;
     perSlide = Math.max(1, perSlide || 1);
+    // dual display: the theme's second version, when it is loaded
+    const theme = themeFor({ type: 'scripture', themeId: themeId || null });
+    const v2 = theme.dualVersion && theme.dualVersion !== version ? theme.dualVersion : '';
+    const b2 = v2 && S.bibleCache[v2] && S.bibleCache[v2].source !== 'easyworship' ? S.bibleCache[v2] : null;
+    const ch2 = b2 && b2.books[ref.book] ? b2.books[ref.book].chapters[ref.chapter - 1] || [] : null;
+    const credit = [creditFor(version), b2 ? creditFor(v2) : ''].filter(Boolean).join(' · ');
+    const failed = bible.virtual && bible.failed && bible.failed.has(ref.book + '|' + ref.chapter);
     const slides = [];
     for (let v = start; v <= end; v += perSlide) {
       const last = Math.min(end, v + perSlide - 1);
-      const verses = [];
-      for (let n = v; n <= last; n++) if (ch[n - 1]) verses.push({ n, text: ch[n - 1] });
-      if (!verses.length) continue;   // verse not in this translation (e.g. Matthew 17:21 in modern versions)
+      const verses = [], verses2 = [];
+      for (let n = v; n <= last; n++) {
+        if (ch[n - 1]) verses.push({ n, text: ch[n - 1] });
+        if (ch2 && ch2[n - 1]) verses2.push({ n, text: ch2[n - 1] });
+      }
       const label = RefParser.formatRef(ref.book, ref.chapter, v, last);
-      slides.push({
-        verses, ref: label + ' (' + version + ')', label: v === last ? 'v' + v : `v${v}-${last}`,
+      const slabel = v === last ? 'v' + v : `v${v}-${last}`;
+      if (!verses.length) {
+        // an API.Bible passage not fetched yet: blank on the screens, "Needs internet" for the operator
+        if (bible.virtual) slides.push({ verses: [], text: '', ref: label + ' (' + version + ')', label: slabel, pending: true, note: failed ? 'Needs internet' : 'Loading…' });
+        continue;   // verse not in this translation (e.g. Matthew 17:21 in modern versions)
+      }
+      const s = {
+        verses, ref: label + ' (' + version + (verses2.length ? ' · ' + v2 : '') + ')', label: slabel,
         text: verses.map(x => x.n + ' ' + x.text).join(' ')
-      });
+      };
+      if (verses2.length) s.verses2 = verses2;
+      if (credit) s.credit = credit;
+      slides.push(s);
     }
     if (!slides.length) slides.push({ verses: [], text: '', ref: RefParser.formatRef(ref.book, ref.chapter, ref.verse, ref.verseEnd) + ' (' + version + ')', label: '—' });
     return slides;
@@ -192,13 +223,95 @@
   function makeScriptureItem(ref) {
     const r = { book: ref.book, chapter: ref.chapter, verse: ref.verse || null, verseEnd: ref.verseEnd || null, version: ref.version || currentVersion() };
     const vb = S.bibleCache[r.version];
-    const has = vb && vb.books[r.book] && vb.books[r.book].chapters[r.chapter - 1] && vb.books[r.book].chapters[r.chapter - 1].length;
+    const has = vb && (vb.virtual || (vb.books[r.book] && vb.books[r.book].chapters[r.chapter - 1] && vb.books[r.book].chapters[r.chapter - 1].length));
     if (!has && S.bibleCache.KJV) r.version = 'KJV';   // passage not in this version
-    return {
+    const item = {
       id: uid(), type: 'scripture', ref: r,
       title: RefParser.formatRef(r.book, r.chapter, r.verse, r.verseEnd) + ' (' + r.version + ')',
       slides: scriptureSlides(r, S.settings.versesPerSlide), themeId: null
     };
+    ensureItem(item);
+    return item;
+  }
+
+  // ---- online versions (API.Bible): text arrives after the item is made; fetch it, then rebuild
+  const fetching = new Map();
+  const ipcError = (e) => String((e && e.message) || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+  const offlineSaid = new Map();
+  function noteOffline(abbrev, msg) {
+    const t = offlineSaid.get(abbrev);
+    if (t && Date.now() - t < 60000) return;
+    offlineSaid.set(abbrev, Date.now());
+    toast(abbrev + ': ' + msg, 'error');     // the operator only: the screens stay blank
+  }
+  function ensurePassage(abbrev, ref) {
+    const vb = S.bibleCache[abbrev];
+    if (!vb || vb.source !== 'api') return Promise.resolve('have');
+    const ch = vb.books[ref.book] && vb.books[ref.book].chapters[ref.chapter - 1];
+    if (!ch || !ch.length) return Promise.resolve('have');
+    const first = ref.verse || 1, last = ref.verse ? Math.min(ref.verseEnd || ref.verse, ch.length) : ch.length;
+    let missing = false;
+    for (let v = first; v <= last; v++) if (!ch[v - 1]) { missing = true; break; }
+    if (!missing) return Promise.resolve('have');
+    // the whole chapter is on its way (the verse table asked for it): wait for that one
+    const chapterKey = [abbrev, ref.book, ref.chapter, '', ''].join('|');
+    if (ref.verse && fetching.has(chapterKey)) return fetching.get(chapterKey).then(() => ensurePassage(abbrev, ref));
+    const q = { book: ref.book, chapter: ref.chapter, verse: ref.verse || null, verseEnd: ref.verse ? (ref.verseEnd || null) : null };
+    const k = [abbrev, q.book, q.chapter, q.verse || '', q.verseEnd || ''].join('|');
+    if (fetching.has(k)) return fetching.get(k);
+    const fk = ref.book + '|' + ref.chapter;
+    const p = lw.biblesPassage(abbrev, q).then(r => {
+      for (const v of (r && r.verses) || []) if (v.verse >= 1 && v.verse <= ch.length) ch[v.verse - 1] = v.text;
+      if (r && r.stale && r.error) noteOffline(abbrev, r.error);
+      if (r && r.verses && r.verses.length) vb.failed.delete(fk); else vb.failed.add(fk);
+      return 'fetched';
+    }, e => { vb.failed.add(fk); noteOffline(abbrev, 'Needs internet: ' + ipcError(e)); return 'failed'; })
+      .finally(() => { fetching.delete(k); fillVerseRows(abbrev, ref.book, ref.chapter); });
+    fetching.set(k, p);
+    return p;
+  }
+  // fetch what an item needs (its version and the theme's second version), then rebuild its slides
+  async function ensureItem(item) {
+    if (!item || item.type !== 'scripture' || !item.ref) return;
+    const theme = themeFor(item);
+    const vs = [item.ref.version, theme.dualVersion].filter((v, i, a) => v && a.indexOf(v) === i && bibleInfo(v));
+    let changed = false;
+    for (const v of vs) {
+      if (!S.bibleCache[v]) { try { await loadBible(v); changed = true; } catch { continue; } }
+      if ((await ensurePassage(v, item.ref)) !== 'have') changed = true;
+    }
+    if (changed) rebuildScripture(item);
+  }
+  function rebuildScripture(item) {
+    if (!item || item.type !== 'scripture' || !item.ref) return;
+    if (!S.bibleCache[item.ref.version] && bibleInfo(item.ref.version)) return;   // ensureItem loads it, then rebuilds
+    item.slides = scriptureSlides(item.ref, S.settings.versesPerSlide, item.themeId);
+    if (S.preview.item === item) { S.preview.index = Math.max(0, Math.min(S.preview.index, item.slides.length - 1)); renderPreview(); }
+    if (S.live.item === item) { S.live.index = Math.max(0, Math.min(S.live.index, item.slides.length - 1)); renderLive(); }
+    else if (S.schedule.items.includes(item)) renderSchedule();
+  }
+  // after a theme, version or schedule change: every scripture item in the schedule, Preview and Live
+  function refreshScriptureItems() {
+    new Set([...S.schedule.items, S.preview.item, S.live.item].filter(it => it && it.type === 'scripture' && it.ref))
+      .forEach(it => { rebuildScripture(it); ensureItem(it); });
+  }
+  const isApiVersion = (v) => { const b = bibleInfo(v); return !!(b && b.source === 'api'); };
+  // API.Bible text is kept only in its 30-day cache: saved schedules hold the reference, not the words
+  function itemsForSave(items) {
+    return items.map(it => {
+      if (!it || it.type !== 'scripture' || !it.ref) return it;
+      if (!isApiVersion(it.ref.version) && !isApiVersion(themeFor(it).dualVersion)) return it;
+      return Object.assign({}, it, { slides: it.slides.map(s => ({ ref: s.ref, label: s.label, verses: [], text: '', pending: true })) });
+    });
+  }
+  async function sendToEasyWorship(item) {
+    const r0 = item.ref, label = RefParser.formatRef(r0.book, r0.chapter, r0.verse, r0.verseEnd);
+    toast(`Sending ${label} ${r0.version} to EasyWorship…`);
+    let r;
+    try { r = await lw.ewSend(label, r0.version); } catch (e) { r = { ok: false, message: ipcError(e) }; }
+    if (r && r.ok) toast(`Sent ${label} ${r0.version} to EasyWorship ✓`, 'ok');
+    else toast('EasyWorship: ' + ((r && r.message) || 'could not send the reference'), 'error');
+    return r;
   }
 
   function makeCustomItem(title, text) {
@@ -250,6 +363,7 @@
       theme: themeFor(item),
       mode: S.output.mode,
       black: S.output.black,
+      logo: S.output.black ? (S.settings.panic.logoUrl || '') : '',     // the Logo button
       clear: S.output.clear,
       lowerThird: S.settings.lowerThird,
       mediaCtl: S.mediaCtl,
@@ -282,10 +396,10 @@
     $('#btn-black').classList.toggle('on', S.output.black);
     $('#btn-clear').classList.toggle('on', S.output.clear);
     const tags = [];
-    if (S.output.panic) tags.push('<span class="k" style="color:#fff;background:#e5484d;padding:0 4px;border-radius:3px">PANIC</span>');
+    if (S.output.panic) tags.push('<span class="k" style="color:#fff;background:#e5484d;padding:0 4px;border-radius:3px">CLEAR</span>');
     if (S.alert) tags.push('<span class="k" style="color:#ffb347">ALERT</span>');
-    if (S.output.black) tags.push('<span class="k" style="color:#ff8a8d">BLACK</span>');
-    if (S.output.clear) tags.push('<span class="k" style="color:#f5a524">CLEAR</span>');
+    if (S.output.black) tags.push('<span class="k" style="color:#ff8a8d">LOGO</span>');
+    if (S.output.clear) tags.push('<span class="k" style="color:#f5a524">NO TEXT</span>');
     if (S.output.mode === 'lowerthird') tags.push('<span class="k" style="color:#4cc38a">LOWER THIRD</span>');
     if (S.stage.onLive === 'corner') tags.push(`<button class="small auto-tag on" id="btn-sermon-live" title="The sermon timer is on the live screen; click to take it off">⏱ Timer on screen ✕</button>`);
     if (S.live.item && S.live.item.autoAdvance) {
@@ -337,7 +451,7 @@
           // a live countdown ticks in the live pane too
           if (name === 'live' && slide.countdown && S.live.cdEnd) slide = Object.assign({}, slide, { countdown: Object.assign({}, slide.countdown, { endAt: S.live.cdEnd }) });
           // the live pane plays a video slide (muted) so the operator sees where it is
-          const st = new LWRender.Stage($('.thumb', en.target), { playVideo: false, playMedia: name === 'live' && isVideoSlide(slide), audio: false });
+          const st = new LWRender.Stage($('.thumb', en.target), { playVideo: false, playMedia: name === 'live' && isVideoSlide(slide), audio: false, operator: true });
           st.update(Object.assign({ slide }, base, name === 'live' ? { mediaCtl: S.mediaCtl } : {}));
           p.stages[i] = st;
         }), { root: p.list, rootMargin: '200px' });
@@ -450,7 +564,7 @@
     const kind = s.media ? s.media.kind : s.countdown ? 'countdown' : 'text';
     const text = s.media ? (s.label || '') : s.countdown ? (s.countdown.label || '') :
       Array.isArray(s.verses) && s.verses.length ? s.verses.map(v => v.n + ' ' + v.text).join(' ') : (s.text || '');
-    return { title: item.title || '', label: s.label || '', text, ref: s.ref || '', kind, index: i, count: item.slides.length };
+    return { title: item.title || '', label: s.label || '', text, ref: s.ref || '', kind, index: i, count: item.slides.length, type: item.type };
   }
 
   function stageState() {
@@ -467,11 +581,28 @@
       message: S.stage.message, timer: S.stage.timer, timerOnly: S.stage.onLive === 'full',
       clock24: !!S.settings.stage.clock24, showNext: S.settings.stage.showNext !== false,
       black: S.output.black, clear: S.output.clear, panic: !!S.output.panic,
+      scriptureLook: stageScriptureLook(item),
+      logo: S.output.black ? (S.settings.panic.logoUrl || '') : '',
+      // a Timers-tab countdown (or a loop's corner countdown) that is live: the stage display shows it too
+      countdown: item && item.countdown && S.live.cdEnd ? { endAt: S.live.cdEnd, label: item.countdown.label || '', zeroText: item.countdown.zeroText || '0:00' }
+        : item && item.overlay && S.live.ovEnd ? { endAt: S.live.ovEnd, label: item.overlay.label || '', zeroText: item.overlay.zeroText || '0:00' } : null,
       schedule: S.schedule.items.map(x => ({ id: x.id, title: x.title, type: x.type === 'media' ? x.mediaKind : x.type })),
       liveItemId: item ? item.id : null, scheduleName: S.schedule.name || '',
       // for the phone remote: Preview and Live with all their slides
       live: remoteItem(item, i), preview: remoteItem(S.preview.item, S.preview.index)
     };
+  }
+  // Stage tab → Scriptures on the stage display: '' plain, 'live' the live screen's theme, or a theme id
+  function stageScriptureLook(item) {
+    const look = S.settings.stage.scriptureLook;
+    if (!look || !item || item.type !== 'scripture') return null;
+    const t = look === 'live' ? themeFor(item) : S.themes.find(x => x.id === look);
+    if (!t) return null;
+    const pick = ['bgType', 'bgColor', 'bgColor2', 'bgUrl', 'bgPoster', 'bgDim', 'fontFamily', 'color', 'refColor', 'align', 'italic', 'shadow'];
+    const o = {};
+    pick.forEach(k => { o[k] = t[k]; });
+    if (o.bgType === 'camera') o.bgType = 'color';
+    return o;
   }
   function remoteItem(item, index) {
     if (!item) return null;
@@ -501,6 +632,12 @@
   }
 
   function goLive(item, index, opts) {
+    if (item && item.type === 'scripture' && item.slides[0] && item.slides[0].ew) { sendToEasyWorship(item); return; }
+    if (item && item.type === 'scripture' && item.slides.length && item.slides.every(s => s.pending)) {
+      toast(`${item.title}: needs internet (not fetched from API.Bible yet)`, 'error');
+      ensureItem(item);
+      return;
+    }
     if (!(opts && opts.auto)) markManual();
     S.live.item = item;
     S.live.index = Math.max(0, Math.min(index || 0, item.slides.length - 1));
@@ -549,6 +686,7 @@
   }
 
   function addToSchedule(item) {
+    ensureItem(item);          // API.Bible passages are fetched now, so they work if the internet drops later
     S.schedule.items.push(item);
     S.selectedScheduleId = item.id;
     markScheduleDirty();
@@ -575,6 +713,7 @@
     try { item = make && make(); } catch (err) { console.error(err); }
     if (!item) return;
     if (index == null || index < 0 || index > S.schedule.items.length) index = S.schedule.items.length;
+    ensureItem(item);
     S.schedule.items.splice(index, 0, item);
     S.selectedScheduleId = item.id;
     markScheduleDirty(); renderSchedule();
@@ -652,7 +791,7 @@
   }
 
   async function saveSchedule(saveAs) {
-    const data = { name: S.schedule.name, items: S.schedule.items };
+    const data = { name: S.schedule.name, items: itemsForSave(S.schedule.items) };
     try {
       const file = await lw.saveSchedule(data, saveAs ? null : S.schedule.path);
       if (!file) return;
@@ -674,6 +813,7 @@
       refreshSongItems();
       S.selectedScheduleId = null;
       saveCurrentSchedule(); renderSchedule();
+      refreshScriptureItems();
       toast('Schedule opened', 'ok');
     } catch (e) { toast('Could not open: ' + e.message, 'error'); }
   }
@@ -879,7 +1019,7 @@
       let body = '';
       if (sc.search) {
         sc.search.results.forEach((r, i) => {
-          body += `<tr draggable="true" data-i="${i}"><td class="t">${esc(ver)}</td><td class="r">${esc(RefParser.formatRef(r.book, r.chapter, r.verse))}</td><td class="x">${highlight(r.text, sc.search.words)}</td></tr>`;
+          body += `<tr draggable="true" data-i="${i}"><td class="t">${esc(sc.search.version || ver)}</td><td class="r">${esc(RefParser.formatRef(r.book, r.chapter, r.verse))}</td><td class="x">${highlight(r.text, sc.search.words)}</td></tr>`;
         });
         if (!sc.search.results.length) body = '<tr class="info"><td colspan="3">No verses found</td></tr>';
         else if (sc.search.more) body += `<tr class="info"><td colspan="3">Showing the first ${sc.search.results.length} results — add a word to narrow the search</td></tr>`;
@@ -888,10 +1028,11 @@
         const chs = bk ? bk.chapters : [];
         if (!chs.some(ch => ch && ch.length)) body = `<tr class="info"><td colspan="3">${esc(RefParser.BOOKS[sc.book] || 'This book')} is not in the ${esc(ver)} Bible.</td></tr>`;
         chs.forEach((ch, ci) => {
+          const ph = missingText(S.bible, sc.book, ci + 1);
           (ch || []).forEach((text, vi) => {
             const ref = RefParser.formatRef(sc.book, ci + 1, vi + 1);
             body += text ? row(ci + 1, vi + 1, ref, text, ci % 2 ? 'odd' : '')
-              : row(ci + 1, vi + 1, ref, '(not included in this translation)', 'missing ' + (ci % 2 ? 'odd' : ''));
+              : row(ci + 1, vi + 1, ref, ph, 'missing ' + (ci % 2 ? 'odd' : ''));
           });
         });
       }
@@ -900,6 +1041,25 @@
     }
     showVerseSelection(true);
     updateScriptureSelection();
+  }
+
+  // what a verse row says when the version has no text for it
+  function missingText(bible, book, chapter) {
+    if (!bible || !bible.virtual) return '(not included in this translation)';
+    if (bible.source === 'easyworship') return 'Shown by EasyWorship (ScriptureFlow does not store this text)';
+    return bible.failed && bible.failed.has(book + '|' + chapter) ? 'Needs internet' : 'Loading from API.Bible…';
+  }
+  // API.Bible text arrived: fill the rows in place (keeps the scroll position)
+  function fillVerseRows(abbrev, book, chapter) {
+    const sc = S.scripture;
+    if (currentVersion() !== abbrev || sc.search || sc.book !== book) return;
+    const ch = (S.bible.books[book] && S.bible.books[book].chapters[chapter - 1]) || [];
+    const ph = missingText(S.bible, book, chapter);
+    $('#verse-list').querySelectorAll(`tr[data-c="${chapter}"]`).forEach(tr => {
+      const t = ch[+tr.dataset.v - 1];
+      tr.querySelector('td.x').textContent = t || ph;
+      tr.classList.toggle('missing', !t);
+    });
   }
 
   // marks the selected verses; scroll: bring the reference to the top of the table
@@ -1012,6 +1172,8 @@
 
   function updateScriptureSelection() {
     const r = currentScriptureRef();
+    // an online version: fetch the chapter being looked at (one call, cached for 30 days)
+    if (r && S.bible.virtual && S.bible.source === 'api') ensurePassage(currentVersion(), { book: r.book, chapter: r.chapter });
     $('#scripture-selection').textContent = r ? RefParser.formatRef(r.book, r.chapter, r.verse, r.verseEnd) : 'Search results';
   }
 
@@ -1049,9 +1211,11 @@
     const results = [];
     const LIMIT = 300;
     let more = false;
+    // online and EasyWorship versions are not held here: words are searched in the KJV
+    const sb = S.bible.virtual ? (S.bibleCache.KJV || S.bible) : S.bible;
     outer:
-    for (let b = 0; b < S.bible.books.length; b++) {
-      const chs = S.bible.books[b].chapters;
+    for (let b = 0; b < sb.books.length; b++) {
+      const chs = sb.books[b].chapters;
       for (let c = 0; c < chs.length; c++) {
         for (let v = 0; v < chs[c].length; v++) {
           const t = (chs[c][v] || '').toLowerCase();
@@ -1062,7 +1226,7 @@
         }
       }
     }
-    S.scripture.search = { query: q, words, results, more };
+    S.scripture.search = { query: q, words, results, more, version: sb === S.bible ? null : 'KJV' };
     renderVerses();
   }
 
@@ -1090,15 +1254,46 @@
     if (S.bibleCache[abbrev]) return S.bibleCache[abbrev];
     const info = bibleInfo(abbrev);
     if (!info) throw new Error('Bible version ' + abbrev + ' is not installed');
-    const data = await (await fetch(info.url)).json();
+    let data;
+    if (info.url) data = await (await fetch(info.url)).json();
+    else {
+      // API.Bible or EasyWorship: the KJV's chapters and verses, filled with text as it is fetched
+      const kjv = S.bibleCache.KJV;
+      data = {
+        translation: abbrev, name: info.name, virtual: true, source: info.source, failed: new Set(),
+        books: RefParser.BOOKS.map((name, i) => ({ name, chapters: kjv && kjv.books[i] ? kjv.books[i].chapters.map(c => new Array(c.length).fill('')) : [] }))
+      };
+    }
     S.bibleCache[abbrev] = data;
     return data;
   }
 
+  const SOURCE_NAMES = { builtin: 'built-in', ebible: 'eBible.org', imported: 'imported', local: 'on this PC', api: 'API.Bible', easyworship: 'EasyWorship link' };
+  // the picker: favourites first, then by language (English first), EasyWorship last
+  function bibleGroups() {
+    const groups = new Map();
+    const fav = S.bibles.filter(b => b.favourite);
+    if (fav.length) groups.set('★ Favourites', fav);
+    S.bibles.filter(b => !b.favourite).forEach(b => {
+      const g = b.language || 'Other';
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(b);
+    });
+    const rank = (g) => g.startsWith('★') ? 0 : g === 'English' ? 1 : g === 'EasyWorship' ? 3 : 2;
+    return [...groups].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]));
+  }
   function renderBibleSelect() {
     const ul = $('#scr-versions');
-    ul.innerHTML = S.bibles.map(b => `<li data-v="${esc(b.abbrev)}" title="${esc(b.name || b.abbrev)}" class="${b.abbrev === currentVersion() ? 'selected' : ''}"><span class="scr-ico">✝</span>${esc(b.abbrev)}</li>`).join('') ||
+    const groups = bibleGroups();
+    const li = (b) => `<li data-v="${esc(b.abbrev)}" title="${esc((b.name || b.abbrev) + ' · ' + (SOURCE_NAMES[b.source] || b.source || ''))}" class="${b.abbrev === currentVersion() ? 'selected' : ''}"><span class="scr-ico">✝</span>${esc(b.abbrev)}${b.source === 'easyworship' ? '<span class="vb ew">EW</span>' : b.offline === false ? '<span class="vb on">online</span>' : ''}</li>`;
+    ul.innerHTML = groups.map(([g, list]) => (groups.length > 1 ? `<li class="grp">${esc(g)}</li>` : '') + list.map(li).join('')).join('') ||
       '<li class="empty">No Bibles installed</li>';
+  }
+  // spoken and typed references in the languages of installed Bibles ("Johani 3:16", "VaRoma 8:28")
+  function applyLocalBookNames() {
+    const lists = RefParser.BOOKS.map(() => []);
+    S.bibles.forEach(b => (b.bookNames || []).forEach((names, i) => { if (lists[i] && names) lists[i].push(...names); }));
+    RefParser.setLocalBookNames(lists);
   }
 
   async function setBibleVersion(abbrev) {
@@ -1120,43 +1315,266 @@
   }
 
   async function refreshBibleList() {
-    S.bibles = await lw.listBibles();
+    try { S.bibles = await lw.biblesVersions(); } catch (e) { console.error(e); S.bibles = await lw.listBibles(); }
+    applyLocalBookNames();
     if (!bibleInfo(currentVersion())) S.settings.bibleVersion = S.bibles[0] ? S.bibles[0].abbrev : 'KJV';
     renderBibleSelect();
   }
 
-  function bibleManager() {
-    const draw = (b) => {
-      b.innerHTML = `
-        <p class="hint" style="font-size:12px;line-height:1.5">Built-in versions are public domain. Modern translations such as NIV, NKJV, NLT, AMP, MSG, GNT, GW and TPT are copyrighted:
-        get them from the publisher or a licensed source (many churches already hold licences through their presentation software), then import the file here.
-        Supported files: Zefania XML, OpenSong XML, OSIS XML, MyBible (.SQLite3), OpenLP (.sqlite), JSON, VPL text (“GEN 1:1 …”) and CSV/TSV with book, chapter, verse and text columns.</p>
-        <ul class="list" style="flex:none;max-height:340px">${S.bibles.map(x => `
-          <li class="bible-row"><b>${esc(x.abbrev)}</b><span class="t">${esc(x.name || '')}</span>
-          <span class="tag">${x.builtin ? 'built-in' : 'imported'}</span>
-          ${x.builtin ? '' : `<button class="small" data-rm="${esc(x.abbrev)}">Remove</button>`}</li>`).join('')}</ul>`;
-      $$('[data-rm]', b).forEach(btn => btn.onclick = async () => {
-        const ab = btn.dataset.rm;
-        if (!(await confirmBox(`Remove the ${ab} Bible from ScriptureFlow? You can import it again later.`, 'Remove'))) return;
-        try { await lw.removeBible(ab); } catch (e) { return toast(e.message, 'error'); }
-        delete S.bibleCache[ab];
-        await refreshBibleList();          // falls back to the first version if the removed one was chosen
-        await setBibleVersion(currentVersion());
-        draw(b);
-      });
+  // ============================================================ Bible Manager (Scriptures → Manage Bibles)
+  // Sections: Installed (offline), API.Bible, Download free (eBible.org), Imported, EasyWorship link, About.
+  // Network calls and the API.Bible key stay in the main process (src/main/bibles).
+  const BM = { section: 'installed', apiList: null, apiFilter: '', busy: '' };
+
+  async function afterBibleChange(abbrev) {
+    if (abbrev) { delete S.bibleCache[abbrev]; if (F.quoteVersion === abbrev) F.quoteIndex = null; }
+    await refreshBibleList();
+    await setBibleVersion(currentVersion());
+  }
+
+  function bibleRow(x, actions) {
+    const badge = x.source === 'easyworship' ? '<span class="bm-badge ew">EasyWorship</span>'
+      : x.offline === false ? '<span class="bm-badge on">online</span>' : '<span class="bm-badge off">offline</span>';
+    return `<li class="bible-row">
+      <button class="bm-star ${x.favourite ? 'on' : ''}" data-fav="${esc(x.abbrev)}" title="${x.favourite ? 'Remove from favourites' : 'Favourite: shown first in the picker'}">${x.favourite ? '★' : '☆'}</button>
+      <b>${esc(x.abbrev)}</b>
+      <span class="t">${esc(x.name || '')}<small>${esc(x.language || 'Other')} · ${esc(SOURCE_NAMES[x.source] || x.source || '')}${x.licensed ? ' · licensed by our church' : ''}${x.extra ? ' · ' + esc(x.extra) : ''}</small></span>
+      ${badge}${actions || ''}</li>`;
+  }
+
+  // API.Bible address and key (Settings → Bibles → API.Bible, and the Manage Bibles window)
+  async function apiBibleForm(el, onChange) {
+    el.innerHTML = `
+      <div class="col" style="gap:8px">
+        <label class="field">API address<input type="text" class="ab-base" placeholder="https://rest.api.bible/v1" spellcheck="false"></label>
+        <label class="field">API key <span class="hint ab-keystate"></span>
+          <div class="row"><input type="password" class="ab-key" placeholder="Paste the key (leave empty to keep the saved key)" autocomplete="off" style="flex:1">
+          <button class="ab-save">Save</button><button class="ab-clear">Remove saved key</button></div></label>
+        <div class="row"><button class="ab-test">Test connection</button><span class="hint ab-result"></span></div>
+        <p class="hint ab-usage"></p>
+        <p class="hint">The key is stored encrypted for your Windows account and stays inside ScriptureFlow: it is never shown again or written to logs. A key saved here replaces one in a .env file.
+        Verses are fetched when needed and kept for 30 days (never more than 500 verses in a row per Bible), as API.Bible's terms require.</p>
+      </div>`;
+    const q = (c) => $(c, el);
+    const show = (st) => {
+      q('.ab-base').value = st.base || '';
+      q('.ab-keystate').textContent = st.keySource === 'settings' ? '(saved in Settings)' : st.keySource === '.env' ? '(from the .env file)' : '(not set)';
+      q('.ab-clear').disabled = !st.keySaved;
+      const u = st.usage || { calls: 0, limit: 5000 };
+      q('.ab-usage').textContent = `This month: ${u.calls.toLocaleString()} of ${u.limit.toLocaleString()} API calls${u.warn ? ' (over 80%)' : ''}.`;
+      q('.ab-usage').style.color = u.warn ? '#f5a524' : '';
     };
+    try { show(await lw.biblesApiStatus()); } catch (e) { q('.ab-result').textContent = ipcError(e); }
+    q('.ab-save').onclick = async () => {
+      try {
+        const st = await lw.biblesApiSetConfig({ base: q('.ab-base').value.trim(), key: q('.ab-key').value.trim() || undefined });
+        q('.ab-key').value = '';
+        show(st); toast('API.Bible settings saved', 'ok');
+        if (onChange) onChange();
+      } catch (e) { toast(ipcError(e), 'error'); }
+    };
+    q('.ab-clear').onclick = async () => {
+      if (!(await confirmBox('Remove the saved API.Bible key from this computer?', 'Remove'))) return;
+      show(await lw.biblesApiSetConfig({ clearKey: true }));
+      if (onChange) onChange();
+    };
+    q('.ab-test').onclick = async () => {
+      const out = q('.ab-result');
+      out.textContent = 'Testing…'; out.style.color = '';
+      let r;
+      try { r = await lw.biblesApiTest(); } catch (e) { r = { ok: false, message: ipcError(e) }; }
+      out.textContent = (r.ok ? '✓ ' : '✗ ') + r.message;
+      out.style.color = r.ok ? '#4cc38a' : '#ff6b6b';
+      try { show(await lw.biblesApiStatus()); } catch { /* keep */ }
+    };
+  }
+
+  function bibleManager(section) {
+    if (section) BM.section = section;
     let body;
-    modal({
-      title: 'Bible versions',
-      build: (b) => { body = b; draw(b); },
-      buttons: [{ label: 'Close' }, { label: 'Import Bible…', cls: 'primary', onClick: async () => { await importBible(); if (body) draw(body); return false; } }]
+    const SECTIONS = [['installed', 'Installed (offline)'], ['api', 'API.Bible'], ['download', 'Download free'], ['imported', 'Imported'], ['easyworship', 'EasyWorship link'], ['about', 'About Bibles']];
+    const draw = async () => {
+      const b = body;
+      const head = `<div class="seg bm-seg">${SECTIONS.map(([k, l]) => `<button data-sec="${k}" class="${BM.section === k ? 'active' : ''}">${esc(l)}</button>`).join('')}</div>`;
+      let html = '';
+      const rm = (x) => x.source === 'builtin' ? '' : `<button class="small" data-rm="${esc(x.abbrev)}">Remove</button>`;
+      if (BM.section === 'installed') {
+        const list = S.bibles.filter(x => x.offline !== false && x.source !== 'easyworship');
+        html = `<p class="hint">Bibles stored on this computer: they work without internet. Star the ones you use most to put them first in the Scriptures picker.</p>
+          <ul class="list bm-list">${list.map(x => bibleRow(x, (x.source === 'ebible' && x.ebibleId ? `<button class="small" data-upd="${esc(x.ebibleId)}">Update</button>` : '') + rm(x))).join('')}</ul>`;
+      } else if (BM.section === 'api') {
+        const mine = S.bibles.filter(x => x.source === 'api');
+        html = `<div id="bm-apiform"></div>
+          <div class="section-title">Your API.Bible versions</div>
+          ${mine.length ? `<ul class="list bm-list">${mine.map(x => bibleRow(x, rm(x))).join('')}</ul>` : '<p class="hint">None yet: list the Bibles your key can use and add the ones you want.</p>'}
+          <div class="section-title">Available to your key</div>
+          <div class="row"><button id="bm-apilist">${BM.apiList ? 'Refresh list' : 'Show Bibles available to my key'}</button><input type="text" id="bm-apifilter" placeholder="Filter by name or language" value="${esc(BM.apiFilter)}" style="flex:1"></div>
+          <ul class="list bm-list" id="bm-apiavail">${apiAvailable(mine)}</ul>
+          <p class="hint">API.Bible versions are fetched passage by passage when you use them (internet needed the first time), never as a whole Bible. Passages added to the schedule are fetched straight away so the service works if the internet drops.</p>`;
+      } else if (BM.section === 'download') {
+        let cat = [];
+        try { cat = await lw.biblesEbibleCatalog(); } catch (e) { html = `<p class="hint">${esc(ipcError(e))}</p>`; }
+        html = html || `<p class="hint">Free Bibles from eBible.org, downloaded once and kept on this computer. Each is checked against the KJV's chapters and verses, and its licence is saved (see About Bibles).</p>
+          <ul class="list bm-list">${cat.map(e => `<li class="bible-row"><span class="bm-star"></span><b>${esc(e.abbrev)}</b>
+            <span class="t">${esc(e.name)}<small>${esc(e.language)} · ${esc(e.credit)}</small></span>
+            ${e.fromEbible ? `<span class="bm-badge off">installed</span><button class="small" data-upd="${esc(e.id)}">Update</button>`
+              : e.installed ? `<span class="bm-badge off">${e.builtin ? 'built in' : 'installed'}</span><button class="small" data-upd="${esc(e.id)}" title="Replace with the latest eBible.org text">Download</button>`
+                : `<button class="small primary" data-upd="${esc(e.id)}">Install</button>`}</li>`).join('')}</ul>
+          <p class="hint" id="bm-progress">${esc(BM.busy)}</p>`;
+      } else if (BM.section === 'imported') {
+        const list = S.bibles.filter(x => x.source === 'imported' || x.source === 'local');
+        html = `<p class="hint" style="line-height:1.5">Import a Bible your church is licensed to use, or one that is public domain. Pick several files at once to import them in one go. Files: USFM (.usfm, .sfm, or a .zip of them), OSIS XML, Zefania XML, OpenSong XML, MyBible (.SQLite3), OpenLP (.sqlite), VideoPsalm (.vpc, .vps or .json), JSON, VPL text and CSV/TSV, also inside a .zip.
+          Modern translations such as NIV, NKJV, NLT, AMP and ESV are copyrighted: import them only with a licence.</p>
+          ${list.length ? `<ul class="list bm-list">${list.map(x => bibleRow(x, rm(x))).join('')}</ul>` : '<p class="hint">No imported Bibles.</p>'}
+          <div class="row"><button class="primary" id="bm-import">Import Bible files…</button></div>`;
+      } else if (BM.section === 'easyworship') {
+        html = `<div id="bm-ew"></div>`;
+      } else {
+        html = `<div id="bm-about" class="bm-about"><p class="hint">Loading…</p></div>`;
+      }
+      b.innerHTML = head + `<div class="bm-body">${html}</div>`;
+      $$('[data-sec]', b).forEach(btn => btn.onclick = () => { BM.section = btn.dataset.sec; draw(); });
+      $$('[data-fav]', b).forEach(btn => btn.onclick = async () => {
+        const x = bibleInfo(btn.dataset.fav);
+        await lw.biblesFavourite(btn.dataset.fav, !(x && x.favourite));
+        await refreshBibleList(); draw();
+      });
+      $$('[data-rm]', b).forEach(btn => btn.onclick = async () => {
+        const ab = btn.dataset.rm, x = bibleInfo(ab);
+        const what = x && x.source === 'api' ? `Remove ${ab} from ScriptureFlow? Its saved verses are deleted too; you can add it again from API.Bible.` : `Remove the ${ab} Bible from ScriptureFlow? You can add it again later.`;
+        if (!(await confirmBox(what, 'Remove'))) return;
+        try { await lw.biblesRemove(ab); } catch (e) { return toast(ipcError(e), 'error'); }
+        await afterBibleChange(ab);
+        toast(ab + ' removed', 'ok');
+        draw();
+      });
+      $$('[data-upd]', b).forEach(btn => btn.onclick = async () => {
+        if (BM.busy) return toast('Please wait: ' + BM.busy);
+        const id = btn.dataset.upd;
+        BM.busy = 'Starting…';
+        $$('[data-upd]', b).forEach(x => { x.disabled = true; });
+        const pr = $('#bm-progress', b);
+        if (pr) pr.textContent = BM.busy;
+        try {
+          const r = await lw.biblesEbibleInstall(id);
+          BM.busy = '';
+          await afterBibleChange(r.abbrev);
+          const v = r.verify || {};
+          toast(`${r.abbrev} installed: ${r.verses.toLocaleString()} verses${v.missingVerses ? `, ${v.missingVerses} fewer than the KJV (normal for some translations)` : ''}`, 'ok');
+        } catch (e) { BM.busy = ''; toast(ipcError(e), 'error'); }
+        draw();
+      });
+      if (BM.section === 'api') {
+        apiBibleForm($('#bm-apiform', b), () => { BM.apiList = null; draw(); });
+        const filter = $('#bm-apifilter', b);
+        filter.oninput = () => { BM.apiFilter = filter.value; $('#bm-apiavail', b).innerHTML = apiAvailable(S.bibles.filter(x => x.source === 'api')); bindApiAdd(); };
+        $('#bm-apilist', b).onclick = async () => {
+          $('#bm-apiavail', b).innerHTML = '<li class="hint">Asking API.Bible…</li>';
+          try { BM.apiList = await lw.biblesApiList(); } catch (e) { BM.apiList = null; $('#bm-apiavail', b).innerHTML = `<li class="hint">${esc(ipcError(e))}</li>`; return; }
+          draw();
+        };
+        const bindApiAdd = () => $$('[data-apiadd]', b).forEach(btn => btn.onclick = async () => {
+          btn.disabled = true; btn.textContent = 'Adding…';
+          try {
+            const r = await lw.biblesApiAdd(btn.dataset.apiadd);
+            await refreshBibleList();
+            toast(`${r.abbrev} added: choose it in the Scriptures picker`, 'ok');
+          } catch (e) { toast(ipcError(e), 'error'); }
+          draw();
+        });
+        bindApiAdd();
+      }
+      if (BM.section === 'imported') $('#bm-import', b).onclick = async () => { await importBible(); draw(); };
+      if (BM.section === 'easyworship') easyWorshipForm($('#bm-ew', b), draw);
+      if (BM.section === 'about') aboutBibles($('#bm-about', b));
+    };
+    modal({ title: 'Manage Bibles', cls: 'wide bm-modal', build: (b) => { body = b; draw(); }, buttons: [{ label: 'Close' }] });
+  }
+
+  function apiAvailable(mine) {
+    if (!BM.apiList) return '';
+    const have = new Set(mine.map(x => x.apiId));
+    const f = BM.apiFilter.trim().toLowerCase();
+    const list = BM.apiList.filter(x => !f || (x.name + ' ' + x.abbreviation + ' ' + x.language).toLowerCase().includes(f));
+    if (!list.length) return '<li class="hint">No Bibles match.</li>';
+    return list.slice(0, 200).map(x => `<li class="bible-row"><span class="bm-star"></span><b>${esc(x.abbreviation)}</b>
+      <span class="t">${esc(x.name)}<small>${esc(x.language || '')}</small></span>
+      ${have.has(x.id) ? '<span class="bm-badge on">added</span>' : `<button class="small" data-apiadd="${esc(x.id)}">Add</button>`}</li>`).join('') +
+      (list.length > 200 ? `<li class="hint">${list.length - 200} more: type in the filter box to find them.</li>` : '');
+  }
+
+  async function easyWorshipForm(el, redraw) {
+    let c;
+    try { c = await lw.ewConfig(); } catch (e) { el.innerHTML = `<p class="hint">${esc(ipcError(e))}</p>`; return; }
+    el.innerHTML = `
+      <p class="hint" style="line-height:1.5">For versions your church has licensed inside EasyWorship (for example MSG or TPT). ScriptureFlow never reads or stores their text:
+      when one goes Live, ScriptureFlow brings EasyWorship forward, types the reference into its scripture box, presses Enter and comes back.
+      Choose the version in EasyWorship's own Bible list beforehand.</p>
+      <label class="check"><input type="checkbox" id="ew-on" ${c.enabled ? 'checked' : ''}> Use the EasyWorship link (Windows)</label>
+      <div class="form-grid">
+        <label class="field">Versions to list (shown under “EasyWorship” in the picker)<input type="text" id="ew-versions" value="${esc(c.versions.join(', '))}" placeholder="MSG, TPT"></label>
+        <label class="field">What to type<input type="text" id="ew-text" value="${esc(c.text || '{ref}')}" placeholder="{ref}" title="{ref} = John 3:16, {version} = MSG"></label>
+        <label class="field">After Enter<select id="ew-golive">
+          <option value="none" ${c.goLive === 'none' ? 'selected' : ''}>Nothing more (EasyWorship shows it)</option>
+          <option value="button" ${c.goLive === 'button' ? 'selected' : ''}>Click EasyWorship's “Go Live” button</option>
+          <option value="keys" ${c.goLive === 'keys' ? 'selected' : ''}>Press keys…</option></select></label>
+        <label class="field">Keys (SendKeys, e.g. {F5})<input type="text" id="ew-keys" value="${esc(c.goLiveKeys || '')}"></label>
+        <label class="field">Method<select id="ew-method">
+          <option value="auto" ${c.method === 'auto' ? 'selected' : ''}>Automatic (UI Automation, keystrokes if that fails)</option>
+          <option value="uia" ${c.method === 'uia' ? 'selected' : ''}>UI Automation only</option>
+          <option value="keys" ${c.method === 'keys' ? 'selected' : ''}>Keystrokes only</option></select></label>
+        <label class="field">Wait between steps (ms)<input type="number" id="ew-delay" min="100" max="3000" step="50" value="${+c.delayMs || 350}"></label>
+      </div>
+      <p class="hint">EasyWorship 7's “Go Live” button switches its whole output on or off, so it is not pressed unless you choose it above.</p>
+      <div class="row"><button class="primary" id="ew-save">Save</button><button id="ew-test">Test link (Psalm 23:1)</button><button id="ew-diag">Show EasyWorship controls</button></div>
+      <p class="hint" id="ew-result"></p>
+      <pre class="ew-diag" id="ew-diagout" style="display:none"></pre>`;
+    const val = () => ({
+      enabled: $('#ew-on', el).checked, versions: $('#ew-versions', el).value, text: $('#ew-text', el).value.trim() || '{ref}',
+      goLive: $('#ew-golive', el).value, goLiveKeys: $('#ew-keys', el).value.trim(), method: $('#ew-method', el).value,
+      delayMs: Math.max(100, Math.min(3000, +$('#ew-delay', el).value || 350))
     });
+    const save = async () => { await lw.ewSetConfig(val()); await refreshBibleList(); };
+    $('#ew-save', el).onclick = async () => { try { await save(); toast('EasyWorship link saved', 'ok'); redraw(); } catch (e) { toast(ipcError(e), 'error'); } };
+    $('#ew-test', el).onclick = async () => {
+      const out = $('#ew-result', el);
+      try { await save(); } catch (e) { out.textContent = ipcError(e); return; }
+      const v = (val().versions.split(/[\s,]+/).filter(Boolean)[0] || '').toUpperCase();
+      out.textContent = 'Sending Psalm 23:1 to EasyWorship…'; out.style.color = '';
+      let r;
+      try { r = await lw.ewSend('Psalm 23:1', v); } catch (e) { r = { ok: false, message: ipcError(e) }; }
+      out.textContent = r.ok ? `Sent Psalm 23:1 ${v} to EasyWorship ✓ (${r.how || 'ok'})` : '✗ ' + (r.message || 'could not send');
+      out.style.color = r.ok ? '#4cc38a' : '#ff6b6b';
+    };
+    $('#ew-diag', el).onclick = async () => {
+      const pre = $('#ew-diagout', el);
+      pre.style.display = ''; pre.textContent = 'Looking at EasyWorship’s window…';
+      let r;
+      try { r = await lw.ewDiagnose(); } catch (e) { r = { ok: false, message: ipcError(e) }; }
+      pre.textContent = r.ok ? (r.controls || []).join('\n') || 'No controls found' : (r.message || 'EasyWorship is not running');
+    };
+  }
+
+  async function aboutBibles(el) {
+    let list = [];
+    try { list = await lw.biblesAbout(); } catch (e) { el.innerHTML = `<p class="hint">${esc(ipcError(e))}</p>`; return; }
+    el.innerHTML = `<p class="hint">Copyright and licence notices of every Bible in ScriptureFlow. A short credit line is shown on projected and streamed slides.</p>` +
+      list.map(x => `<div class="bm-notice"><b>${esc(x.abbrev)}</b> · ${esc(x.name || '')} <span class="hint">(${esc(x.language || '')}, ${esc(SOURCE_NAMES[x.source] || x.source)}${x.licensed ? ', licensed by our church' : ''})</span>
+        <div class="bm-licence">${esc(x.licence || x.credit || 'No notice recorded.')}</div></div>`).join('');
   }
 
   async function importBible() {
     let r;
     try { r = await lw.importBible(); } catch (e) { toast('Could not read that file: ' + e.message, 'error'); return; }
     if (!r) return;
+    const items = r.items || (r.token ? [r] : []);                 // {items:[…]}, or a single result for safety
+    const ok = items.filter(i => !i.error), failed = items.filter(i => i.error);
+    if (!ok.length) { toast(failed.length ? `Could not read ${failed.map(f => f.file).join(', ')}${failed[0].error ? ': ' + failed[0].error : ''}` : 'Nothing to import', 'error'); return; }
+    const langs = [...new Set(['English', 'Shona', 'Ndebele', ...S.bibles.map(b => b.language).filter(Boolean)])];
+    return (ok.length === 1 && !failed.length) ? singleImport(ok[0], langs) : bulkImport(ok, failed, langs);
+  }
+
+  async function singleImport(r, langs) {
     await new Promise(resolve => {
       modal({
         title: 'Import ' + r.file, cls: 'narrow',
@@ -1165,23 +1583,83 @@
             <p style="margin:0;line-height:1.5">Found <b>${r.verses.toLocaleString()}</b> verses in <b>${r.booksPresent}</b> books.
             ${r.missing.length && r.missing.length < 66 ? `<br><span class="hint">Missing: ${r.missing.length > 8 ? r.missing.length + ' books (' + esc(r.missing.slice(0, 3).join(', ')) + '…)' : esc(r.missing.join(', '))}</span>` : ''}</p>
             <label class="field">Short name (shown on slides)<input type="text" id="bi-abbr" maxlength="10" value="${esc(r.abbrev)}"></label>
-            <label class="field">Full name<input type="text" id="bi-name" value="${esc(r.name)}"></label>`;
+            <label class="field">Full name<input type="text" id="bi-name" value="${esc(r.name)}"></label>
+            <label class="field">Language<input type="text" id="bi-lang" list="bi-langs" value="English"><datalist id="bi-langs">${langs.map(l => `<option value="${esc(l)}">`).join('')}</datalist></label>
+            <label class="field">Credit line on slides (copyright notice)<input type="text" id="bi-credit" placeholder="e.g. Scripture taken from … Used by permission."></label>
+            <label class="check"><input type="checkbox" id="bi-lic"> Our church holds the licence for this Bible (or it is public domain)</label>`;
         },
         onClose: resolve,
         buttons: [{ label: 'Cancel' }, {
           label: 'Import', cls: 'primary', onClick: async () => {
             const ab = $('#bi-abbr').value.trim().toUpperCase(), nm = $('#bi-name').value.trim();
+            if (!$('#bi-lic').checked) { toast('Tick the licence box: only import Bibles your church may use', 'error'); return false; }
+            const extra = { licensed: true, language: $('#bi-lang').value.trim() || 'Other', credit: $('#bi-credit').value.trim() || ab };
             try {
-              let res = await lw.installBible(r.token, ab, nm, false);
+              let res = await lw.installBible2(r.token, ab, nm, false, extra);
               if (res.exists) {
                 if (!(await confirmBox(`${ab} is already installed. Replace it?`, 'Replace'))) return false;
-                res = await lw.installBible(r.token, ab, nm, true);
+                res = await lw.installBible2(r.token, ab, nm, true, extra);
               }
               delete S.bibleCache[res.abbrev];
               await refreshBibleList();
               await setBibleVersion(res.abbrev);
               toast(`${res.abbrev} added`, 'ok');
-            } catch (e) { toast(e.message, 'error'); return false; }
+            } catch (e) { toast(ipcError(e), 'error'); return false; }
+          }
+        }]
+      });
+    });
+  }
+
+  // a short name not already used by another version, nor earlier in this batch
+  function freeAbbrev(base, used) {
+    const taken = new Set([...S.bibles.map(x => (x.abbrev || '').toUpperCase()), ...used]);
+    const a = (base || 'BIB').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) || 'BIB';
+    if (!taken.has(a)) return a;
+    for (let i = 2; i < 999; i++) { const c = (a.slice(0, 9) + i).slice(0, 10); if (!taken.has(c)) return c; }
+    return a;
+  }
+
+  // Several Bibles at once: one licence tick and language for all; a short name per Bible, pre-filled unique.
+  async function bulkImport(ok, failed, langs) {
+    const used = new Set();
+    const rows = ok.map(it => { const ab = freeAbbrev(it.abbrev, used); used.add(ab); return { it, ab }; });
+    await new Promise(resolve => {
+      modal({
+        title: `Import ${ok.length} Bibles`, cls: 'wide',
+        build: (b) => {
+          b.innerHTML = `
+            <p style="margin:0 0 6px;line-height:1.5">Found <b>${ok.length}</b> Bibles. Check the short name for each, then import.</p>
+            <label class="field">Language (applied to all)<input type="text" id="bi-lang" list="bi-langs" value="English"><datalist id="bi-langs">${langs.map(l => `<option value="${esc(l)}">`).join('')}</datalist></label>
+            <div style="max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:10px 0">
+              ${rows.map((r, i) => `<div class="bible-row" style="display:flex;align-items:center;gap:10px">
+                <input type="text" class="bi-ab" data-i="${i}" maxlength="10" value="${esc(r.ab)}" style="width:96px" title="Short name shown on slides">
+                <span class="t" style="flex:1;min-width:0">${esc(r.it.name)}<small>${r.it.verses.toLocaleString()} verses · ${r.it.booksPresent} books · ${esc(r.it.file)}</small></span>
+              </div>`).join('')}
+            </div>
+            ${failed.length ? `<p class="hint">Could not read ${failed.length}: ${esc(failed.map(f => f.file).join(', '))}</p>` : ''}
+            <label class="check"><input type="checkbox" id="bi-lic"> Our church holds the licence for these Bibles (or they are public domain)</label>`;
+        },
+        onClose: resolve,
+        buttons: [{ label: 'Cancel' }, {
+          label: `Import ${ok.length}`, cls: 'primary', onClick: async () => {
+            if (!$('#bi-lic').checked) { toast('Tick the licence box: only import Bibles your church may use', 'error'); return false; }
+            const lang = $('#bi-lang').value.trim() || 'Other';
+            const abs = $$('.bi-ab').map(inp => inp.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''));
+            if (abs.some(a => !a)) { toast('Every Bible needs a short name', 'error'); return false; }
+            if (new Set(abs).size !== abs.length) { toast('Two Bibles have the same short name — make each unique', 'error'); return false; }
+            let done = 0, first = null; const skipped = [];
+            for (let i = 0; i < ok.length; i++) {
+              try {
+                const res = await lw.installBible2(ok[i].token, abs[i], ok[i].name, false, { licensed: true, language: lang, credit: abs[i] });
+                if (res.exists) { skipped.push(`${abs[i]} already installed`); continue; }
+                delete S.bibleCache[res.abbrev];
+                done++; if (!first) first = res.abbrev;
+              } catch (e) { skipped.push(`${ok[i].file}: ${ipcError(e)}`); }
+            }
+            await refreshBibleList();
+            if (first) await setBibleVersion(first);
+            toast(`Imported ${done} of ${ok.length} Bibles${skipped.length ? ` — skipped ${skipped.length}` : ''}`, done ? 'ok' : 'error');
           }
         }]
       });
@@ -1208,13 +1686,21 @@
       card.ondblclick = () => themeEditor(t);
       grid.appendChild(card);
       const st = new LWRender.Stage($('.thumb', card), { playVideo: false, liveCamera: false });
-      st.update({ slide: t.id === S.settings.scriptureThemeId ? scriptureSample() : SAMPLE_SLIDE, theme: t });
+      st.update({ slide: t.id === S.settings.scriptureThemeId ? scriptureSample(t) : SAMPLE_SLIDE, theme: t });
       thumbStages.push(st);
     });
   }
 
-  function scriptureSample() {
-    return { verses: [{ n: 16, text: verseText(42, 3, 16) }], ref: 'John 3:16 (' + currentVersion() + ')' };
+  function scriptureSample(theme) {
+    const kjv = S.bibleCache.KJV;
+    const text = verseText(42, 3, 16) || (kjv ? kjv.books[42].chapters[2][15] : '');
+    const s = { verses: [{ n: 16, text }], ref: 'John 3:16 (' + currentVersion() + ')' };
+    const v2 = theme && theme.dualVersion, b2 = v2 && S.bibleCache[v2];
+    const t2 = b2 && b2.books[42] && (b2.books[42].chapters[2] || [])[15];
+    if (t2 && v2 !== currentVersion()) { s.verses2 = [{ n: 16, text: t2 }]; s.ref = `John 3:16 (${currentVersion()} · ${v2})`; }
+    const credit = [creditFor(currentVersion()), t2 ? creditFor(v2) : ''].filter(Boolean).join(' · ');
+    if (credit) s.credit = credit;
+    return s;
   }
 
   function selectedTheme() {
@@ -1275,6 +1761,11 @@
               <div class="field">Colour<input type="color" data-k="refColor" value="${t.refColor}"></div>
               <label class="field">Align<select data-k="refAlign">${opt([['left', 'Left'], ['center', 'Centre'], ['right', 'Right']], t.refAlign)}</select></label>
             </div>
+            <div class="section-title">Second Bible version (dual display)</div>
+            <div class="form-grid three">
+              <label class="field">Also show<select data-k="dualVersion"><option value="">Nothing (one version)</option>${S.bibles.filter(x => x.source !== 'easyworship').map(x => `<option value="${esc(x.abbrev)}" ${x.abbrev === t.dualVersion ? 'selected' : ''}>${esc(x.abbrev)} · ${esc(x.language || '')}</option>`).join('')}</select></label>
+              <label class="field">Layout<select data-k="dualLayout">${opt([['side', 'Side by side'], ['stack', 'One above the other']], t.dualLayout || 'side')}</select></label>
+            </div>
           </div>
           <div class="col" style="gap:8px">
             <div class="monitor" id="te-monitor"></div>
@@ -1293,7 +1784,7 @@
           $('#te-dimrow', b).style.display = pic ? '' : 'none';
           $('#te-bgname', b).value = bgLabel();
           $('#te-bgthumb', b).innerHTML = t.bgType === 'video' && t.bgPoster ? `<img src="${esc(t.bgPoster)}">` : '';
-          stage.update({ slide: sampleKind === 'song' ? SAMPLE_SLIDE : scriptureSample(), theme: t });
+          stage.update({ slide: sampleKind === 'song' ? SAMPLE_SLIDE : scriptureSample(t), theme: t });
         };
         LWRender.listCameras().then(cams => {
           const sel = $('#te-cam', b);
@@ -1311,6 +1802,7 @@
             t[k] = v;
             if (k === 'bgDim') $('#te-dimv').textContent = Math.round(v * 100) + '%';
             if (k === 'bgBlur') $('#te-blurv').textContent = v + ' px';
+            if (k === 'dualVersion' && v) { sampleKind = 'scripture'; $$('#te-sample button', b).forEach(x => x.classList.toggle('active', x.dataset.s === 'scripture')); loadBible(v).then(() => ensurePassage(v, { book: 42, chapter: 3, verse: 16 })).then(draw, () => {}); }
             if (k === 'bgType' && v === 'camera' && !t.bgDevice) { const cs = $('#te-cam', b); if (cs && cs.value) { t.bgDevice = cs.value; t.bgDeviceLabel = cs.options[cs.selectedIndex].text; } }
             draw();
           });
@@ -1343,7 +1835,7 @@
           if (isNew) S.themes.push(t);
           else Object.assign(theme, t);
           S.selectedThemeId = t.id;
-          saveThemes(); renderThemes(); renderPreview(); renderLive();
+          saveThemes(); renderThemes(); refreshScriptureItems(); renderPreview(); renderLive();
           toast('Theme saved', 'ok');
         }
       }]
@@ -1395,7 +1887,7 @@
     $('#row-media-loop').hidden = kind !== 'video';
     $('#media-hint').textContent = kind === 'image' ? 'Ctrl+click or Shift+click to pick several photos for a slideshow (arrow keys step through them).'
       : kind === 'video' ? 'Use the ❚❚ / ⟲ / 🔊 buttons in the Live pane to control the video. Its sound plays from the output window.'
-        : 'Webcams and HDMI/SDI capture cards appear here. To show lyrics over a camera, make a theme with a “Camera feed” background.';
+        : 'Webcams and HDMI/SDI capture cards appear here. Click one, then choose what to show over it (right).';
     $('#media-count').textContent = kind === 'camera' ? `${list.length} camera${list.length === 1 ? '' : 's'}` : `${list.length} ${list.length === 1 ? { image: 'photo', video: 'video' }[kind] : MEDIA_LABEL[kind].toLowerCase()}`;
     if (!list.length) {
       grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${kind === 'camera'
@@ -1455,6 +1947,78 @@
     const first = sel[0];
     $('#sel-media-fit').value = first ? (first.kind === 'camera' ? (S.settings.cameraFit || 'cover') : (first.fit || 'contain')) : 'contain';
     $('#chk-media-loop').checked = !!(first && first.loop);
+    updateCameraUse();
+  }
+
+  // ---- Media → Cameras: put the chosen camera behind songs, scriptures or the lower third
+  // Songs and scriptures get a "Camera · Songs" / "Camera · Scriptures" theme: a copy of the theme in use
+  // (same fonts and colours) with the camera as its background. Clicking again restores the previous theme.
+  const CAM_KIND = { songs: { key: 'songThemeId', name: 'Camera · Songs' }, scripture: { key: 'scriptureThemeId', name: 'Camera · Scriptures' } };
+  function selectedCamera() { const m = selectedMedia()[0]; return m && m.kind === 'camera' ? m : null; }
+  function cameraBehind(kind) {
+    const t = S.themes.find(x => x.id === S.settings[CAM_KIND[kind].key]);
+    return t && t.cameraAuto && t.bgType === 'camera' ? t : null;
+  }
+  function toggleCameraBehind(kind) {
+    const cam = selectedCamera();
+    if (!cam) return toast('Click a camera first');
+    const { key, name } = CAM_KIND[kind];
+    const prev = S.settings.cameraPrev = Object.assign({}, S.settings.cameraPrev);
+    const on = cameraBehind(kind);
+    if (on && on.bgDevice === cam.deviceId) {
+      // off: back to the theme used before
+      const back = S.themes.find(t => t.id === prev[kind] && !t.cameraAuto) || S.themes.find(t => !t.cameraAuto);
+      if (back) S.settings[key] = back.id;
+      toast(`${kind === 'songs' ? 'Songs' : 'Scriptures'}: back to “${back ? back.name : 'the previous theme'}”`, 'ok');
+    } else {
+      const cur = S.themes.find(t => t.id === S.settings[key]);
+      const base = cur && !cur.cameraAuto ? cur : (S.themes.find(t => t.id === prev[kind]) || cur || LWRender.DEFAULT_THEME);
+      if (!(cur && cur.cameraAuto)) prev[kind] = S.settings[key];
+      const id = 'theme-camera-' + kind;
+      const fields = Object.assign({}, LWRender.DEFAULT_THEME, base, {
+        id, name, bgType: 'camera', bgDevice: cam.deviceId, bgDeviceLabel: cam.name,
+        bgDim: Math.max(0.3, +base.bgDim || 0), bgBlur: 0, shadow: true, cameraAuto: true
+      });
+      const t = S.themes.find(x => x.id === id);
+      if (t) Object.assign(t, fields); else S.themes.push(fields);
+      S.settings[key] = id;
+      toast(`${kind === 'songs' ? 'Songs' : 'Scriptures'} are now shown over “${cam.name}” (theme “${name}”)`, 'ok');
+    }
+    saveThemes(); saveSettings(); renderThemes(); refreshScriptureItems(); renderPreview(); renderLive();
+    updateCameraUse();
+  }
+  function toggleCameraLowerThird() {
+    const cam = selectedCamera();
+    if (!cam) return toast('Click a camera first');
+    const lt = Object.assign({}, LWRender.DEFAULT_LOWER_THIRD, S.settings.lowerThird);
+    if (lt.background === 'camera' && lt.cameraId === cam.deviceId) {
+      lt.background = 'chroma';
+      toast('Lower third: back to the key colour', 'ok');
+    } else {
+      Object.assign(lt, { background: 'camera', cameraId: cam.deviceId, cameraLabel: cam.name });
+      toast(`Lower third: “${cam.name}” behind the bar` + (S.output.mode === 'lowerthird' ? '' : '. Switch the output to Lower third to see it.'), 'ok');
+    }
+    S.settings.lowerThird = lt;
+    const chk = $('#chk-lt-camera');
+    if (chk) chk.checked = lt.background === 'camera';
+    saveSettings(); pushOutput(); renderPreview(); renderLive();
+    updateCameraUse();
+  }
+  function updateCameraUse() {
+    const box = $('#cam-use');
+    if (!box) return;
+    box.hidden = S.mediaTab !== 'camera';
+    if (box.hidden) return;
+    const cam = selectedCamera();
+    ['songs', 'scripture', 'lt', 'theme'].forEach(k => { $('#cam-use-' + k).disabled = !cam; });
+    const on = (kind) => { const t = cameraBehind(kind); return !!(t && cam && t.bgDevice === cam.deviceId); };
+    const lt = S.settings.lowerThird || {};
+    $('#cam-use-songs').classList.toggle('on', on('songs'));
+    $('#cam-use-scripture').classList.toggle('on', on('scripture'));
+    $('#cam-use-lt').classList.toggle('on', !!(cam && lt.background === 'camera' && lt.cameraId === cam.deviceId));
+    $('#cam-use-hint').textContent = cam
+      ? 'Applies to items using the default song or scripture theme (items with their own theme keep it). The text stays readable: the camera is darkened a little.'
+      : 'Click a camera to use it behind songs, scriptures or the lower third.';
   }
 
   function makeMediaItem(entries) {
@@ -1621,6 +2185,14 @@
     $('#btn-media-import').onclick = importMedia;
     $('#btn-media-remove').onclick = removeMedia;
     $('#btn-cam-refresh').onclick = refreshCameras;
+    $('#cam-use-songs').onclick = () => toggleCameraBehind('songs');
+    $('#cam-use-scripture').onclick = () => toggleCameraBehind('scripture');
+    $('#cam-use-lt').onclick = toggleCameraLowerThird;
+    $('#cam-use-theme').onclick = () => {
+      const cam = selectedCamera();
+      if (!cam) return toast('Click a camera first');
+      themeEditor(null, { name: 'Camera · ' + cam.name, bgType: 'camera', bgDevice: cam.deviceId, bgDeviceLabel: cam.name, bgDim: 0.3, shadow: true });
+    };
     $('#sel-media-fit').onchange = (e) => {
       const sel = selectedMedia();
       if (S.mediaTab === 'camera') { S.settings.cameraFit = e.target.value; saveSettings(); return; }
@@ -1831,7 +2403,7 @@
       const t = VV.warned.get(v.abbrev);
       if (!t || Date.now() - t > 60000) {
         VV.warned.set(v.abbrev, Date.now());
-        toast(`Heard “${v.abbrev}”, but that Bible version isn't installed: add it under Scriptures → More available…`, 'error');
+        toast(`Heard “${v.abbrev}”, but that Bible version isn't installed: add it under Scriptures → Manage Bibles`, 'error');
       }
       return v;
     }
@@ -1898,7 +2470,7 @@
     if (F.quoteIndex && F.quoteVersion === version) return F.quoteIndex;
     const t0 = performance.now();
     F.quoteIndex = [new LWFollow.QuoteIndex(kjvBible())];
-    if (S.bible !== kjvBible()) F.quoteIndex.push(new LWFollow.QuoteIndex(S.bible));
+    if (S.bible !== kjvBible() && !S.bible.virtual) F.quoteIndex.push(new LWFollow.QuoteIndex(S.bible));
     F.quoteVersion = version;
     console.log(`quote index built in ${Math.round(performance.now() - t0)} ms`);
     return F.quoteIndex;
@@ -2049,7 +2621,7 @@
   function updateProjectorButton() {
     const b = $('#btn-projector');
     b.classList.toggle('on', S.projectorOpen);
-    b.textContent = S.projectorOpen ? 'Output On' : 'Output Off';
+    $('.lbl', b).textContent = S.projectorOpen ? 'Output On' : 'Output Off';
   }
 
   function setMode(mode) {
@@ -2059,7 +2631,15 @@
     renderPreview(); renderLive();
   }
 
-  function toggleBlack() { S.output.black = !S.output.black; markManual(); pushOutput(); }
+  // the Logo button (B): the church logo on the screens at once (black when no logo is chosen yet)
+  let logoHinted = false;
+  function toggleBlack() {
+    S.output.black = !S.output.black; markManual(); pushOutput(); pushStage();
+    if (S.output.black && !S.settings.panic.logoUrl && !logoHinted) {
+      logoHinted = true;
+      toast('No church logo chosen yet, so the screens are black. Choose one in ☰ Menu → Settings → Church logo.', 'error');
+    }
+  }
 
   // ============================================================ panic
   // Panic (F12): every output shows the logo or black immediately; press again to return.
@@ -2104,14 +2684,17 @@
               </div>
               <label class="check"><input type="checkbox" data-l="showBar" ${lt.showBar ? 'checked' : ''}> Show background bar</label>
               <p class="hint">Tip: in OBS add the output as a Display or Window Capture and apply a Chroma Key filter using the key colour. A solid bar (opacity 1) keys cleanest.</p>
-              <div class="section-title">Panic key (F12)</div>
+              <div class="section-title">Church logo (Logo button) and Clear key (F12)</div>
               <div class="row" style="gap:14px;align-items:center">
                 <label class="check"><input type="radio" name="st-panic" value="black" ${S.settings.panic.mode !== 'logo' ? 'checked' : ''}> Black</label>
                 <label class="check"><input type="radio" name="st-panic" value="logo" ${S.settings.panic.mode === 'logo' ? 'checked' : ''}> Church logo</label>
                 <div class="panic-logo" id="st-logo">${S.settings.panic.logoUrl ? `<img src="${esc(S.settings.panic.logoUrl)}">` : '<span class="hint">no logo</span>'}</div>
                 <button id="st-logo-pick">Choose logo…</button>
               </div>
-              <p class="hint">F12 (or the Panic button) instantly covers the projector, the recording and the stream. Press it again to return. Developer tools moved to Ctrl+Shift+I.</p>
+              <p class="hint">The <b>Logo</b> button (B) shows this logo on the screens at once; click it again to go back. F12 (or the Clear button) instantly covers the projector, the recording and the stream with black or the logo, and clears the stage display except the sermon timer. Press it again to return. Developer tools moved to Ctrl+Shift+I.</p>
+              <div class="section-title">Bibles → API.Bible</div>
+              <div id="st-apibible"></div>
+              <div class="row"><button id="st-bibles">Manage Bibles…</button><button id="st-bibles-about">About Bibles</button></div>
               <div class="section-title">Updates</div>
               <label class="field">Update address (a web folder with latest.yml and the installer)<input type="text" id="upd-url" value="${esc(S.settings.updates.url)}" placeholder="https://example.org/liveword/" spellcheck="false"></label>
               <label class="check"><input type="checkbox" id="upd-enabled" ${S.settings.updates.enabled ? 'checked' : ''}> Check for updates automatically and install them when ScriptureFlow closes</label>
@@ -2145,6 +2728,9 @@
             </div>
             <div class="col"><div class="monitor" id="st-monitor"></div><p class="hint">Lower-third preview</p></div>
           </div>`;
+        apiBibleForm($('#st-apibible', b), () => refreshBibleList());
+        $('#st-bibles', b).onclick = () => bibleManager('installed');
+        $('#st-bibles-about', b).onclick = () => bibleManager('about');
         stage = new LWRender.Stage($('#st-monitor', b));
         const draw = () => stage.update({ mode: 'lowerthird', lowerThird: lt, theme: themeFor(null), slide: scriptureSample() });
         $$('[data-l]', b).forEach(inp => inp.addEventListener('input', () => {
@@ -2218,6 +2804,7 @@
           const mode = ($('input[name=st-panic]:checked') || {}).value || 'black';
           S.settings.panic = { mode, logoUrl: body && body._logo ? body._logo() : S.settings.panic.logoUrl };
           if (mode === 'logo' && !S.settings.panic.logoUrl) { S.settings.panic.mode = 'black'; toast('No logo chosen: panic shows black', 'error'); }
+          if (S.output.black) pushOutput();
           S.settings.updates = { url: $('#upd-url').value.trim(), enabled: $('#upd-enabled').checked, notSunday: $('#upd-sunday').checked };
           lw.updateConfigure(S.settings.updates);
           if (S.output.panic) pushOutput();
@@ -2339,6 +2926,7 @@
     $('#btn-song-preview').onclick = () => { const s = selectedSong(); if (s) setPreview(makeSongItem(s)); };
     $('#btn-song-schedule').onclick = () => { const s = selectedSong(); if (s) addToSchedule(makeSongItem(s)); };
     $('#btn-song-live').onclick = () => { const s = selectedSong(); if (s) { const it = makeSongItem(s); setPreview(it); goLive(it, 0); } };
+    $('#btn-song-import-ew').onclick = () => LWImport.easyworship();
     $('#btn-song-import').onclick = () => LWImport.songs();
     $('#btn-song-import-lib').onclick = importSongLibrary;
     $('#btn-song-export').onclick = async () => { const f = await lw.exportSongs(S.songs); if (f) toast('Songs exported', 'ok'); };
@@ -2421,12 +3009,13 @@
     };
     $('#btn-theme-delete').onclick = deleteTheme;
     $('#btn-theme-songs').onclick = () => { const t = selectedTheme(); if (!t) return; S.settings.songThemeId = t.id; saveSettings(); renderThemes(); renderPreview(); renderLive(); };
-    $('#btn-theme-scripture').onclick = () => { const t = selectedTheme(); if (!t) return; S.settings.scriptureThemeId = t.id; saveSettings(); renderThemes(); renderPreview(); renderLive(); };
+    $('#btn-theme-scripture').onclick = () => { const t = selectedTheme(); if (!t) return; S.settings.scriptureThemeId = t.id; saveSettings(); renderThemes(); refreshScriptureItems(); renderPreview(); renderLive(); };
     $('#btn-theme-apply').onclick = () => {
       const t = selectedTheme(); if (!t) return;
       const item = S.schedule.items.find(x => x.id === S.selectedScheduleId);
       if (!item) return toast('Select a schedule item first');
       item.themeId = t.id; markScheduleDirty();
+      if (item.type === 'scripture') { rebuildScripture(item); ensureItem(item); }
       renderPreview(); renderLive();
       toast(`Theme “${t.name}” applied to “${item.title}”`, 'ok');
     };
@@ -2525,7 +3114,8 @@
     const savedSettings = await lw.load('settings');
     S.settings.bibleVersion = (savedSettings && savedSettings.bibleVersion) || 'KJV';
     try {
-      S.bibles = await lw.listBibles();
+      try { S.bibles = await lw.biblesVersions(); } catch (e) { console.error(e); S.bibles = await lw.listBibles(); }
+      applyLocalBookNames();
       const kjv = await loadBible(bibleInfo('KJV') ? 'KJV' : S.bibles[0].abbrev);
       S.bible = kjv;
       if (bibleInfo(S.settings.bibleVersion)) S.bible = await loadBible(S.settings.bibleVersion);
@@ -2571,6 +3161,9 @@
     }
     if (sched && Array.isArray(sched.items)) S.schedule = { name: sched.name || 'Untitled', path: sched.path || null, items: sched.items, dirty: !!sched.dirty };
     refreshSongItems();
+    // scripture items: rebuilt from their references (API.Bible text is fetched again, or comes from the cache)
+    S.schedule.items.forEach(it => { if (it.type === 'scripture' && it.ref && (isApiVersion(it.ref.version) || isApiVersion(themeFor(it).dualVersion))) ensureItem(it); });
+    lw.onBiblesUsage(u => toast(`API.Bible: ${u.calls.toLocaleString()} of ${u.limit.toLocaleString()} calls used this month (over 80%). Saved verses are used where possible.`, 'error'));
     S.output.mode = S.settings.mode === 'lowerthird' ? 'lowerthird' : 'full';
     document.documentElement.style.setProperty('--res-h', (S.settings.resourcesHeight || 330) + 'px');
 
@@ -2592,7 +3185,8 @@
       S, uid, esc, modal, setPreview, goLive, goLiveFromPreview, previewGoto, addToSchedule, stepLive, toggleBlack, toggleClear, setProjector,
       renderLive, renderSchedule, renderSongs, renderMedia, saveSongs, saveMedia, pushStage, stageState,
       themeOptions, makeCustomItem, isModalOpen: () => modalOpen > 0, songEditor, mediaAdded,
-      saveThemes, renderThemes, themeEditor
+      saveThemes, renderThemes, themeEditor,
+      makeScriptureItem, setBibleVersion, refreshBibleList, bibleManager, ensureItem, refreshScriptureItems, settingsDialog, renderPreview
     });
     window.LWApp = ctx;      // for the test scripts (LW_SCRIPT)
     await LWRecording.init(ctx);

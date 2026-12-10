@@ -2,7 +2,9 @@
 //   { translation: 'ABBR', name: 'Full name', books: [ { name, chapters: [ [verse text, ...], ... ] } x66 ] }
 // Supported: ScriptureFlow / scrollmapper / thiagobodruk / verse-list JSON, Zefania XML, OpenSong XML,
 // OSIS XML, eBible VPL XML/text ("GEN 1:1 text"), CSV/TSV with book/chapter/verse/text columns,
-// MyBible (.SQLite3) and OpenLP (.sqlite) databases.
+// MyBible (.SQLite3) and OpenLP (.sqlite) databases, and VideoPsalm Bibles (relaxed JSON with
+// Testaments/Books/Chapters/Verses) — as plain/zipped/gzipped .json, or as .vpc/.vps files, which are
+// ZIPs with one WinZip-AES-encrypted JSON entry (see bibles/vpc.js). Any of these may also arrive in a ZIP.
 const fs = require('fs');
 const path = require('path');
 
@@ -87,7 +89,9 @@ function attr(tag, name) {
 }
 
 class Builder {
-  constructor() { this.books = BOOKS.map(name => ({ name, chapters: [] })); this.count = 0; this.unknown = new Set(); }
+  constructor() { this.books = BOOKS.map(name => ({ name, chapters: [] })); this.names = BOOKS.map(() => []); this.count = 0; this.unknown = new Set(); }
+  // the Bible's own name for a book, kept so references can be typed in its language
+  name(i, ...names) { if (i >= 0 && i < 66) names.forEach(n => { if (typeof n === 'string' && n.trim()) this.names[i].push(n.trim()); }); }
   add(book, chapter, verse, text) {
     const b = typeof book === 'number' ? book : bookIndex(book);
     if (b < 0 || b > 65) { if (book != null) this.unknown.add(String(book)); return; }
@@ -105,20 +109,106 @@ class Builder {
 }
 
 // ---------------------------------------------------------------- format readers
+// Some programs (VideoPsalm among them) write "relaxed" JSON: keys without quotes, line breaks inside
+// strings, single-quoted strings, trailing commas. Repair those, then parse as normal JSON.
+function parseJson(text) {
+  try { return JSON.parse(text); } catch { /* repair below */ }
+  let out = '';
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"' || c === "'") {                                // a string: copy it, escaping raw control characters
+      let j = i + 1, str = '';
+      for (; j < text.length && text[j] !== c; j++) {
+        const d = text[j];
+        if (d === '\\') { const e = text[j + 1]; str += (c === "'" && e === "'") ? "'" : d + (e === undefined ? '' : e); j++; }
+        else if (d === '\n') str += '\\n';
+        else if (d === '\r') continue;
+        else if (d < ' ') str += ' ';
+        else if (d === '"') str += '\\"';
+        else str += d;
+      }
+      out += '"' + str + '"'; i = j; continue;
+    }
+    if (/[A-Za-z_$]/.test(c)) {                                   // a bare word: a key if a colon follows
+      let j = i; while (j < text.length && /[\w$]/.test(text[j])) j++;
+      const word = text.slice(i, j);
+      let k = j; while (k < text.length && /\s/.test(text[k])) k++;
+      out += text[k] === ':' ? JSON.stringify(word) : word;
+      i = j - 1; continue;
+    }
+    if (c === ',') {                                              // drop a trailing comma
+      let k = i + 1; while (k < text.length && /\s/.test(text[k])) k++;
+      if (text[k] === '}' || text[k] === ']') continue;
+    }
+    if (c === '/' && text[i + 1] === '/') { while (i < text.length && text[i] !== '\n') i++; continue; }   // // comment
+    out += c;
+  }
+  try { return JSON.parse(out); } catch (e) { throw new Error('This file looks like JSON but could not be read (' + e.message + ')'); }
+}
+
+// Lower-case every key, so VideoPsalm's {Books, Chapters, Verses, Text, ID} reads like {books, ...}.
+function lowerKeys(v) {
+  if (Array.isArray(v)) return v.map(lowerKeys);
+  if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) o[k.toLowerCase()] = lowerKeys(v[k]); return o; }
+  return v;
+}
+const pick = (o, ...keys) => { if (o) for (const k of keys) if (o[k] != null && o[k] !== '') return o[k]; return undefined; };
+const pickStr = (o, ...keys) => { if (o) for (const k of keys) if (typeof o[k] === 'string' && o[k].trim()) return o[k]; return undefined; };
+// a number written for a book, chapter or verse: "3", 3. IDs above 200 are record IDs, not numbers.
+const asNum = (v) => (typeof v === 'number' || /^\s*\d+\s*$/.test(v)) ? parseInt(v, 10) : NaN;
+function bookFromNumber(n) {
+  n = asNum(n);
+  if (n >= 1 && n <= 66) return n - 1;
+  return n > 66 ? MYBIBLE.indexOf(n) : -1;
+}
+
 function fromJson(data, b, meta) {
-  if (Array.isArray(data) && data.length && Array.isArray(data[0].chapters)) data = { books: data };   // thiagobodruk
+  data = lowerKeys(data);
+  // VideoPsalm nests books under testaments: {testaments: [{books: [...]}, {books: [...]}]}. Flatten to
+  // one books array (OT then NT = canonical order). VideoPsalm book ids are 0-based (Genesis = 0), so
+  // shift them to the 1-based numbers bookFromNumber expects; chapter/verse ids are already 1-based.
+  if (data && !Array.isArray(data) && !Array.isArray(data.books) && Array.isArray(data.testaments)) {
+    const books = [];
+    data.testaments.forEach(t => { if (t && Array.isArray(t.books)) t.books.forEach(bk => {
+      if (bk && /^\d+$/.test('' + bk.id)) bk.id = parseInt(bk.id, 10) + 1;
+      books.push(bk);
+    }); });
+    data.books = books;
+  }
+  if (Array.isArray(data) && data.length && data[0] && Array.isArray(data[0].chapters)) data = { books: data };   // thiagobodruk
+  if (data && !Array.isArray(data) && !Array.isArray(data.books)) {                                              // {bible: {books}}
+    const inner = pick(data, 'bible', 'data', 'content');
+    if (inner && Array.isArray(inner.books)) { meta.name = meta.name || pickStr(data, 'name', 'title', 'text'); data = inner; }
+  }
   if (data && Array.isArray(data.books)) {
-    meta.name = meta.name || data.name || data.translation;
+    meta.name = meta.name || pickStr(data, 'name', 'title', 'text', 'description') ||
+      (typeof data.translation === 'string' && data.translation.length > 8 ? data.translation : '');
+    meta.abbrev = meta.abbrev || pickStr(data, 'abbreviation', 'abbrev', 'shortname', 'short', 'code') ||
+      (typeof data.translation === 'string' && /^[A-Za-z0-9]{2,8}$/.test(data.translation) ? data.translation : '');
     const byOrder = data.books.length === 66;
     data.books.forEach((bk, i) => {
-      let idx = bookIndex(bk.name || bk.book || bk.abbrev);
+      if (!bk) return;
+      const nm = pickStr(bk, 'name', 'book', 'text', 'longname', 'long_name', 'title', 'bname');
+      const ab = pickStr(bk, 'abbreviation', 'abbrev', 'shortname', 'short_name', 'short');
+      let idx = bookIndex(nm);
+      if (idx < 0) idx = bookIndex(ab);
+      if (idx < 0) idx = bookFromNumber(pick(bk, 'booknumber', 'book_number', 'bnumber', 'number', 'nr', 'id', 'book'));
       if (idx < 0 && byOrder) idx = i;
-      (bk.chapters || []).forEach((ch, ci) => {
-        const vs = Array.isArray(ch) ? ch : (ch.verses || []);
-        const cn = Array.isArray(ch) ? ci + 1 : (ch.chapter || ci + 1);
-        vs.forEach((v, vi) => {
-          if (typeof v === 'string') b.add(idx < 0 ? bk.name : idx, cn, vi + 1, v);
-          else b.add(idx < 0 ? bk.name : idx, v.chapter || cn, v.verse || v.number || vi + 1, v.text);
+      // a name in another language (VaRoma, Johani) is kept for typing references; its short form too,
+      // unless that short form already means a book in English
+      if (nm && bookIndex(nm) < 0) b.name(idx, nm, ab && bookIndex(ab) < 0 ? ab : null);
+      const target = idx < 0 ? (nm || ab) : idx;
+      (Array.isArray(bk.chapters) ? bk.chapters : []).forEach((ch, ci) => {
+        const vs = Array.isArray(ch) ? ch : (ch && (ch.verses || ch.verse));
+        let cn = Array.isArray(ch) ? NaN : asNum(pick(ch, 'chapter', 'number', 'cnumber', 'nr', 'id'));
+        if (!(cn >= 1 && cn <= 200)) cn = ci + 1;
+        (Array.isArray(vs) ? vs : []).forEach((v, vi) => {
+          if (typeof v === 'string') return b.add(target, cn, vi + 1, v);
+          if (!v) return;
+          let vn = asNum(pick(v, 'verse', 'number', 'vnumber', 'nr', 'id'));
+          if (!(vn >= 1 && vn <= 200)) vn = vi + 1;
+          const c2 = asNum(v.chapter);
+          b.add(target, c2 >= 1 ? c2 : cn, vn, pick(v, 'text', 'content', 'value', 't'));
         });
       });
     });
@@ -128,9 +218,10 @@ function fromJson(data, b, meta) {
   const list = Array.isArray(data) ? data : (data && (data.verses || data.data)) || [];
   if (data && data.metadata) meta.name = meta.name || data.metadata.name;
   list.forEach(v => {
-    let bk = v.book_name || v.bookName || v.book;
-    if (typeof bk === 'number' || /^\d+$/.test(bk)) bk = parseInt(bk, 10) - 1;
-    b.add(bk, v.chapter, v.verse, v.text);
+    if (!v) return;
+    let bk = v.book_name || v.bookname || v.book;
+    if (typeof bk === 'number' || /^\d+$/.test(bk)) bk = bookFromNumber(bk);
+    b.add(bk, v.chapter, v.verse, pick(v, 'text', 'content'));
   });
 }
 
@@ -294,6 +385,25 @@ function fromSqlite(file, b, meta) {
   } finally { db.close(); }
 }
 
+function fromUsfm(file, ext, zip) {
+  const { convertUsfm } = require('./bibles/usfm');
+  let files = null;
+  if (zip) {
+    files = zip.entries.filter(e => /\.(usfm|sfm|ptx)$/i.test(e.name)).map(e => ({ name: e.name, text: zip.read(e).toString('utf8') }));
+    if (!files.length) return null;
+  } else if (ext === '.usfm' || ext === '.sfm' || /^\uFEFF?\\id\s/.test(fs.readFileSync(file, 'utf8').slice(0, 20))) {
+    files = [{ name: path.basename(file), text: fs.readFileSync(file, 'utf8') }];
+  }
+  if (!files) return null;
+  const base = path.basename(file, ext);
+  const abbrev = (guessAbbrev(base) || base.slice(0, 6)).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const bible = convertUsfm(files, { abbrev, name: base });
+  return {
+    name: base, abbrev, verses: bible.verses, booksPresent: bible.booksPresent,
+    missing: bible.books.filter(x => !x.chapters.length).map(x => x.name), books: bible.books, bookNames: bible.bookNames
+  };
+}
+
 // ---------------------------------------------------------------- entry point
 function guessAbbrev(s) {
   if (!s) return '';
@@ -307,32 +417,65 @@ function guessAbbrev(s) {
   return initials.length >= 2 && initials.length <= 6 ? initials : '';
 }
 
+// Decode a file's bytes (UTF-8, UTF-16 with or without a BOM) and read it by its content.
+function parseBuffer(buf, b, meta) {
+  if (buf.length > 2 && buf[0] === 0x1f && buf[1] === 0x8b) buf = require('zlib').gunzipSync(buf);     // gzip
+  if (buf.subarray(0, 15).toString('latin1') === 'SQLite format 3') {
+    const tmp = path.join(require('os').tmpdir(), 'sf-bible-' + process.pid + '-' + Date.now() + '.db');
+    fs.writeFileSync(tmp, buf);
+    try { return fromSqlite(tmp, b, meta); } finally { try { fs.unlinkSync(tmp); } catch { /* ignore */ } }
+  }
+  let text;
+  if (buf[0] === 0xff && buf[1] === 0xfe) text = buf.toString('utf16le');
+  else if (buf[0] === 0xfe && buf[1] === 0xff) text = Buffer.from(buf).swap16().toString('utf16le');
+  else if (buf.length > 3 && buf[1] === 0 && buf[3] === 0) text = buf.toString('utf16le');              // UTF-16 without BOM
+  else text = buf.toString('utf8');
+  const t = text.replace(/^﻿/, '').trimStart();
+  if (t[0] === '{' || t[0] === '[') return fromJson(parseJson(t), b, meta);
+  if (t[0] === '<') return fromXml(t, b, meta);
+  return fromText(t, b);
+}
+
+function isZip(buf) { return buf.length > 4 && buf.readUInt32LE(0) === 0x04034b50; }
+
 function parseBibleFile(file) {
   const meta = { name: '', abbrev: '' };
   const b = new Builder();
   const ext = path.extname(file).toLowerCase();
-  const head = Buffer.alloc(16);
-  const fd = fs.openSync(file, 'r'); fs.readSync(fd, head, 0, 16, 0); fs.closeSync(fd);
-  if (head.toString('latin1').startsWith('SQLite format 3')) fromSqlite(file, b, meta);
-  else {
-    let text = fs.readFileSync(file);
-    text = (text[0] === 0xff && text[1] === 0xfe) ? text.toString('utf16le') : text.toString('utf8');
-    text = text.replace(/^\uFEFF/, '');
-    const t = text.trimStart();
-    if (t[0] === '{' || t[0] === '[') fromJson(JSON.parse(t), b, meta);
-    else if (t[0] === '<') fromXml(t, b, meta);
-    else fromText(t, b);
-  }
   const base = path.basename(file, ext);
+  const buf = fs.readFileSync(file);
+  if (isZip(buf)) {
+    const { readZip } = require('./bibles/zip');
+    const zip = readZip(buf);
+    // USFM: a ZIP of book files, as eBible.org and Paratext give them
+    const usfm = fromUsfm(file, ext, zip);
+    if (usfm) return usfm;
+    // otherwise the Bible file inside (VideoPsalm .vps files are a ZIP holding one JSON file)
+    const inner = zip.entries.filter(e => !/(^|\/)(__MACOSX|\.)/.test(e.name) && !/\.(png|jpe?g|gif|txt\.md|md|pdf|html?|css|js)$/i.test(e.name))
+      .sort((x, y) => y.size - x.size)[0];
+    if (!inner) throw new Error('This ZIP has no Bible file in it');
+    if (inner.encrypted && /\.(vpc|vps)$/i.test(ext)) {
+      parseBuffer(require('./bibles/vpc').decryptEntry(buf, inner), b, meta);   // VideoPsalm's WinZip-AES password
+    } else if (inner.encrypted) {
+      throw new Error(`"${inner.name}" in this ZIP is password protected. Export it without a password (or unzip it first), then import again.`);
+    } else {
+      parseBuffer(zip.read(inner), b, meta);
+    }
+  } else {
+    const usfm = fromUsfm(file, ext);
+    if (usfm) return usfm;
+    parseBuffer(buf, b, meta);
+  }
   meta.name = cleanText(meta.name || '').replace(/^[A-Z0-9]{2,8}\s*:\s*/, '') || base;
   meta.abbrev = (meta.abbrev || guessAbbrev(base) || guessAbbrev(meta.name) || base.slice(0, 6)).toUpperCase().replace(/[^A-Z0-9]/g, '');
   const present = b.books.filter(x => x.chapters.length).length;
   if (b.count < 500 || present < 1) throw new Error('No Bible verses found in this file' + (b.unknown.size ? ` (unknown books: ${[...b.unknown].slice(0, 5).join(', ')})` : ''));
+  const hasLocal = b.names.some(n => n.length);
   return {
     name: meta.name, abbrev: meta.abbrev, verses: b.count, booksPresent: present,
     missing: b.books.filter(x => !x.chapters.length).map(x => x.name),
-    books: b.books
+    books: b.books, bookNames: hasLocal ? b.names : undefined
   };
 }
 
-module.exports = { parseBibleFile, bookIndex, cleanText, BOOKS };
+module.exports = { parseBibleFile, parseJson, bookIndex, cleanText, BOOKS };
