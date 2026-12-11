@@ -1,0 +1,228 @@
+{
+ "_about": "Spoken/captioned forms of book names and number artefacts seen in the transcripts. Apply before reference parsing.",
+ "book_aliases_seen": {
+  "Revelation": {
+   "revelation": 64,
+   "revelations": 23
+  },
+  "Galatians": {
+   "galatians": 67,
+   "galatian": 9
+  },
+  "Psalms": {
+   "psalm": 726,
+   "psalms": 121
+  },
+  "1 John": {
+   "first john": 59,
+   "1 john": 32
+  },
+  "Hebrews": {
+   "hebrews": 134,
+   "hebrew": 84
+  },
+  "2 Corinthians": {
+   "2 corinthians": 77,
+   "second corinthians": 17,
+   "2 corinthian": 1
+  },
+  "Ecclesiastes": {
+   "ecclesiastes": 43,
+   "ecclesiastics": 1
+  },
+  "Proverbs": {
+   "proverb": 126,
+   "proverbs": 119
+  },
+  "Romans": {
+   "romans": 165,
+   "roman": 6
+  },
+  "Jeremiah": {
+   "jeremiah": 110,
+   "jeremia": 1
+  },
+  "1 Corinthians": {
+   "1 corinthians": 49,
+   "first corinthians": 29,
+   "first corinthian": 2,
+   "1 corinthian": 1
+  },
+  "1 Kings": {
+   "first kings": 31,
+   "first king": 16,
+   "1 kings": 4,
+   "1 king": 1
+  },
+  "1 Samuel": {
+   "1 samuel": 45,
+   "1st samuel": 26,
+   "first samuel": 17
+  },
+  "1 Timothy": {
+   "first timothy": 15,
+   "1 timothy": 15
+  },
+  "Acts": {
+   "acts": 84,
+   "act": 48
+  },
+  "Ephesians": {
+   "ephesians": 91,
+   "ephesian": 2
+  },
+  "2 Timothy": {
+   "2 timothy": 13,
+   "second timothy": 11
+  },
+  "2 Kings": {
+   "2 kings": 30,
+   "second kings": 26,
+   "second king": 15,
+   "2 king": 11
+  },
+  "1 Peter": {
+   "first peter": 25,
+   "1 peter": 6
+  },
+  "2 Chronicles": {
+   "2 chronicles": 33,
+   "2 chronicle": 29,
+   "second chronicle": 5,
+   "second chronicles": 3
+  },
+  "Lamentations": {
+   "lamentation": 9,
+   "lamentations": 5
+  },
+  "2 Samuel": {
+   "2 samuel": 40,
+   "second samuel": 5
+  },
+  "Zechariah": {
+   "zechariah": 44,
+   "zachariah": 3
+  },
+  "Philippians": {
+   "philippians": 60,
+   "philippian": 2
+  },
+  "1 Chronicles": {
+   "1 chronicle": 8,
+   "first chronicles": 4,
+   "1 chronicles": 4,
+   "1st chronicles": 1,
+   "1st chronicle": 1
+  },
+  "2 Peter": {
+   "second peter": 6,
+   "2 peter": 3,
+   "ii peter": 2
+  },
+  "1 Thessalonians": {
+   "first thessalonians": 16,
+   "1 thessalonians": 8
+  },
+  "Habakkuk": {
+   "habakuk": 9,
+   "habakkuk": 3
+  }
+ },
+ "extra_aliases_to_support": {
+  "Psalms": [
+   "psalm",
+   "psalms"
+  ],
+  "Proverbs": [
+   "proverb"
+  ],
+  "Acts": [
+   "act"
+  ],
+  "Hebrews": [
+   "hebrew"
+  ],
+  "Revelation": [
+   "revelations"
+  ],
+  "1 Kings": [
+   "first king",
+   "first kings"
+  ],
+  "2 Kings": [
+   "second king",
+   "2 king"
+  ],
+  "2 Chronicles": [
+   "2 chronicle",
+   "second chronicle"
+  ],
+  "1 Samuel": [
+   "1st samuel",
+   "first samuel"
+  ],
+  "Lamentations": [
+   "lamentation"
+  ],
+  "Galatians": [
+   "galatian"
+  ],
+  "Zechariah": [
+   "zachariah"
+  ],
+  "Philippians": [
+   "philippines",
+   "philippian"
+  ]
+ },
+ "number_artefacts": {
+  "glued_verse_token": {
+   "examples": [
+    "vers1",
+    "verse1",
+    "verse4",
+    "ver1"
+   ],
+   "count": 266,
+   "fix": "(?i)\\bver(?:se|s)?(\\d+)\\b -> \"verse \\1\""
+  },
+  "glued_chapter_verse": {
+   "examples": [
+    "Romans 10:38",
+    "Exodus 232",
+    "Matthew 123",
+    "Isaiah 58:17",
+    "Leviticus 17:30",
+    "Psalm 07 verse 20",
+    "Revelations 121",
+    "Isaiah 28: 211",
+    "Psalm 76: 111",
+    "Genesis 202",
+    "Galatians 610",
+    "Matthew 33",
+    "Proverbs 182",
+    "Colossians 5:16",
+    "Genesis 274",
+    "Genesis 463",
+    "third John 4",
+    "Isaiah 42 verse 52",
+    "Luke 38 verse 41",
+    "lamentation 23"
+   ],
+   "count_invalid_refs": 151,
+   "fix": "If chapter does not exist (e.g. \"Exodus 232\", \"Galatians 610\"), try splitting digits into chapter+verse and keep the split that exists (23:2, 6:10). If verse does not exist, try the same on the verse digits."
+  },
+  "words_as_numbers": "Bishop sometimes says \"verse one\", \"chapter two\"; parse number words."
+ },
+ "filler_between_book_and_number": [
+  "um",
+  "uh",
+  "chapter",
+  "and",
+  "from",
+  "verse number",
+  "chapter number"
+ ],
+ "repetition": "He often repeats the book name (\"Romans Romans Romans Romans 8 verse one\") \u2014 collapse repeated book tokens.",
+ "congregation_noise": "Captions contain congregation responses (\"Amen\", \">>\", \"uh-huh\", \"mhm\") interleaved with Bishop. Strip before parsing."
+}

@@ -22,6 +22,8 @@ const ORIGIN = 'app://liveword';
 const STORE_NAMES = new Set(['songs', 'themes', 'settings', 'schedule-current', 'media']);
 const { WhisperService } = require('./whisper');
 const whisper = new WhisperService(RES_DIR);
+const { ProfileManager } = require('./profile');
+const profiles = new ProfileManager(RES_DIR);
 const { AiService, CLAUDE_MODEL } = require('./ai');
 const ai = new AiService(DATA_DIR);
 const { Recorder } = require('./recorder');
@@ -609,6 +611,11 @@ ipcMain.handle('whisper:stop', () => { whisper.stop(); return true; });
 ipcMain.handle('whisper:transcribe', (_e, pcm, prompt) => whisper.transcribe(pcm, prompt));
 app.on('will-quit', () => whisper.stop());
 
+// ---------------------------------------------------------------- speaker profiles
+// The renderer builds a LWProfile from the raw files; here we only read them from disk.
+ipcMain.handle('profile:list', () => profiles.list().map(p => ({ id: p.id, name: p.name })));
+ipcMain.handle('profile:get', (_e, id) => profiles.rawFor(id));
+
 // ---------------------------------------------------------------- optional AI verse finder
 ipcMain.handle('ai:status', () => ({ hasKey: ai.hasKey(), model: CLAUDE_MODEL }));
 ipcMain.handle('ai:setKey', (_e, key) => ai.setKey(key));
@@ -779,9 +786,7 @@ app.whenReady().then(() => {
     listLocalFiles: listBibles, fetch: (u, o) => net.fetch(u, o),
     // development: API.Bible settings may come from .env (never packaged; Settings override it)
     envFile: app.isPackaged ? null : path.join(__dirname, '..', '..', '.env'),
-    notify: (ch, data) => { if (controlWin && !controlWin.isDestroyed()) controlWin.webContents.send(ch, data); },
-    controlHwnd: () => { try { return controlWin ? controlWin.getNativeWindowHandle().readBigUInt64LE(0).toString() : 0; } catch { return 0; } },
-    refocus: () => { if (controlWin && !controlWin.isDestroyed()) { controlWin.show(); controlWin.focus(); } }
+    notify: (ch, data) => { if (controlWin && !controlWin.isDestroyed()) controlWin.webContents.send(ch, data); }
   });
   // make the built-in motion backgrounds a little after start-up (tests: only with LW_BGGEN=1)
   if (!process.env.LW_SCREENSHOT || process.env.LW_BGGEN) setTimeout(makeBuiltinBackgrounds, process.env.LW_BGGEN ? 500 : 8000).unref();

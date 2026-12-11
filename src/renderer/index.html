@@ -9,39 +9,40 @@
 <body>
   <!-- ================= Toolbar ================= -->
   <header class="toolbar">
-    <div class="brand"><span class="brand-mark">✦</span> ScriptureFlow</div>
+    <div class="brand"><img class="brand-logo" src="logo.svg" alt="" draggable="false"><span class="brand-name">ScriptureFlow</span></div>
     <div class="tb-group menu-wrap">
-      <button id="btn-menu" title="Menu: schedule files, Clear text and Settings" aria-haspopup="true" aria-expanded="false">☰ Menu</button>
+      <button id="btn-menu" title="Menu: schedule files, Hide text, Phone remote and Settings" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="lbl">Menu</span></button>
       <div class="app-menu" id="app-menu" role="menu" hidden>
         <button role="menuitem" id="btn-new-schedule">New schedule</button>
         <button role="menuitem" id="btn-open-schedule">Open schedule…<kbd>Ctrl+O</kbd></button>
         <button role="menuitem" id="btn-save-schedule">Save<kbd>Ctrl+S</kbd></button>
         <button role="menuitem" id="btn-saveas-schedule">Save As…<kbd>Ctrl+Shift+S</kbd></button>
         <div class="menu-sep"></div>
-        <button role="menuitemcheckbox" id="btn-clear" title="Hide the words but keep the background picture or video">Clear text (keep background)<kbd>C</kbd></button>
+        <button role="menuitemcheckbox" id="btn-clear" title="Hide the words but keep the background picture or video">Hide text (keep background)<kbd>C</kbd></button>
+        <div class="menu-sep"></div>
+        <button role="menuitem" id="btn-remote" title="Phone remote: control ScriptureFlow from a phone on the church Wi-Fi">Phone remote…</button>
         <div class="menu-sep"></div>
         <button role="menuitem" id="btn-settings">Settings…</button>
       </div>
     </div>
     <div class="tb-spacer"></div>
     <div class="tb-group output-group">
-      <button id="btn-displays" title="Choose which display shows the slides (Projector) and which the confidence monitor (Stage); Stream output and NDI">Displays</button>
-      <button id="btn-projector" class="toggle" title="Turn the projector output window on or off">Output Off</button>
-      <div class="seg" id="seg-mode" title="Output mode">
-        <button data-mode="full" class="active" title="Full screen output">Full screen</button>
-        <button data-mode="lowerthird" title="Lower third over a transparent background, for OBS or vMix">Lower third</button>
+      <button id="btn-displays" class="tb-btn" title="Choose which display shows the slides (Projector) and which the confidence monitor (Stage); Stream output and NDI"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="lbl">Displays</span></button>
+      <button id="btn-projector" class="toggle tb-btn tb-output" title="Turn the projector output window on or off"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg><span class="lbl">Output Off</span></button>
+      <div class="seg tb-seg" id="seg-mode" title="Output mode">
+        <button data-mode="full" class="active tb-btn" title="Full screen output"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="lbl">Full screen</span></button>
+        <button data-mode="lowerthird" class="tb-btn" title="Lower third over a transparent background, for OBS or vMix"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18"/><path d="M7 17h7"/></svg><span class="lbl">Lower third</span></button>
       </div>
-      <button id="btn-black" class="toggle danger" title="Black screen (B)">Black <kbd>B</kbd></button>
-      <button id="btn-panic" class="toggle danger panic-btn" title="Panic: show the logo (or black) on every output at once (F12). Press again to go back.">Panic <kbd>F12</kbd></button>
-      <button id="btn-remote" title="Phone remote: control ScriptureFlow from a phone on the church Wi-Fi">📱</button>
+      <button id="btn-black" class="toggle tb-btn tb-logo" title="Show the church logo on the screens (B). Click again to go back. Choose the logo in ☰ Menu → Settings."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M10 4h4"/><path d="M5 22V11l7-5 7 5v11"/><path d="M10 22v-4a2 2 0 0 1 4 0v4"/><path d="M2 22h20"/></svg><span class="lbl">Logo</span><kbd>B</kbd></button>
+      <button id="btn-panic" class="toggle danger tb-btn tb-panic panic-btn" title="Clear: cover every output at once with black or the church logo, and clear the stage display except the sermon timer (F12). Press again to go back."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span class="lbl">Clear</span><kbd>F12</kbd></button>
     </div>
-    <div class="tb-group rec-group">
-      <button id="btn-rec" class="rec-btn" title="Start or stop recording (settings in the Record tab)"><span class="rec-icon"></span><span id="rec-label">Record</span></button>
+    <div class="tb-group rec-group tb-hidden" aria-hidden="true">
+      <button id="btn-rec" class="rec-btn tb-btn" title="Start or stop recording (settings in the Record tab)"><span class="rec-icon"></span><span id="rec-label">Record</span></button>
       <span class="rec-stats" id="rec-stats" hidden title="Recording: time, audio level (left/right) and CPU use of this PC">
         <span class="rec-tcol"><span class="rec-timer" id="rec-timer" hidden>00:00:00</span><span class="rec-cpu-mini" id="rec-cpu-mini">CPU –</span></span>
         <span class="mini-meter"><i id="rec-mini-l"></i></span><span class="mini-meter"><i id="rec-mini-r"></i></span>
       </span>
-      <button id="btn-stream" class="stream-btn" title="Start or end the livestream (settings in the Stream tab)"><span class="stream-dot" id="stream-dot"></span><span id="stream-label">Go Live</span></button>
+      <button id="btn-stream" class="stream-btn tb-btn" title="Start or end the livestream (settings in the Stream tab)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg><span id="stream-label">Go Live</span><span class="stream-dot" id="stream-dot"></span></button>
       <span class="stream-health" id="stream-health" hidden></span>
     </div>
   </header>
@@ -100,6 +101,12 @@
         <span class="state-tags" id="live-tags"></span>
       </div>
       <ol class="slide-list" id="live-slides"></ol>
+      <div class="live-nav" id="live-nav" hidden>
+        <span id="live-pos"></span>
+        <div class="tb-spacer"></div>
+        <button id="live-prev" class="small" title="Previous verse (←)">‹</button>
+        <button id="live-next" class="small" title="Next verse (→)">›</button>
+      </div>
       <div class="alert-strip" id="alert-strip" hidden>
         <span class="lbl">ALERT</span><span class="txt" id="alert-strip-text"></span>
         <button id="btn-alert-strip-stop" class="small live">Stop</button>
@@ -145,6 +152,7 @@
         <button id="btn-song-edit">Edit</button>
         <button id="btn-song-delete">Delete</button>
         <hr>
+        <button id="btn-song-import-ew" title="Find this PC's EasyWorship songs and import them automatically">Import from EasyWorship</button>
         <button id="btn-song-import" title="EasyWorship, OpenLP, ProPresenter or text files">Import Songs…</button>
         <button id="btn-song-import-lib">Import Library</button>
         <button id="btn-song-export">Export Library</button>
@@ -156,7 +164,7 @@
       <div class="col scr-side">
         <div class="scr-side-title">Scriptures</div>
         <ul class="list scr-versions" id="scr-versions"></ul>
-        <button class="scr-more" id="btn-bible-manage" title="Add, import or remove Bible versions">More available…</button>
+        <button class="scr-more" id="btn-bible-manage" title="Installed, API.Bible, free downloads, and imported Bibles">Manage Bibles…</button>
       </div>
       <div class="col col-scripture">
         <div class="scripture-bar">
@@ -250,6 +258,15 @@
           <select id="sel-media-fit"><option value="contain">Fit (whole picture)</option><option value="cover">Fill screen (crop)</option></select>
         </label>
         <label class="check" id="row-media-loop"><input type="checkbox" id="chk-media-loop"> <span>Loop video</span></label>
+        <div class="cam-use" id="cam-use" hidden>
+          <hr>
+          <div class="section-title" id="cam-use-title">Show this camera behind</div>
+          <button id="cam-use-songs" title="Songs are shown over this camera (a “Camera · Songs” theme). Click again to go back to the previous song theme.">♪ Songs</button>
+          <button id="cam-use-scripture" title="Scriptures are shown over this camera (a “Camera · Scriptures” theme). Click again to go back to the previous scripture theme.">✝ Scriptures</button>
+          <button id="cam-use-lt" title="In Lower third mode, the output shows this camera behind the lower-third bar instead of the key colour. Click again to turn it off.">▭ Lower third</button>
+          <button id="cam-use-theme" title="Make a new theme with this camera as its background, to apply to any schedule item">New theme with this camera…</button>
+          <p class="hint" id="cam-use-hint"></p>
+        </div>
         <hr>
         <button id="btn-media-import">Import Photos…</button>
         <button id="btn-media-remove">Remove</button>
@@ -290,8 +307,9 @@
           <button data-m="Please wrap up">Please wrap up</button><button data-m="Next song coming">Next song coming</button>
         </div>
         <div class="section-title">Options</div>
-        <label class="check"><input type="checkbox" id="st-clock24"> 24-hour clock</label>
         <label class="check"><input type="checkbox" id="st-shownext" checked> Show the next slide</label>
+        <label class="field">Scriptures on the stage display
+          <select id="st-scrlook"></select></label>
         <p class="hint" id="st-hint"></p>
       </div>
       <div class="col col-stage-preview">
@@ -554,6 +572,12 @@
             <option value="vosk">Vosk (lighter, US accents only)</option>
           </select>
         </label>
+        <label class="field">Speaker profile
+          <select id="sel-profile">
+            <option value="off">None (generic)</option>
+          </select>
+        </label>
+        <p class="hint">A speaker profile tunes detection to one preacher: it primes Whisper, fixes how their book names are heard, arms on their lead-in phrases, and ranks their most-used verses. Switch to “None” for a visiting speaker.</p>
         <button id="btn-detect-toggle" class="primary big">▶ Start Listening</button>
         <div class="meter"><div class="meter-fill" id="mic-level"></div></div>
         <div class="detect-status" id="detect-status">Idle</div>
@@ -591,6 +615,8 @@
   <script src="../shared/refparser.js"></script>
   <script src="../shared/render.js"></script>
   <script src="../shared/follow.js"></script>
+  <script src="../shared/segmenter.js"></script>
+  <script src="../shared/speakerprofile.js"></script>
   <script src="../vendor/vosk.js"></script>
   <script src="detection.js"></script>
   <script src="recording.js"></script>

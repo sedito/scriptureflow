@@ -1,0 +1,23 @@
+{
+  "id": "bishop_simeon",
+  "name": "Bishop Joshua N. Simeon",
+  "speaker": "Bishop Joshua N. Simeon",
+  "description": "Tuned from 297 service transcripts (690 h). Pentecostal preaching: chapter-first references, bare 'verse N' continuations, frequent translation switches (MSG, AMP, KJV, TPT), and prayer formulas that must not auto-display.",
+  "built": "2026-12-10",
+  "files": {
+    "whisperPrompt": "whisper_prompt.txt",
+    "hotwords": "hotwords.txt",
+    "corrections": "corrections.json",
+    "triggers": "triggers.json",
+    "priors": "priors.json"
+  },
+  "defaults": {
+    "whisperPrompt": true,
+    "hotwords": true,
+    "normalise": true,
+    "aliases": true,
+    "triggers": true,
+    "priors": true,
+    "blacklist": true
+  }
+}

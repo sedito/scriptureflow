@@ -1,4 +1,6 @@
-﻿.env
+.env
+.env.*
+!.env.example
 node_modules/
 dist/
 out/
@@ -7,3 +9,7 @@ release/
 *.log
 .DS_Store
 Thumbs.db
+# Bishop evaluation: downloaded audio and decoded PCM (never committed)
+bishop_data/cache/
+# Large source transcript corpus and raw analysis CSV (kept out of the repo; reports are committed)
+bishop_data/all_references.csv

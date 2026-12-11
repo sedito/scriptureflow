@@ -79,7 +79,9 @@ class WhisperService {
     form.append('file', new Blob([wav], { type: 'audio/wav' }), 'phrase.wav');
     form.append('response_format', 'json');
     form.append('temperature', '0');
-    form.append('prompt', prompt ? BASE_PROMPT + ' ' + prompt : BASE_PROMPT);
+    // The caller (renderer) builds the full prompt when a speaker profile is active: a profile prompt
+    // plus rolling context, already budgeted. With no profile, fall back to the generic base prompt.
+    form.append('prompt', prompt || BASE_PROMPT);
     const r = await fetch(`http://127.0.0.1:${this.port}/inference`, { method: 'POST', body: form });
     if (!r.ok) throw new Error('Whisper HTTP ' + r.status);
     const j = await r.json();

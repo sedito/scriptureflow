@@ -31,6 +31,30 @@
   let utteranceLabels = new Set();    // refs already reported for the current utterance
   let opts = { engine: 'whisper', followUps: true, focused: false, contextMinutes: 3 };
   let deviceLabel = '';
+  // Active speaker profile (null = none; behaviour is exactly as before any profile existed).
+  let profile = null;
+  let rollingWords = [];              // last ~40 transcribed words, for the Whisper rolling prompt
+  let lastRefLabel = '';             // last reference shown, also fed to the Whisper prompt
+  let armedUntil = 0;                // a scripture lead-in arms detection until this time
+  const { PhraseSegmenter } = (typeof LWSegmenter !== 'undefined' ? LWSegmenter : require('../shared/segmenter.js'));
+
+  // Clean a transcript with the active profile (ASR artefacts, filler, congregation noise), and arm
+  // detection when a scripture lead-in is heard. Returns the cleaned text.
+  function prepare(text) {
+    const clean = profile ? profile.normalise(text) : text;
+    if (profile && clean && profile.hasReferenceIntro(clean)) armedUntil = Date.now() + 10000;
+    if (segmenter) segmenter.fast = profile && Date.now() < armedUntil;
+    return clean;
+  }
+  function parseOpts() {
+    const now = Date.now();
+    const ctx = opts.followUps && context && now - context.time < opts.contextMinutes * 60000 ? context : null;
+    return { bible, speech: true, context: ctx, chapterOnlyOk: !!(profile && now < armedUntil) };
+  }
+  function rememberRolling(text) {
+    const w = String(text || '').toLowerCase().replace(/[^a-z0-9\s']/g, ' ').split(/\s+/).filter(Boolean);
+    rollingWords = rollingWords.concat(w).slice(-40);
+  }
 
   function setStatus(state, message) { emit('status', { state, message }); }
   function engineName() { return opts.engine === 'vosk' ? 'Vosk' : 'Whisper'; }
@@ -38,12 +62,12 @@
   // ------------------------------------------------------------------ reference handling
   function handleText(text, final) {
     const now = Date.now();
-    const ctx = opts.followUps && context && now - context.time < opts.contextMinutes * 60000 ? context : null;
-    let refs = RefParser.findReferences(text, { bible, speech: true, context: ctx });
+    const clean = prepare(text);
+    let refs = RefParser.findReferences(clean, parseOpts());
     if (!final) {
       // Only take a reference from a partial transcript once the speaker has clearly moved past it,
       // and never a chapter-only one (the verse may still be coming).
-      const tokens = RefParser.tokenize(text);
+      const tokens = RefParser.tokenize(clean);
       refs = refs.filter(r => r.verse != null && tokens.length >= r.tokenEnd + 2 && !RefParser.isContinuationToken(tokens[r.tokenEnd]));
     }
     refs = refs.filter(r => !utteranceLabels.has(r.label));
@@ -80,12 +104,13 @@
     // captions: only the words that are new (pieces overlap by about a second of audio)
     const fresh = carryText && combined.startsWith(carryText) ? combined.slice(carryText.length).trim() : text;
     if (fresh) emit('caption', Object.assign({ text: fresh }, meta || {}));
+    rememberRolling(text);
     const now = Date.now();
-    const ctx = opts.followUps && context && now - context.time < opts.contextMinutes * 60000 ? context : null;
-    let refs = RefParser.findReferences(combined, { bible, speech: true, context: ctx });
+    const clean = prepare(combined);
+    let refs = RefParser.findReferences(clean, parseOpts());
     if (continuing) {
       // a reference right at the cut may not be finished yet; the next piece will include it again
-      const tokens = RefParser.tokenize(combined);
+      const tokens = RefParser.tokenize(clean);
       refs = refs.filter(r => r.verse != null && r.tokenEnd < tokens.length && !RefParser.isContinuationToken(tokens[r.tokenEnd]));
     }
     // references already reported in this stretch of speech are skipped
@@ -154,74 +179,8 @@
   }
 
   // ------------------------------------------------------------------ Whisper engine
-  // Splits a continuous 16 kHz stream into phrases using an adaptive energy threshold.
-  // onPhrase(samples, continuing): continuing=true means speech carried on past the cut.
-  class PhraseSegmenter {
-    constructor(onPhrase) {
-      this.onPhrase = onPhrase;
-      this.FRAME = 480;                         // 30 ms
-      this.MAX_FRAMES = Math.round(7000 / 30);  // never let a phrase grow past ~7 s...
-      this.SEARCH_FRAMES = Math.round(2500 / 30); // ...cutting at the quietest point of its last 2.5 s
-      this.END_SILENCE = 600;                   // ms of quiet that ends a phrase
-      this.OVERLAP_FRAMES = Math.round(1000 / 30); // re-send 1 s across a cut: Whisper drops words at a cold start
-      this.noise = 0.004;
-      this.carry = new Float32Array(0);
-      this.preroll = [];
-      this.frames = []; this.speechMs = 0;      // frames: {f, rms}
-      this.inSpeech = false; this.silenceMs = 0; this.loudFrames = 0;
-    }
-    push(samples) {
-      let data = samples;
-      if (this.carry.length) { data = new Float32Array(this.carry.length + samples.length); data.set(this.carry); data.set(samples, this.carry.length); }
-      let i = 0;
-      for (; i + this.FRAME <= data.length; i += this.FRAME) this.frame(data.slice(i, i + this.FRAME));
-      this.carry = data.slice(i);
-    }
-    frame(f) {
-      let sum = 0;
-      for (let i = 0; i < f.length; i++) sum += f[i] * f[i];
-      const rms = Math.sqrt(sum / f.length);
-      // noise floor follows quiet passages quickly and loud ones very slowly
-      this.noise = rms < this.noise ? this.noise * 0.9 + rms * 0.1 : this.noise * 1.0008;
-      this.noise = Math.max(0.0008, Math.min(this.noise, 0.05));
-      const loud = rms > Math.max(this.noise * 3, 0.005);
-      const fr = { f, rms };
-
-      if (!this.inSpeech) {
-        this.preroll.push(fr);
-        if (this.preroll.length > 10) this.preroll.shift();          // 300 ms
-        this.loudFrames = loud ? this.loudFrames + 1 : 0;
-        if (this.loudFrames >= 3) {
-          this.inSpeech = true; this.silenceMs = 0; this.speechMs = 90;
-          this.frames = this.preroll; this.preroll = [];
-        }
-        return;
-      }
-      this.frames.push(fr);
-      if (loud) { this.silenceMs = 0; this.speechMs += 30; } else this.silenceMs += 30;
-      if (this.silenceMs >= this.END_SILENCE) {
-        this.emit(this.frames, false);
-        this.frames = []; this.inSpeech = false; this.loudFrames = 0;
-      } else if (this.frames.length >= this.MAX_FRAMES) {
-        // cut between words: the quietest 90 ms window near the end
-        let best = this.frames.length - 1, bestE = Infinity;
-        for (let k = this.frames.length - this.SEARCH_FRAMES; k < this.frames.length - 2; k++) {
-          const e = this.frames[k].rms + this.frames[k + 1].rms + this.frames[k + 2].rms;
-          if (e < bestE) { bestE = e; best = k + 1; }
-        }
-        this.emit(this.frames.slice(0, best), true);
-        this.frames = this.frames.slice(Math.max(0, best - this.OVERLAP_FRAMES));
-        this.speechMs = this.frames.length * 30;
-      }
-    }
-    emit(frames, continuing) {
-      const all = new Float32Array(frames.length * this.FRAME);
-      frames.forEach((fr, i) => all.set(fr.f, i * this.FRAME));
-      if (this.speechMs >= 300 || continuing) this.onPhrase(all, continuing);
-      this.speechMs = 0;
-    }
-    flush() { if (this.inSpeech && this.frames.length) { this.emit(this.frames, false); this.frames = []; this.inSpeech = false; } }
-  }
+  // Phrase segmentation lives in src/shared/segmenter.js (LWSegmenter.PhraseSegmenter), shared with
+  // the evaluation harness so both cut phrases identically. While armed, segmenter.fast cuts sooner.
 
   // Transcribe phrases one at a time; if the engine falls behind, drop the oldest waiting phrase.
   const whisperQueue = [];
@@ -246,7 +205,10 @@
       for (let i = 0; i < samples.length; i++) pcm[i] = Math.max(-32768, Math.min(32767, samples[i] * 32767));
       const t0 = performance.now();
       try {
-        const text = await lw.whisperTranscribe(pcm, '');
+        // Rolling Whisper prompt: the profile prompt + the last shown reference + the last ~40 words
+        // already transcribed, trimmed to the model's budget (profile off -> server's default prompt).
+        const prompt = profile ? profile.buildWhisperPrompt({ rolling: rollingWords.join(' '), lastRef: lastRefLabel, budget: 220 }) : '';
+        const text = await lw.whisperTranscribe(pcm, prompt);
         lastLatency = (performance.now() - t0) / 1000;
         if (text) lastWhisperText = text;
         stitchedText(text, continuing, { durMs: Math.round(samples.length / RATE * 1000), latencyMs: Math.round(lastLatency * 1000) });
@@ -426,12 +388,16 @@
 
   window.LWDetect = {
     on, start, stop, listMics, selfTest, bench,
-    configure(o) { Object.assign(opts, o || {}); },
+    configure(o) { if (o && 'profile' in o) profile = o.profile || null; Object.assign(opts, o || {}); },
     get engine() { return opts.engine; },
     // Feed typed text through the same path as recognised speech (for testing).
     injectText(text) { finalText(text); },
     setBible(b) { bible = b; },
     setModelUrl(u) { modelUrl = u; },
+    // Set/clear the active speaker profile (a LWProfile object, or null for none).
+    setProfile(p) { profile = p || null; },
+    // The last reference shown on screen, fed into the Whisper rolling prompt.
+    setLastRef(label) { lastRefLabel = label || ''; },
     setContext(c, locked) { context = c ? Object.assign({ time: Date.now() }, c) : null; contextLocked = !!locked; },
     get listening() { return listening; }
   };

@@ -1,0 +1,505 @@
+{
+ "raw_reference_hits": 6579,
+ "distinct_mentions": 5442,
+ "mentions_with_verse": 4030,
+ "kjv_verse_quotes_detected": 5614,
+ "kjv_quotes_without_reference_nearby": 2667,
+ "verse_refs_checked_for_quote_after": 4030,
+ "followed_by_close_quote(>=75% match to a public-domain version)": 1380,
+ "version_votes_when_versions_differ": {
+  "KJV": 669,
+  "YLT": 2,
+  "BBE": 9,
+  "ASV": 16
+ },
+ "archaic_word_counts": {
+  "unto": 3883,
+  "thou": 1413,
+  "thy": 1305,
+  "thee": 1046,
+  "ye": 408,
+  "shalt": 67,
+  "thine": 53,
+  "saith": 25,
+  "doth": 8,
+  "hath": 5
+ },
+ "translation_mentions": {
+  "Message (MSG)": 150,
+  "Amplified (AMP)": 114,
+  "King James (KJV)": 137,
+  "Passion (TPT)": 103,
+  "New Living (NLT)": 31,
+  "Living Bible (TLB)": 28,
+  "NIV": 33,
+  "NKJV": 8,
+  "ESV": 2
+ },
+ "intro_phrase_counts_whole_corpus": {
+  "he said": 6499,
+  "it is written": 917,
+  "in the book of": 901,
+  "the bible says": 870,
+  "prayer point": 823,
+  "the bible said": 545,
+  "in verse": 458,
+  "let's read": 399,
+  "the lord said": 377,
+  "jesus said": 204,
+  "reads": 162,
+  "taken from": 103,
+  "next verse": 101,
+  "it reads": 100,
+  "can you read": 67,
+  "scripture says": 46,
+  "look at verse": 46,
+  "the scripture says": 42,
+  "the word of god says": 28,
+  "the scripture said": 27,
+  "go to verse": 24,
+  "verse number": 23,
+  "read for us": 19,
+  "let us read": 18,
+  "open your bible": 17,
+  "help me read": 12,
+  "thus says the lord": 5,
+  "somebody read": 4,
+  "thus saith the lord": 3,
+  "chapter number": 2,
+  "turn your bible": 0,
+  "my bible says": 0
+ },
+ "pct_refs_preceded_by_book_of": 16.4,
+ "reference_format": {
+  "Book N:M (caption formatted)": 2363,
+  "Book N verse M": 1069,
+  "Book N (chapter only)": 1031,
+  "Book chapter N": 507,
+  "Book chapter N verse M": 472
+ },
+ "spoken_book_forms": {
+  "Revelation": {
+   "revelation": 64,
+   "revelations": 23
+  },
+  "Galatians": {
+   "galatians": 67,
+   "galatian": 9
+  },
+  "Psalms": {
+   "psalm": 726,
+   "psalms": 121
+  },
+  "1 John": {
+   "first john": 59,
+   "1 john": 32
+  },
+  "Hebrews": {
+   "hebrews": 134,
+   "hebrew": 84
+  },
+  "2 Corinthians": {
+   "2 corinthians": 77,
+   "second corinthians": 17,
+   "2 corinthian": 1
+  },
+  "Ecclesiastes": {
+   "ecclesiastes": 43,
+   "ecclesiastics": 1
+  },
+  "Proverbs": {
+   "proverb": 126,
+   "proverbs": 119
+  },
+  "Romans": {
+   "romans": 165,
+   "roman": 6
+  },
+  "Jeremiah": {
+   "jeremiah": 110,
+   "jeremia": 1
+  },
+  "1 Corinthians": {
+   "1 corinthians": 49,
+   "first corinthians": 29,
+   "first corinthian": 2,
+   "1 corinthian": 1
+  },
+  "1 Kings": {
+   "first kings": 31,
+   "first king": 16,
+   "1 kings": 4,
+   "1 king": 1
+  },
+  "1 Samuel": {
+   "1 samuel": 45,
+   "1st samuel": 26,
+   "first samuel": 17
+  },
+  "1 Timothy": {
+   "first timothy": 15,
+   "1 timothy": 15
+  },
+  "Acts": {
+   "acts": 84,
+   "act": 48
+  },
+  "Ephesians": {
+   "ephesians": 91,
+   "ephesian": 2
+  },
+  "2 Timothy": {
+   "2 timothy": 13,
+   "second timothy": 11
+  },
+  "2 Kings": {
+   "2 kings": 30,
+   "second kings": 26,
+   "second king": 15,
+   "2 king": 11
+  },
+  "1 Peter": {
+   "first peter": 25,
+   "1 peter": 6
+  },
+  "2 Chronicles": {
+   "2 chronicles": 33,
+   "2 chronicle": 29,
+   "second chronicle": 5,
+   "second chronicles": 3
+  },
+  "Lamentations": {
+   "lamentation": 9,
+   "lamentations": 5
+  },
+  "2 Samuel": {
+   "2 samuel": 40,
+   "second samuel": 5
+  },
+  "Zechariah": {
+   "zechariah": 44,
+   "zachariah": 3
+  },
+  "Philippians": {
+   "philippians": 60,
+   "philippian": 2
+  },
+  "1 Chronicles": {
+   "1 chronicle": 8,
+   "first chronicles": 4,
+   "1 chronicles": 4,
+   "1st chronicles": 1,
+   "1st chronicle": 1
+  },
+  "2 Peter": {
+   "second peter": 6,
+   "2 peter": 3,
+   "ii peter": 2
+  },
+  "1 Thessalonians": {
+   "first thessalonians": 16,
+   "1 thessalonians": 8
+  },
+  "Habakkuk": {
+   "habakuk": 9,
+   "habakkuk": 3
+  }
+ },
+ "bare_verse_mentions(no book in same phrase)": 2281,
+ "next_verse_said": 101,
+ "someone_else_asked_to_read": 29,
+ "invalid_refs(chapter/verse does not exist)": 151,
+ "caption_glued_vers_N": 36,
+ "words_per_minute": {
+  "median": 127,
+  "p10": 48,
+  "p90": 178
+ },
+ "refs_per_hour_by_service_type": {
+  "Breakthrough Service": {
+   "sermons": 86,
+   "hours": 174.4,
+   "refs_per_hour": 9.3
+  },
+  "Prophetic Service": {
+   "sermons": 123,
+   "hours": 356.8,
+   "refs_per_hour": 6.8
+  },
+  "Waste My Wasters": {
+   "sermons": 75,
+   "hours": 90.4,
+   "refs_per_hour": 10.4
+  },
+  "Wonder Night": {
+   "sermons": 13,
+   "hours": 68.4,
+   "refs_per_hour": 6.3
+  }
+ },
+ "total_hours": 690.0,
+ "top_signature_phrases": [
+  [
+   "name of jesus",
+   14900
+  ],
+  [
+   "the name of",
+   14149
+  ],
+  [
+   "the name of jesus",
+   13019
+  ],
+  [
+   "in the name",
+   12470
+  ],
+  [
+   "in the name of",
+   12380
+  ],
+  [
+   "the blood of",
+   4286
+  ],
+  [
+   "blood of jesus",
+   4220
+  ],
+  [
+   "in jesus name",
+   3896
+  ],
+  [
+   "the blood of jesus",
+   3887
+  ],
+  [
+   "thank you for",
+   3716
+  ],
+  [
+   "of jesus christ",
+   3611
+  ],
+  [
+   "name of jesus christ",
+   2994
+  ],
+  [
+   "a big amen",
+   2847
+  ],
+  [
+   "we thank you",
+   2819
+  ],
+  [
+   "say a big",
+   2706
+  ],
+  [
+   "say a big amen",
+   2690
+  ],
+  [
+   "of the lord",
+   2524
+  ],
+  [
+   "in your life",
+   2374
+  ],
+  [
+   "i want to",
+   2296
+  ],
+  [
+   "thank you jesus",
+   2254
+  ],
+  [
+   "command of faith",
+   2237
+  ],
+  [
+   "in the house",
+   2089
+  ],
+  [
+   "are going to",
+   2035
+  ],
+  [
+   "in the mighty",
+   1926
+  ],
+  [
+   "my father my",
+   1923
+  ],
+  [
+   "the mighty name",
+   1922
+  ],
+  [
+   "in the mighty name",
+   1917
+  ],
+  [
+   "jesus mighty name",
+   1743
+  ],
+  [
+   "mighty name of",
+   1733
+  ],
+  [
+   "of jesus amen",
+   1722
+  ],
+  [
+   "the mighty name of",
+   1721
+  ],
+  [
+   "name of jesus amen",
+   1695
+  ],
+  [
+   "in jesus mighty",
+   1694
+  ],
+  [
+   "in jesus mighty name",
+   1689
+  ],
+  [
+   "father in the",
+   1688
+  ],
+  [
+   "you want to",
+   1680
+  ],
+  [
+   "mighty name of jesus",
+   1669
+  ],
+  [
+   "the word of",
+   1667
+  ],
+  [
+   "of jesus in",
+   1639
+  ],
+  [
+   "the holy ghost",
+   1632
+  ],
+  [
+   "the book of",
+   1588
+  ],
+  [
+   "father my father",
+   1583
+  ],
+  [
+   "the spirit of",
+   1542
+  ],
+  [
+   "my father my father",
+   1542
+  ],
+  [
+   "going to be",
+   1539
+  ],
+  [
+   "jesus in the",
+   1532
+  ],
+  [
+   "thank you lord",
+   1504
+  ],
+  [
+   "name of jesus in",
+   1488
+  ],
+  [
+   "god bless you",
+   1438
+  ],
+  [
+   "of jesus in the",
+   1431
+  ],
+  [
+   "i don't know",
+   1405
+  ],
+  [
+   "of jesus i",
+   1390
+  ],
+  [
+   "hallelujah hallelujah hallelujah",
+   1365
+  ],
+  [
+   "clap your hand",
+   1354
+  ],
+  [
+   "you are going",
+   1343
+  ],
+  [
+   "praise the lord",
+   1319
+  ],
+  [
+   "jesus in the name",
+   1307
+  ],
+  [
+   "we give you",
+   1262
+  ],
+  [
+   "we thank you for",
+   1255
+  ],
+  [
+   "there is no",
+   1248
+  ]
+ ],
+ "eval_files": [
+  "004-Breakthrough Service 16.07.2025.md",
+  "015-Breakthrough Service 30.04.2025.md",
+  "029-Breakthrough Service 11.09.2024.md",
+  "033-Breakthrough Service 12.02.2025.md",
+  "038-Breakthrough Service 14.02.2024.md",
+  "092-Operation Waste My Wasters 09.07.2023.md",
+  "093-Operation Waste My Wasters 11.06.2023.md",
+  "100-Operation Waste My Wasters 23.07.2023.md",
+  "113-Prophetic Service 07.05.2023.md",
+  "115-Prophetic Service 08.02.2026.md",
+  "119-Prophetic Service 17.08.2025.md",
+  "172-Prophetic Service 16.06.2024.md",
+  "178-Prophetic Service 18.01.2026.md",
+  "189-Prophetic Service 21.09.2025.md",
+  "197-Prophetic Service 23.11.2025.md",
+  "218-Prophetic Service 31.08.2025.md",
+  "225-Understanding Thanksgiving - The Key to Your Breakthrough Breakthrough Service 29.11.2023.md",
+  "229-WONDER NIGHT 26.07.2024.md",
+  "238-WONDER NIGHT 31.01.2025.md",
+  "280-Waste My Wasters Prophetic Prayers 24.08.2025.md"
+ ]
+}

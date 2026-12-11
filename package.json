@@ -1,7 +1,7 @@
 {
   "name": "scriptureflow",
   "productName": "ScriptureFlow",
-  "version": "1.8.0",
+  "version": "1.9.7",
   "description": "Church presentation software with live verse detection",
   "main": "src/main/main.js",
   "author": "ScriptureFlow",
@@ -9,8 +9,9 @@
   "scripts": {
     "start": "electron .",
     "setup-assets": "node scripts/setup-assets.js",
-    "icon": "node scripts/make-icon.js",
-    "test": "node scripts/test-parser.js && node scripts/test-follow.js && node scripts/test-recorder.js && node scripts/test-services.js && node scripts/test-songimport.js",
+    "icon": "electron scripts/make-icon.js",
+    "test": "node scripts/test-parser.js && node scripts/test-follow.js && node scripts/test-profile.js && node scripts/test-recorder.js && node scripts/test-services.js && node scripts/test-songimport.js && node scripts/test-bibles.js",
+    "eval-bishop": "node tools/eval_bishop.js",
     "dist": "node scripts/setup-assets.js && electron-builder --win nsis --x64"
   },
   "dependencies": {
@@ -39,6 +40,7 @@
     },
     "files": [
       "src/**/*",
+      "profiles/**/*",
       "package.json"
     ],
     "extraResources": [

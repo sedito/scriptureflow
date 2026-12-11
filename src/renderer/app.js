@@ -34,7 +34,7 @@
     displayId: null, windowed: false, mode: 'full',
     songThemeId: 'theme-worship', scriptureThemeId: 'theme-scripture', bibleVersion: 'KJV',
     versesPerSlide: 1, lowerThird: {}, resourcesHeight: 330,
-    detection: { deviceId: '', autoLive: false, followUps: true, focused: false, engine: 'whisper', desktopAudio: false, voiceVersion: true },
+    detection: { deviceId: '', autoLive: false, followUps: true, focused: false, engine: 'whisper', desktopAudio: false, voiceVersion: true, speakerProfile: 'bishop_simeon' },
     alert: {}, cameraFit: 'cover',
     panic: { mode: 'black', logoUrl: '' },
     updates: { enabled: true, url: '', notSunday: true },
@@ -168,10 +168,6 @@
   function scriptureSlides(ref, perSlide, themeId) {
     let version = ref.version || currentVersion();
     let bible = S.bibleCache[version] || S.bible;
-    if (bible.source === 'easyworship') {
-      // licensed inside EasyWorship: ScriptureFlow sends it the reference and never holds the text
-      return [{ verses: [], text: '', ref: RefParser.formatRef(ref.book, ref.chapter, ref.verse, ref.verseEnd) + ' (' + version + ')', label: 'EW', note: 'EasyWorship · ' + version, ew: true }];
-    }
     let ch = bible.books[ref.book] && bible.books[ref.book].chapters[ref.chapter - 1];
     if (!bible.virtual && (!ch || !ch.length)) {
       // this version lacks the passage (e.g. an imported New Testament): fall back to the KJV
@@ -185,7 +181,7 @@
     // dual display: the theme's second version, when it is loaded
     const theme = themeFor({ type: 'scripture', themeId: themeId || null });
     const v2 = theme.dualVersion && theme.dualVersion !== version ? theme.dualVersion : '';
-    const b2 = v2 && S.bibleCache[v2] && S.bibleCache[v2].source !== 'easyworship' ? S.bibleCache[v2] : null;
+    const b2 = v2 && S.bibleCache[v2] && S.bibleCache[v2] ? S.bibleCache[v2] : null;
     const ch2 = b2 && b2.books[ref.book] ? b2.books[ref.book].chapters[ref.chapter - 1] || [] : null;
     const credit = [creditFor(version), b2 ? creditFor(v2) : ''].filter(Boolean).join(' · ');
     const failed = bible.virtual && bible.failed && bible.failed.has(ref.book + '|' + ref.chapter);
@@ -304,15 +300,6 @@
       return Object.assign({}, it, { slides: it.slides.map(s => ({ ref: s.ref, label: s.label, verses: [], text: '', pending: true })) });
     });
   }
-  async function sendToEasyWorship(item) {
-    const r0 = item.ref, label = RefParser.formatRef(r0.book, r0.chapter, r0.verse, r0.verseEnd);
-    toast(`Sending ${label} ${r0.version} to EasyWorship…`);
-    let r;
-    try { r = await lw.ewSend(label, r0.version); } catch (e) { r = { ok: false, message: ipcError(e) }; }
-    if (r && r.ok) toast(`Sent ${label} ${r0.version} to EasyWorship ✓`, 'ok');
-    else toast('EasyWorship: ' + ((r && r.message) || 'could not send the reference'), 'error');
-    return r;
-  }
 
   function makeCustomItem(title, text) {
     const slides = String(text).replace(/\r/g, '').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).map(t => ({ text: t, label: '' }));
@@ -426,20 +413,40 @@
     if (as) { as.textContent = S.alert ? 'Showing: ' + S.alert.text : 'No alert showing'; as.className = 'detect-status ' + (S.alert ? 'listening' : ''); }
   }
 
-  // Build (or reuse) the thumbnail grid of a pane.
+  // How a pane shows an item: 'grid' (every slide as a thumbnail), 'text' (a song in Preview: the whole
+  // song as a list of its verses) or 'single' (a song in Live: only the verse on the screen).
+  function paneMode(name, item) {
+    if (!item || item.type !== 'song' || item.slides.length < 2) return 'grid';
+    return name === 'preview' ? 'text' : 'single';
+  }
+  const sameItem = (a, b) => !!(a && b && (a === b || (a.id && a.id === b.id)));
+
+  // Build (or reuse) the slide list of a pane.
   function renderSlideList(name, item, activeIndex, onClick, onDbl) {
     const p = panes[name];
     p.list = p.list || $('#' + name + '-slides');
+    const mode = paneMode(name, item);
     const theme = item ? themeFor(item) : null;
-    const key = item ? JSON.stringify([item.id, item.slides, theme, S.output.mode, S.settings.lowerThird, name === 'live' ? S.live.cdEnd : 0]) : '';
+    const key = item ? JSON.stringify([item.id, item.slides, theme, S.output.mode, S.settings.lowerThird, name === 'live' ? S.live.cdEnd : 0, mode, mode === 'single' ? activeIndex : -1]) : '';
     if (key !== p.key || p.item !== item) {
-      p.key = key; p.item = item;
+      p.key = key; p.item = item; p.mode = mode;
       p.stages.forEach(s => s && s.destroy());
       p.stages = [];
       if (p.io) p.io.disconnect();
       p.list.innerHTML = '';
+      p.list.classList.toggle('as-text', mode === 'text');
       if (!item) {
         p.list.innerHTML = '<div class="empty" style="grid-column:1/-1">Nothing here yet</div>';
+      } else if (mode === 'text') {
+        item.slides.forEach((s, i) => {
+          const li = document.createElement('li');
+          li.dataset.i = i;
+          li.className = 'txt-row';
+          li.innerHTML = `<div class="num">${i + 1}</div><div class="body">${s.label ? `<div class="lbl">${esc(s.label)}</div>` : ''}<div class="lines">${esc(s.text || '').replace(/\n/g, '<br>')}</div></div>`;
+          li.onclick = () => onClick(i);
+          if (onDbl) li.ondblclick = () => onDbl(i);
+          p.list.appendChild(li);
+        });
       } else {
         const base = { theme, mode: S.output.mode, lowerThird: S.settings.lowerThird };
         p.io = new IntersectionObserver(entries => entries.forEach(en => {
@@ -456,6 +463,7 @@
           p.stages[i] = st;
         }), { root: p.list, rootMargin: '200px' });
         item.slides.forEach((s, i) => {
+          if (mode === 'single' && i !== activeIndex) return;
           const li = document.createElement('li');
           li.dataset.i = i;
           const cap = s.media ? (s.label || s.media.label || s.media.kind) : (s.label || firstLine(s.text));
@@ -468,9 +476,28 @@
       }
     }
     fitSlideGrid(p);
-    Array.from(p.list.children).forEach((li, i) => li.classList.toggle('active', i === activeIndex));
-    const act = p.list.children[activeIndex];
+    const rows = Array.from(p.list.children);
+    rows.forEach(li => li.classList.toggle('active', +li.dataset.i === activeIndex));
+    if (name === 'preview') markPreviewLive();
+    if (name === 'live') {
+      const nav = $('#live-nav');
+      nav.hidden = mode !== 'single';
+      if (mode === 'single') {
+        $('#live-pos').textContent = `Slide ${activeIndex + 1} of ${item.slides.length}`;
+        $('#live-prev').disabled = activeIndex <= 0;
+        $('#live-next').disabled = activeIndex >= item.slides.length - 1;
+      }
+    }
+    const act = rows.find(li => +li.dataset.i === activeIndex);
     if (act && act.scrollIntoViewIfNeeded) act.scrollIntoViewIfNeeded(false);
+  }
+
+  // A song that is both in Preview and Live: mark the verse on the screen in the Preview list.
+  function markPreviewLive() {
+    const p = panes.preview;
+    if (!p.list) return;
+    const live = p.mode === 'text' && sameItem(p.item, S.live.item) ? S.live.index : -1;
+    Array.from(p.list.children).forEach(li => li.classList.toggle('is-live', +li.dataset.i === live));
   }
 
   // Size the slide grid to the pane: pick the column count that makes the slides as large as possible
@@ -483,7 +510,7 @@
       p.ro = new ResizeObserver(() => fitSlideGrid(p));
       p.ro.observe(list);
     }
-    const n = p.item ? p.item.slides.length : 0;
+    const n = !p.item || p.mode === 'text' ? 0 : p.mode === 'single' ? 1 : p.item.slides.length;
     const W = list.clientWidth - PAD * 2 - 2, H = list.clientHeight - PAD * 2 - 2;
     if (!n) { list.classList.remove('fit'); list.style.gridTemplateColumns = ''; return; }
     if (W <= 0 || H <= 0) return;
@@ -521,8 +548,13 @@
     const item = S.preview.item;
     $('#preview-title').textContent = item ? item.title : '';
     renderSlideList('preview', item, S.preview.index,
-      i => { S.preview.index = i; renderPreview(); },
-      i => { S.preview.index = i; goLiveFromPreview(); });
+      i => {
+        S.preview.index = i;
+        // a song that is already live: clicking a verse puts that verse on the screen
+        if (paneMode('preview', item) === 'text' && sameItem(item, S.live.item)) { goLive(S.live.item, i); renderPreview(); return; }
+        renderPreview(); pushStage();
+      },
+      i => { S.preview.index = i; goLiveFromPreview(); renderPreview(); });
   }
 
   function renderLive() {
@@ -532,6 +564,7 @@
       if (i !== S.live.index) restartMedia();
       S.live.index = i; S.output.black = false; S.output.clear = false; markManual(); renderLive(); followLiveSlide();
     });
+    markPreviewLive();
     pushOutput();
     renderSchedule();
     scheduleAutoAdvance();
@@ -564,7 +597,10 @@
     const kind = s.media ? s.media.kind : s.countdown ? 'countdown' : 'text';
     const text = s.media ? (s.label || '') : s.countdown ? (s.countdown.label || '') :
       Array.isArray(s.verses) && s.verses.length ? s.verses.map(v => v.n + ' ' + v.text).join(' ') : (s.text || '');
-    return { title: item.title || '', label: s.label || '', text, ref: s.ref || '', kind, index: i, count: item.slides.length, type: item.type };
+    const info = { title: item.title || '', label: s.label || '', text, ref: s.ref || '', kind, index: i, count: item.slides.length, type: item.type };
+    // a camera, video or photo fills the stage display too
+    if (s.media) info.src = { kind, deviceId: s.media.deviceId || '', label: s.media.label || '', url: s.media.url || '', fit: s.media.fit || '', loop: !!s.media.loop };
+    return info;
   }
 
   function stageState() {
@@ -579,7 +615,7 @@
     return {
       current: item ? slideInfo(item, i) : null, next,
       message: S.stage.message, timer: S.stage.timer, timerOnly: S.stage.onLive === 'full',
-      clock24: !!S.settings.stage.clock24, showNext: S.settings.stage.showNext !== false,
+      mediaCtl: { playing: !!S.mediaCtl.playing, seq: S.mediaCtl.seq || 0 }, showNext: S.settings.stage.showNext !== false,
       black: S.output.black, clear: S.output.clear, panic: !!S.output.panic,
       scriptureLook: stageScriptureLook(item),
       logo: S.output.black ? (S.settings.panic.logoUrl || '') : '',
@@ -632,7 +668,6 @@
   }
 
   function goLive(item, index, opts) {
-    if (item && item.type === 'scripture' && item.slides[0] && item.slides[0].ew) { sendToEasyWorship(item); return; }
     if (item && item.type === 'scripture' && item.slides.length && item.slides.every(s => s.pending)) {
       toast(`${item.title}: needs internet (not fetched from API.Bible yet)`, 'error');
       ensureItem(item);
@@ -1046,7 +1081,6 @@
   // what a verse row says when the version has no text for it
   function missingText(bible, book, chapter) {
     if (!bible || !bible.virtual) return '(not included in this translation)';
-    if (bible.source === 'easyworship') return 'Shown by EasyWorship (ScriptureFlow does not store this text)';
     return bible.failed && bible.failed.has(book + '|' + chapter) ? 'Needs internet' : 'Loading from API.Bible…';
   }
   // API.Bible text arrived: fill the rows in place (keeps the scroll position)
@@ -1211,7 +1245,7 @@
     const results = [];
     const LIMIT = 300;
     let more = false;
-    // online and EasyWorship versions are not held here: words are searched in the KJV
+    // online versions are not held here: words are searched in the KJV
     const sb = S.bible.virtual ? (S.bibleCache.KJV || S.bible) : S.bible;
     outer:
     for (let b = 0; b < sb.books.length; b++) {
@@ -1257,7 +1291,7 @@
     let data;
     if (info.url) data = await (await fetch(info.url)).json();
     else {
-      // API.Bible or EasyWorship: the KJV's chapters and verses, filled with text as it is fetched
+      // API.Bible: the KJV's chapters and verses, filled with text as it is fetched
       const kjv = S.bibleCache.KJV;
       data = {
         translation: abbrev, name: info.name, virtual: true, source: info.source, failed: new Set(),
@@ -1268,8 +1302,8 @@
     return data;
   }
 
-  const SOURCE_NAMES = { builtin: 'built-in', ebible: 'eBible.org', imported: 'imported', local: 'on this PC', api: 'API.Bible', easyworship: 'EasyWorship link' };
-  // the picker: favourites first, then by language (English first), EasyWorship last
+  const SOURCE_NAMES = { builtin: 'built-in', ebible: 'eBible.org', imported: 'imported', local: 'on this PC', api: 'API.Bible' };
+  // the picker: favourites first, then by language (English first)
   function bibleGroups() {
     const groups = new Map();
     const fav = S.bibles.filter(b => b.favourite);
@@ -1279,13 +1313,13 @@
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push(b);
     });
-    const rank = (g) => g.startsWith('★') ? 0 : g === 'English' ? 1 : g === 'EasyWorship' ? 3 : 2;
+    const rank = (g) => g.startsWith('★') ? 0 : g === 'English' ? 1 : 2;
     return [...groups].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]));
   }
   function renderBibleSelect() {
     const ul = $('#scr-versions');
     const groups = bibleGroups();
-    const li = (b) => `<li data-v="${esc(b.abbrev)}" title="${esc((b.name || b.abbrev) + ' · ' + (SOURCE_NAMES[b.source] || b.source || ''))}" class="${b.abbrev === currentVersion() ? 'selected' : ''}"><span class="scr-ico">✝</span>${esc(b.abbrev)}${b.source === 'easyworship' ? '<span class="vb ew">EW</span>' : b.offline === false ? '<span class="vb on">online</span>' : ''}</li>`;
+    const li = (b) => `<li data-v="${esc(b.abbrev)}" title="${esc((b.name || b.abbrev) + ' · ' + (SOURCE_NAMES[b.source] || b.source || ''))}" class="${b.abbrev === currentVersion() ? 'selected' : ''}"><span class="scr-ico">✝</span>${esc(b.abbrev)}${b.offline === false ? '<span class="vb on">online</span>' : ''}</li>`;
     ul.innerHTML = groups.map(([g, list]) => (groups.length > 1 ? `<li class="grp">${esc(g)}</li>` : '') + list.map(li).join('')).join('') ||
       '<li class="empty">No Bibles installed</li>';
   }
@@ -1322,7 +1356,7 @@
   }
 
   // ============================================================ Bible Manager (Scriptures → Manage Bibles)
-  // Sections: Installed (offline), API.Bible, Download free (eBible.org), Imported, EasyWorship link, About.
+  // Sections: Installed (offline), API.Bible, Download free (eBible.org), Imported, About.
   // Network calls and the API.Bible key stay in the main process (src/main/bibles).
   const BM = { section: 'installed', apiList: null, apiFilter: '', busy: '' };
 
@@ -1333,8 +1367,7 @@
   }
 
   function bibleRow(x, actions) {
-    const badge = x.source === 'easyworship' ? '<span class="bm-badge ew">EasyWorship</span>'
-      : x.offline === false ? '<span class="bm-badge on">online</span>' : '<span class="bm-badge off">offline</span>';
+    const badge = x.offline === false ? '<span class="bm-badge on">online</span>' : '<span class="bm-badge off">offline</span>';
     return `<li class="bible-row">
       <button class="bm-star ${x.favourite ? 'on' : ''}" data-fav="${esc(x.abbrev)}" title="${x.favourite ? 'Remove from favourites' : 'Favourite: shown first in the picker'}">${x.favourite ? '★' : '☆'}</button>
       <b>${esc(x.abbrev)}</b>
@@ -1392,14 +1425,14 @@
   function bibleManager(section) {
     if (section) BM.section = section;
     let body;
-    const SECTIONS = [['installed', 'Installed (offline)'], ['api', 'API.Bible'], ['download', 'Download free'], ['imported', 'Imported'], ['easyworship', 'EasyWorship link'], ['about', 'About Bibles']];
+    const SECTIONS = [['installed', 'Installed (offline)'], ['api', 'API.Bible'], ['download', 'Download free'], ['imported', 'Imported'], ['about', 'About Bibles']];
     const draw = async () => {
       const b = body;
       const head = `<div class="seg bm-seg">${SECTIONS.map(([k, l]) => `<button data-sec="${k}" class="${BM.section === k ? 'active' : ''}">${esc(l)}</button>`).join('')}</div>`;
       let html = '';
       const rm = (x) => x.source === 'builtin' ? '' : `<button class="small" data-rm="${esc(x.abbrev)}">Remove</button>`;
       if (BM.section === 'installed') {
-        const list = S.bibles.filter(x => x.offline !== false && x.source !== 'easyworship');
+        const list = S.bibles.filter(x => x.offline !== false);
         html = `<p class="hint">Bibles stored on this computer: they work without internet. Star the ones you use most to put them first in the Scriptures picker.</p>
           <ul class="list bm-list">${list.map(x => bibleRow(x, (x.source === 'ebible' && x.ebibleId ? `<button class="small" data-upd="${esc(x.ebibleId)}">Update</button>` : '') + rm(x))).join('')}</ul>`;
       } else if (BM.section === 'api') {
@@ -1427,8 +1460,6 @@
           Modern translations such as NIV, NKJV, NLT, AMP and ESV are copyrighted: import them only with a licence.</p>
           ${list.length ? `<ul class="list bm-list">${list.map(x => bibleRow(x, rm(x))).join('')}</ul>` : '<p class="hint">No imported Bibles.</p>'}
           <div class="row"><button class="primary" id="bm-import">Import Bible files…</button></div>`;
-      } else if (BM.section === 'easyworship') {
-        html = `<div id="bm-ew"></div>`;
       } else {
         html = `<div id="bm-about" class="bm-about"><p class="hint">Loading…</p></div>`;
       }
@@ -1485,7 +1516,6 @@
         bindApiAdd();
       }
       if (BM.section === 'imported') $('#bm-import', b).onclick = async () => { await importBible(); draw(); };
-      if (BM.section === 'easyworship') easyWorshipForm($('#bm-ew', b), draw);
       if (BM.section === 'about') aboutBibles($('#bm-about', b));
     };
     modal({ title: 'Manage Bibles', cls: 'wide bm-modal', build: (b) => { body = b; draw(); }, buttons: [{ label: 'Close' }] });
@@ -1501,58 +1531,6 @@
       <span class="t">${esc(x.name)}<small>${esc(x.language || '')}</small></span>
       ${have.has(x.id) ? '<span class="bm-badge on">added</span>' : `<button class="small" data-apiadd="${esc(x.id)}">Add</button>`}</li>`).join('') +
       (list.length > 200 ? `<li class="hint">${list.length - 200} more: type in the filter box to find them.</li>` : '');
-  }
-
-  async function easyWorshipForm(el, redraw) {
-    let c;
-    try { c = await lw.ewConfig(); } catch (e) { el.innerHTML = `<p class="hint">${esc(ipcError(e))}</p>`; return; }
-    el.innerHTML = `
-      <p class="hint" style="line-height:1.5">For versions your church has licensed inside EasyWorship (for example MSG or TPT). ScriptureFlow never reads or stores their text:
-      when one goes Live, ScriptureFlow brings EasyWorship forward, types the reference into its scripture box, presses Enter and comes back.
-      Choose the version in EasyWorship's own Bible list beforehand.</p>
-      <label class="check"><input type="checkbox" id="ew-on" ${c.enabled ? 'checked' : ''}> Use the EasyWorship link (Windows)</label>
-      <div class="form-grid">
-        <label class="field">Versions to list (shown under “EasyWorship” in the picker)<input type="text" id="ew-versions" value="${esc(c.versions.join(', '))}" placeholder="MSG, TPT"></label>
-        <label class="field">What to type<input type="text" id="ew-text" value="${esc(c.text || '{ref}')}" placeholder="{ref}" title="{ref} = John 3:16, {version} = MSG"></label>
-        <label class="field">After Enter<select id="ew-golive">
-          <option value="none" ${c.goLive === 'none' ? 'selected' : ''}>Nothing more (EasyWorship shows it)</option>
-          <option value="button" ${c.goLive === 'button' ? 'selected' : ''}>Click EasyWorship's “Go Live” button</option>
-          <option value="keys" ${c.goLive === 'keys' ? 'selected' : ''}>Press keys…</option></select></label>
-        <label class="field">Keys (SendKeys, e.g. {F5})<input type="text" id="ew-keys" value="${esc(c.goLiveKeys || '')}"></label>
-        <label class="field">Method<select id="ew-method">
-          <option value="auto" ${c.method === 'auto' ? 'selected' : ''}>Automatic (UI Automation, keystrokes if that fails)</option>
-          <option value="uia" ${c.method === 'uia' ? 'selected' : ''}>UI Automation only</option>
-          <option value="keys" ${c.method === 'keys' ? 'selected' : ''}>Keystrokes only</option></select></label>
-        <label class="field">Wait between steps (ms)<input type="number" id="ew-delay" min="100" max="3000" step="50" value="${+c.delayMs || 350}"></label>
-      </div>
-      <p class="hint">EasyWorship 7's “Go Live” button switches its whole output on or off, so it is not pressed unless you choose it above.</p>
-      <div class="row"><button class="primary" id="ew-save">Save</button><button id="ew-test">Test link (Psalm 23:1)</button><button id="ew-diag">Show EasyWorship controls</button></div>
-      <p class="hint" id="ew-result"></p>
-      <pre class="ew-diag" id="ew-diagout" style="display:none"></pre>`;
-    const val = () => ({
-      enabled: $('#ew-on', el).checked, versions: $('#ew-versions', el).value, text: $('#ew-text', el).value.trim() || '{ref}',
-      goLive: $('#ew-golive', el).value, goLiveKeys: $('#ew-keys', el).value.trim(), method: $('#ew-method', el).value,
-      delayMs: Math.max(100, Math.min(3000, +$('#ew-delay', el).value || 350))
-    });
-    const save = async () => { await lw.ewSetConfig(val()); await refreshBibleList(); };
-    $('#ew-save', el).onclick = async () => { try { await save(); toast('EasyWorship link saved', 'ok'); redraw(); } catch (e) { toast(ipcError(e), 'error'); } };
-    $('#ew-test', el).onclick = async () => {
-      const out = $('#ew-result', el);
-      try { await save(); } catch (e) { out.textContent = ipcError(e); return; }
-      const v = (val().versions.split(/[\s,]+/).filter(Boolean)[0] || '').toUpperCase();
-      out.textContent = 'Sending Psalm 23:1 to EasyWorship…'; out.style.color = '';
-      let r;
-      try { r = await lw.ewSend('Psalm 23:1', v); } catch (e) { r = { ok: false, message: ipcError(e) }; }
-      out.textContent = r.ok ? `Sent Psalm 23:1 ${v} to EasyWorship ✓ (${r.how || 'ok'})` : '✗ ' + (r.message || 'could not send');
-      out.style.color = r.ok ? '#4cc38a' : '#ff6b6b';
-    };
-    $('#ew-diag', el).onclick = async () => {
-      const pre = $('#ew-diagout', el);
-      pre.style.display = ''; pre.textContent = 'Looking at EasyWorship’s window…';
-      let r;
-      try { r = await lw.ewDiagnose(); } catch (e) { r = { ok: false, message: ipcError(e) }; }
-      pre.textContent = r.ok ? (r.controls || []).join('\n') || 'No controls found' : (r.message || 'EasyWorship is not running');
-    };
   }
 
   async function aboutBibles(el) {
@@ -1763,7 +1741,7 @@
             </div>
             <div class="section-title">Second Bible version (dual display)</div>
             <div class="form-grid three">
-              <label class="field">Also show<select data-k="dualVersion"><option value="">Nothing (one version)</option>${S.bibles.filter(x => x.source !== 'easyworship').map(x => `<option value="${esc(x.abbrev)}" ${x.abbrev === t.dualVersion ? 'selected' : ''}>${esc(x.abbrev)} · ${esc(x.language || '')}</option>`).join('')}</select></label>
+              <label class="field">Also show<select data-k="dualVersion"><option value="">Nothing (one version)</option>${S.bibles.map(x => `<option value="${esc(x.abbrev)}" ${x.abbrev === t.dualVersion ? 'selected' : ''}>${esc(x.abbrev)} · ${esc(x.language || '')}</option>`).join('')}</select></label>
               <label class="field">Layout<select data-k="dualLayout">${opt([['side', 'Side by side'], ['stack', 'One above the other']], t.dualLayout || 'side')}</select></label>
             </div>
           </div>
@@ -1950,39 +1928,53 @@
     updateCameraUse();
   }
 
-  // ---- Media → Cameras: put the chosen camera behind songs, scriptures or the lower third
-  // Songs and scriptures get a "Camera · Songs" / "Camera · Scriptures" theme: a copy of the theme in use
-  // (same fonts and colours) with the camera as its background. Clicking again restores the previous theme.
-  const CAM_KIND = { songs: { key: 'songThemeId', name: 'Camera · Songs' }, scripture: { key: 'scriptureThemeId', name: 'Camera · Scriptures' } };
+  // ---- Media → Photos, Videos and Cameras: put the chosen picture, video or camera behind songs or
+  // scriptures (and a camera behind the lower third). Songs and scriptures get a theme such as
+  // "Camera · Songs" or "Photo · Scriptures": a copy of the theme in use (same fonts and colours) with
+  // that background. Clicking again restores the previous theme.
+  const BG_KIND = { songs: { key: 'songThemeId', label: 'Songs' }, scripture: { key: 'scriptureThemeId', label: 'Scriptures' } };
+  const BG_NAME = { camera: 'Camera', image: 'Photo', video: 'Video' };
+  const isAutoTheme = (t) => !!(t && (t.cameraAuto || t.mediaAuto));
   function selectedCamera() { const m = selectedMedia()[0]; return m && m.kind === 'camera' ? m : null; }
-  function cameraBehind(kind) {
-    const t = S.themes.find(x => x.id === S.settings[CAM_KIND[kind].key]);
-    return t && t.cameraAuto && t.bgType === 'camera' ? t : null;
+  // one camera, photo or video (a slideshow of several photos can't be a background)
+  function selectedBackground() {
+    const sel = selectedMedia();
+    return sel.length === 1 && BG_NAME[sel[0].kind] ? sel[0] : null;
   }
-  function toggleCameraBehind(kind) {
-    const cam = selectedCamera();
-    if (!cam) return toast('Click a camera first');
-    const { key, name } = CAM_KIND[kind];
+  function bgMatches(t, m) {
+    if (!t || !m) return false;
+    return m.kind === 'camera' ? t.bgType === 'camera' && t.bgDevice === m.deviceId : t.bgType === m.kind && t.bgUrl === m.url;
+  }
+  function autoThemeFor(kind) {
+    const t = S.themes.find(x => x.id === S.settings[BG_KIND[kind].key]);
+    return isAutoTheme(t) ? t : null;
+  }
+  function toggleBehind(kind) {
+    const m = selectedBackground();
+    if (!m) return toast('Click one camera, photo or video first');
+    const { key, label } = BG_KIND[kind];
     const prev = S.settings.cameraPrev = Object.assign({}, S.settings.cameraPrev);
-    const on = cameraBehind(kind);
-    if (on && on.bgDevice === cam.deviceId) {
+    const on = autoThemeFor(kind);
+    if (on && bgMatches(on, m)) {
       // off: back to the theme used before
-      const back = S.themes.find(t => t.id === prev[kind] && !t.cameraAuto) || S.themes.find(t => !t.cameraAuto);
+      const back = S.themes.find(t => t.id === prev[kind] && !isAutoTheme(t)) || S.themes.find(t => !isAutoTheme(t));
       if (back) S.settings[key] = back.id;
-      toast(`${kind === 'songs' ? 'Songs' : 'Scriptures'}: back to “${back ? back.name : 'the previous theme'}”`, 'ok');
+      toast(`${label}: back to “${back ? back.name : 'the previous theme'}”`, 'ok');
     } else {
       const cur = S.themes.find(t => t.id === S.settings[key]);
-      const base = cur && !cur.cameraAuto ? cur : (S.themes.find(t => t.id === prev[kind]) || cur || LWRender.DEFAULT_THEME);
-      if (!(cur && cur.cameraAuto)) prev[kind] = S.settings[key];
-      const id = 'theme-camera-' + kind;
+      const base = cur && !isAutoTheme(cur) ? cur : (S.themes.find(t => t.id === prev[kind]) || cur || LWRender.DEFAULT_THEME);
+      if (!isAutoTheme(cur)) prev[kind] = S.settings[key];
+      const cam = m.kind === 'camera';
+      const id = (cam ? 'theme-camera-' : 'theme-media-') + kind;
+      const name = BG_NAME[m.kind] + ' · ' + label;
       const fields = Object.assign({}, LWRender.DEFAULT_THEME, base, {
-        id, name, bgType: 'camera', bgDevice: cam.deviceId, bgDeviceLabel: cam.name,
-        bgDim: Math.max(0.3, +base.bgDim || 0), bgBlur: 0, shadow: true, cameraAuto: true
-      });
+        id, name, bgDim: Math.max(0.3, +base.bgDim || 0), bgBlur: 0, shadow: true, cameraAuto: cam, mediaAuto: !cam
+      }, cam ? { bgType: 'camera', bgDevice: m.deviceId, bgDeviceLabel: m.name, bgUrl: '', bgPoster: '' }
+        : { bgType: m.kind, bgUrl: m.url, bgPoster: m.poster || '', bgName: m.name, bgDevice: '', bgDeviceLabel: '', bgSpeed: 1 });
       const t = S.themes.find(x => x.id === id);
-      if (t) Object.assign(t, fields); else S.themes.push(fields);
+      if (t) { Object.keys(t).forEach(k => delete t[k]); Object.assign(t, fields); } else S.themes.push(fields);
       S.settings[key] = id;
-      toast(`${kind === 'songs' ? 'Songs' : 'Scriptures'} are now shown over “${cam.name}” (theme “${name}”)`, 'ok');
+      toast(`${label} are now shown over “${m.name}” (theme “${name}”)`, 'ok');
     }
     saveThemes(); saveSettings(); renderThemes(); refreshScriptureItems(); renderPreview(); renderLive();
     updateCameraUse();
@@ -2007,18 +1999,27 @@
   function updateCameraUse() {
     const box = $('#cam-use');
     if (!box) return;
-    box.hidden = S.mediaTab !== 'camera';
+    const tab = S.mediaTab;
+    box.hidden = !BG_NAME[tab];
     if (box.hidden) return;
-    const cam = selectedCamera();
-    ['songs', 'scripture', 'lt', 'theme'].forEach(k => { $('#cam-use-' + k).disabled = !cam; });
-    const on = (kind) => { const t = cameraBehind(kind); return !!(t && cam && t.bgDevice === cam.deviceId); };
+    const what = { camera: 'camera', image: 'photo', video: 'video' }[tab];
+    const m = selectedBackground(), cam = selectedCamera();
+    $('#cam-use-title').textContent = `Show this ${what} behind`;
+    $('#cam-use-theme').textContent = `New theme with this ${what}…`;
+    $('#cam-use-lt').hidden = tab !== 'camera';
+    ['songs', 'scripture', 'theme'].forEach(k => { $('#cam-use-' + k).disabled = !m; });
+    $('#cam-use-lt').disabled = !cam;
+    const on = (kind) => bgMatches(autoThemeFor(kind), m);
     const lt = S.settings.lowerThird || {};
     $('#cam-use-songs').classList.toggle('on', on('songs'));
     $('#cam-use-scripture').classList.toggle('on', on('scripture'));
     $('#cam-use-lt').classList.toggle('on', !!(cam && lt.background === 'camera' && lt.cameraId === cam.deviceId));
-    $('#cam-use-hint').textContent = cam
-      ? 'Applies to items using the default song or scripture theme (items with their own theme keep it). The text stays readable: the camera is darkened a little.'
-      : 'Click a camera to use it behind songs, scriptures or the lower third.';
+    $('#cam-use-songs').title = `Songs are shown over this ${what} (a “${BG_NAME[tab]} · Songs” theme). Click again to go back to the previous song theme.`;
+    $('#cam-use-scripture').title = `Scriptures are shown over this ${what} (a “${BG_NAME[tab]} · Scriptures” theme). Click again to go back to the previous scripture theme.`;
+    $('#cam-use-hint').textContent = m
+      ? `Applies to items using the default song or scripture theme (items with their own theme keep it). The ${what} is darkened a little so the words stay readable.`
+      : selectedMedia().length > 1 ? 'Select just one photo to use it as a background.'
+        : `Click a ${what} to use it behind songs${tab === 'camera' ? ', scriptures or the lower third' : ' or scriptures'}.`;
   }
 
   function makeMediaItem(entries) {
@@ -2185,13 +2186,15 @@
     $('#btn-media-import').onclick = importMedia;
     $('#btn-media-remove').onclick = removeMedia;
     $('#btn-cam-refresh').onclick = refreshCameras;
-    $('#cam-use-songs').onclick = () => toggleCameraBehind('songs');
-    $('#cam-use-scripture').onclick = () => toggleCameraBehind('scripture');
+    $('#cam-use-songs').onclick = () => toggleBehind('songs');
+    $('#cam-use-scripture').onclick = () => toggleBehind('scripture');
     $('#cam-use-lt').onclick = toggleCameraLowerThird;
     $('#cam-use-theme').onclick = () => {
-      const cam = selectedCamera();
-      if (!cam) return toast('Click a camera first');
-      themeEditor(null, { name: 'Camera · ' + cam.name, bgType: 'camera', bgDevice: cam.deviceId, bgDeviceLabel: cam.name, bgDim: 0.3, shadow: true });
+      const m = selectedBackground();
+      if (!m) return toast('Click one camera, photo or video first');
+      themeEditor(null, m.kind === 'camera'
+        ? { name: 'Camera · ' + m.name, bgType: 'camera', bgDevice: m.deviceId, bgDeviceLabel: m.name, bgDim: 0.3, shadow: true }
+        : { name: BG_NAME[m.kind] + ' · ' + m.name, bgType: m.kind, bgUrl: m.url, bgPoster: m.poster || '', bgName: m.name, bgDim: 0.3, shadow: true });
     };
     $('#sel-media-fit').onchange = (e) => {
       const sel = selectedMedia();
@@ -2275,7 +2278,7 @@
   //   quote      a sentence matches a verse's wording (with score)       queue only
   //   ai         the AI fallback's suggestion                            preview only
   const AUTO_KINDS = new Set(['ref', 'command', 'readalong']);
-  const KIND_LABEL = { ref: '', command: 'voice command', readalong: 'read-along', quote: 'quote match', ai: 'AI suggestion' };
+  const KIND_LABEL = { ref: '', command: 'voice command', readalong: 'read-along', quote: 'quote match', chapter: 'chapter — awaiting verse', ai: 'AI suggestion' };
   const MANUAL_PAUSE_MS = 10000;
   const READ_ALONG_THRESHOLD = 0.6;
   const QUOTE_THRESHOLD = 0.75;
@@ -2292,6 +2295,48 @@
   const kjvBible = () => S.bibleCache.KJV || S.bible;
   const automationPaused = () => Date.now() < F.manualUntil;
 
+  // Load a speaker profile by id (or 'off'/'' for none) and wire it into detection: the parser's
+  // extra book aliases, the Whisper rolling prompt, normalisation, trigger-arming and the formula
+  // blacklist all hang off this one object. Nothing about any preacher is hard-coded in the core.
+  async function applySpeakerProfile(id) {
+    let prof = null;
+    if (id && id !== 'off' && typeof LWProfile !== 'undefined') {
+      try {
+        const raw = await lw.profileGet(id);
+        if (raw) prof = LWProfile.createProfile(raw);
+      } catch (e) { console.error('speaker profile load failed', e); }
+    }
+    S.profile = prof;
+    S.settings.detection.speakerProfile = prof ? id : 'off';
+    RefParser.setProfileAliases(prof ? prof.aliases : []);
+    LWDetect.setProfile(prof);
+    // preload top verses so the common ones display with no lookup (Step 8)
+    preloadDone = false;
+    if (prof) preloadTopVerses(prof);
+  }
+
+  // Warm the quote index and the most-used verses for every installed version, so a detection of a
+  // common verse reaches the screen instantly.
+  let preloadDone = false;
+  function preloadTopVerses(prof) {
+    if (preloadDone || !prof) return;
+    preloadDone = true;
+    setTimeout(() => {
+      try {
+        ensureQuoteIndex();
+        const top = prof.priors.topVerses(300);
+        F.preloaded = new Map();
+        for (const v of top) {
+          try {
+            const it = makeScriptureItem({ book: v.book, chapter: v.chapter, verse: v.verse, version: currentVersion() });
+            if (it) F.preloaded.set(v.label, it);
+          } catch { /* skip */ }
+        }
+        console.log(`preloaded ${F.preloaded.size} top verses for ${prof.name}`);
+      } catch (e) { console.error(e); }
+    }, 1500);   // after first paint, off the critical path
+  }
+
   // Called for every operator action that changes the output.
   function markManual() {
     F.manualUntil = Date.now() + MANUAL_PAUSE_MS;
@@ -2302,6 +2347,7 @@
     if (!pos) return;
     F.pos = { book: pos.book, chapter: pos.chapter, verse: pos.verse || 1 };
     LWDetect.setContext({ book: F.pos.book, chapter: F.pos.chapter }, F.locked);
+    LWDetect.setLastRef(RefParser.formatRef(F.pos.book, F.pos.chapter, F.pos.verse));
     renderFollow();
   }
 
@@ -2428,8 +2474,10 @@
   // Exact references from the parser (including context follow-ups such as "verse 18").
   function onDetected({ refs, text }) {
     for (const ref of refs) {
-      const kind = ref.fromContext ? 'command' : 'ref';
-      if (S.settings.follow.enabled && (kind === 'command' || !F.locked)) setFollowPos(ref);
+      // chapter-only ("Matthew 26"): a suggestion in Preview that pre-loads the chapter and primes the
+      // context, so the verse he says next ("verse 27") locks straight onto it. Never auto-live.
+      const kind = ref.chapterOnly ? 'chapter' : ref.fromContext ? 'command' : 'ref';
+      if (S.settings.follow.enabled && (kind !== 'ref' || !F.locked)) setFollowPos(ref);
       addDetection({ ref: { book: ref.book, chapter: ref.chapter, verse: ref.verse, verseEnd: ref.verseEnd }, label: ref.label, kind, heard: text, fromContext: ref.fromContext });
     }
     renderQueue();
@@ -2509,15 +2557,24 @@
         if (cur >= READ_ALONG_THRESHOLD) return;          // still reading the current verse
       }
     }
-    const sentence = combined || text;
+    const sentence = S.profile ? S.profile.normalise(combined || text) : (combined || text);
     if (LWFollow.words(sentence).length < 6) return;
+    // Prayer/deliverance formulas match verse text ("in the name of Jesus Christ…") but are never
+    // readings: with a profile, a bare text match on one must never produce a suggestion.
+    if (S.profile && S.profile.blacklist.matchesFormula(sentence)) return;
     if (fs.quotes) {
       const hits = [];
       ensureQuoteIndex().forEach(ix => hits.push(...ix.search(sentence, 2)));
-      hits.sort((a, b) => b.score - a.score);
-      const h = hits[0];
+      // Re-rank with the speaker's verse prior (tie-break only; it never invents a reference), and
+      // drop verses that can only ever show when their reference is actually spoken.
+      hits.forEach(h => {
+        h.label = RefParser.formatRef(h.book, h.chapter, h.verse);
+        h.rank = S.profile ? h.score * (1 + 0.5 * S.profile.priors.priorOf(h.label)) : h.score;
+      });
+      hits.sort((a, b) => b.rank - a.rank);
+      const h = hits.find(x => !(S.profile && S.profile.blacklist.isFormulaVerse(x.label)));
       if (h && h.score >= QUOTE_THRESHOLD) {
-        const label = RefParser.formatRef(h.book, h.chapter, h.verse);
+        const label = h.label;
         const following = F.pos && F.pos.book === h.book && F.pos.chapter === h.chapter && F.pos.verse === h.verse;
         if (!following && !seenRecently(label, 120000)) {
           addDetection({ ref: { book: h.book, chapter: h.chapter, verse: h.verse, verseEnd: null }, label, kind: 'quote', heard: sentence, score: h.score });
@@ -2882,6 +2939,8 @@
     $('#btn-sched-down').onclick = () => moveScheduleItem(1);
     $('#btn-sched-remove').onclick = removeScheduleItem;
     $('#btn-sched-custom').onclick = () => customSlideEditor(null);
+    $('#live-prev').onclick = () => stepLive(-1);
+    $('#live-next').onclick = () => stepLive(1);
     $('#btn-golive').onclick = goLiveFromPreview;
 
     // tabs
@@ -3040,6 +3099,14 @@
       LWDetect.configure({ engine: det.engine });
       if (LWDetect.listening) { await LWDetect.stop(); toggleDetection(); }
     };
+    // Speaker profile dropdown (populated from the installed profiles found at startup).
+    const selProfile = $('#sel-profile');
+    if (selProfile) {
+      selProfile.innerHTML = '<option value="off">None (generic)</option>' +
+        (S.profiles || []).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+      selProfile.value = det.speakerProfile || 'off';
+      selProfile.onchange = async (e) => { det.speakerProfile = e.target.value; saveSettings(); await applySpeakerProfile(e.target.value); toast(S.profile ? 'Speaker profile: ' + S.profile.name : 'Speaker profile off', 'ok'); };
+    }
     $('#chk-autolive').onchange = (e) => { det.autoLive = e.target.checked; saveSettings(); };
     $('#chk-followups').onchange = (e) => { det.followUps = e.target.checked; LWDetect.configure({ followUps: det.followUps }); saveSettings(); };
     $('#chk-focused').onchange = (e) => {
@@ -3151,6 +3218,8 @@
     // fall back to whichever engine is installed
     if (!S.engines[S.settings.detection.engine]) S.settings.detection.engine = S.engines.whisper ? 'whisper' : 'vosk';
     LWDetect.configure({ engine: S.settings.detection.engine, followUps: S.settings.detection.followUps, focused: S.settings.detection.focused });
+    try { S.profiles = await lw.profileList(); } catch { S.profiles = []; }
+    await applySpeakerProfile(S.settings.detection.speakerProfile);
     delete S.settings.windowBounds; delete S.settings.windowMaximized;  // owned by main process
     S.themes = (themes && themes.length ? themes : DEFAULT_THEMES).map(t => Object.assign({}, LWRender.DEFAULT_THEME, t));
     if (!themes) lw.save('themes', S.themes);
@@ -3186,7 +3255,7 @@
       renderLive, renderSchedule, renderSongs, renderMedia, saveSongs, saveMedia, pushStage, stageState,
       themeOptions, makeCustomItem, isModalOpen: () => modalOpen > 0, songEditor, mediaAdded,
       saveThemes, renderThemes, themeEditor,
-      makeScriptureItem, setBibleVersion, refreshBibleList, bibleManager, ensureItem, refreshScriptureItems, settingsDialog, renderPreview
+      makeScriptureItem, makeSongItem, setBibleVersion, refreshBibleList, bibleManager, ensureItem, refreshScriptureItems, settingsDialog, renderPreview
     });
     window.LWApp = ctx;      // for the test scripts (LW_SCRIPT)
     await LWRecording.init(ctx);

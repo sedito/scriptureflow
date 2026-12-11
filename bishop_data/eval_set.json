@@ -1,0 +1,2601 @@
+{
+ "_about": "Held-out sermons (NOT used for priors/prompt). Ground truth = references found in YouTube captions; timestamps are caption-segment starts (~30s granularity). Captions miss some refs and contain errors, so treat as a silver-standard and hand-check misses before blaming the app.",
+ "sermons": [
+  {
+   "file": "004-Breakthrough Service 16.07.2025.md",
+   "service_type": "Breakthrough Service",
+   "youtube_url": "https://www.youtube.com/watch?v=inaLS6JgX2g",
+   "duration_min": 114,
+   "references": [
+    {
+     "t": 133,
+     "ref": "Matthew 26",
+     "as_captioned": "Matthew 26",
+     "context": "ing God for the love of our father. Amen. We clap our hand for Jesus. Amen. Amen. Amen. Let's read the book of Matthew. [[Matthew 26]] . Matthew 26 verse 27. It say when he have taken the cup giving thanks he gave it to them saying drink from it all of yo"
+    },
+    {
+     "t": 133,
+     "ref": "Matthew 26:27",
+     "as_captioned": "Matthew 26 verse 27",
+     "context": "the love of our father. Amen. We clap our hand for Jesus. Amen. Amen. Amen. Let's read the book of Matthew. Matthew 26. [[Matthew 26 verse 27]] . It say when he have taken the cup giving thanks he gave it to them saying drink from it all of you for this is my bloo"
+    },
+    {
+     "t": 202,
+     "ref": "Hebrews 4:16",
+     "as_captioned": "Hebrew chapter 4 verse 16",
+     "context": "ss for the forgiveness of my sister for the forgiveness of my brothers. Father we pray tonight as we say in the book of [[Hebrew chapter 4 verse 16]] that we should come boldly before the throne of grace where we obtain mercy and find help in the time of need. Father i"
+    },
+    {
+     "t": 304,
+     "ref": "Hebrews 12:22",
+     "as_captioned": "Hebrews 12:22",
+     "context": "name of Jesus Christ we pray >> in Jesus name we pray. >> Let's open our Bible in the book of Hebrews chap 12 verse 22. [[Hebrews 12:22]] . Thank you, Jesus. Hebrews 12:22. I read, \"But you have come unto Mount Zion, this unto Monzion, unto the city of the l"
+    },
+    {
+     "t": 476,
+     "ref": "Romans 8:14",
+     "as_captioned": "Romans chapter 8 verse14",
+     "context": "in the mighty name of Jesus Christ we have pray in Jesus name we have pray the book of Romans Romans chapter thank you [[Romans chapter 8 verse14]] Romans chapter 8 verse14 I read for all for all who are allowing themselves to be led by the spirit of God as sons of G"
+    },
+    {
+     "t": 579,
+     "ref": "Matthew 6:9-10",
+     "as_captioned": "Matthew chapter 6 verse 9-10",
+     "context": "of today. Thank you Lord for your spirit in the mighty name of Jesus Christ we pray. In Jesus name we pray. The book of [[Matthew chapter 6 verse 9-10]] is talking about this the way we should pray. Our father is in heaven. Hallowed be the name. Your kingdom come. Your wi"
+    },
+    {
+     "t": 2965,
+     "ref": "Romans 4:17-23",
+     "as_captioned": "Roman chapter 4 verse 17-23",
+     "context": "a, you're going to come and read for me. Amen. >> The first one going to be the people in the media just write it down. [[Roman chapter 4 verse 17-23]] . And the second one going to be Genesis 15. Okay, I'll give you my own. Don't worry. Genesis 15:5-6. Let's close our ey"
+    },
+    {
+     "t": 2965,
+     "ref": "Genesis 15",
+     "as_captioned": "Genesis 15",
+     "context": "one going to be the people in the media just write it down. Roman chapter 4 verse 17-23. And the second one going to be [[Genesis 15]] . Okay, I'll give you my own. Don't worry. Genesis 15:5-6. Let's close our eyes first of all. Father, we thank you for y"
+    },
+    {
+     "t": 2965,
+     "ref": "Genesis 15:5-6",
+     "as_captioned": "Genesis 15:5-6",
+     "context": "down. Roman chapter 4 verse 17-23. And the second one going to be Genesis 15. Okay, I'll give you my own. Don't worry. [[Genesis 15:5-6]] . Let's close our eyes first of all. Father, we thank you for your way tonight. We pray again as your word said the word"
+    },
+    {
+     "t": 3397,
+     "ref": "Genesis 15:5-6",
+     "as_captioned": "Genesis chapter 15 verse 5-6",
+     "context": "men. So because before I go further this scripture we read here they were explaining to us what happened in the book of [[Genesis chapter 15 verse 5-6]] >> and he brought him forth abroad and said look now towards heaven >> and tell the story >> they start from verse one"
+    },
+    {
+     "t": 3699,
+     "ref": "Romans 4",
+     "as_captioned": "Roman chapter 4",
+     "context": "he Lord and he and he counted it to him for righteousness. >> Amen. >> Amen. >> So the scripture we read in the book of [[Roman chapter 4]] they open it more. They are telling you what happened really because here they say but but the help by the help of the"
+    },
+    {
+     "t": 4106,
+     "ref": "Matthew 15",
+     "as_captioned": "Matthew 15",
+     "context": "e praying for, you see the negative that come. >> There will be such time Let me tell you one of the cases. The book of [[Matthew 15]] . This one even the one that one many people they leave. Praise God. >> Amen. >> Matthew 15:1. And Jesus went then and d"
+    },
+    {
+     "t": 4141,
+     "ref": "Matthew 15:1",
+     "as_captioned": "Matthew 15:1",
+     "context": "ne of the cases. The book of Matthew 15. This one even the one that one many people they leave. Praise God. >> Amen. >> [[Matthew 15:1]] . And Jesus went then and departed into the coast of Tyra and Sidon. And behold, a woman of Canaan came out of the same"
+    },
+    {
+     "t": 4512,
+     "ref": "Genesis 17:4-6",
+     "as_captioned": "Genesis 17 verse4 to 6",
+     "context": "get something out of it again. >> Amen. >> Hallelujah. >> Amen. on this one. The scripture I I would like us to to get [[Genesis 17 verse4 to 6]] . Genesis 17:4. The Bible say what? >> As for me, behold, my covenant is with thee, and thou shalt be a father of many n"
+    },
+    {
+     "t": 4747,
+     "ref": "Ezekiel 2:2",
+     "as_captioned": "Ezekiel chapter 2:2",
+     "context": "st. Praise God. Behind that name, there was a spirit that will bring that word to come to pass. >> Amen. >> That is it. [[Ezekiel chapter 2:2]] . The Bible said to Ezekiel, the Bible said the Lord spoke to Ezekiel, stand up on your feet. Praise the living God. >>"
+    },
+    {
+     "t": 5017,
+     "ref": "Jeremiah 1",
+     "as_captioned": "Jeremiah chapter one",
+     "context": "ith that seest. Oh, this the faith that sees. Hallelujah. >> Amen. >> Praise God. >> Amen. >> The scripture father gave [[Jeremiah chapter one]] . One of the scripture, not all but one of Jeremiah chapter 1 verse 11 to 12. Let me read it. 1 2 3 together. >> Moreove"
+    },
+    {
+     "t": 5017,
+     "ref": "Jeremiah 1:11-12",
+     "as_captioned": "Jeremiah chapter 1 verse 11 to 12",
+     "context": "en. >> Praise God. >> Amen. >> The scripture father gave Jeremiah chapter one. One of the scripture, not all but one of [[Jeremiah chapter 1 verse 11 to 12]] . Let me read it. 1 2 3 together. >> Moreover, the word of the Lord >> now. Wait. You see, are you not seeing the word o"
+    },
+    {
+     "t": 5149,
+     "ref": "Genesis 15",
+     "as_captioned": "Genesis 15",
+     "context": "eing concerning your ministry? What are you seeing? You see the story of Abraham if you read it because of time Jere um [[Genesis 15]] the Bible say when Abraham was argue with God when Abraham was argue I don't have child I don't I don't have a child ju"
+    },
+    {
+     "t": 5317,
+     "ref": "Romans 5",
+     "as_captioned": "Romans chapter 5",
+     "context": "praise God. That's the last one. Praise God. >> Amen. >> There are lots, right? But I just pick some some. The book of [[Romans chapter 5]] . Which scripture will Roman? Roman chapter 4. the verses give me verse 22. Yeah. >> And therefore it was >> go back to"
+    },
+    {
+     "t": 5317,
+     "ref": "Romans 4",
+     "as_captioned": "Roman chapter 4",
+     "context": ">> Amen. >> There are lots, right? But I just pick some some. The book of Romans chapter 5. Which scripture will Roman? [[Roman chapter 4]] . the verses give me verse 22. Yeah. >> And therefore it was >> go back to go to 20 20 years. They say he staggered not"
+    },
+    {
+     "t": 5720,
+     "ref": "Hebrews 11",
+     "as_captioned": "Hebrews chapter 11",
+     "context": "mong those they fight the good fight of faith and they kept faith. Hallelujah. If they about to write again the book of [[Hebrews chapter 11]] , your name will appear unto it in Jesus name. >> Amen. >> I bless your life in Jesus name. >> Amen. >> I bless your lov"
+    },
+    {
+     "t": 5968,
+     "ref": "1 Corinthians 11:23",
+     "as_captioned": "1 Corinthians chapter 11 verse 23",
+     "context": "ust he will speak a word of blessing me. I'm I'm done. Amen. Amen. >> Amen. [Music] The scripture say in the book of uh [[1 Corinthians chapter 11 verse 23]] . So for Paul is talking here for I've received from the Lord himself that instruction which I passed onto you that the"
+    },
+    {
+     "t": 6211,
+     "ref": "Ezekiel 37",
+     "as_captioned": "Ezekiel 37",
+     "context": "Jesus. >> Amen. >> I stand once again in this midweek service. I command the wind from the four corner of the earth. In [[Ezekiel 37]] , the Bible says, \"And he commanded the wind from the four corner of the earth to come upon the slain and the bones came"
+    }
+   ]
+  },
+  {
+   "file": "015-Breakthrough Service 30.04.2025.md",
+   "service_type": "Breakthrough Service",
+   "youtube_url": "https://www.youtube.com/watch?v=DU5uzqdNJ1Y",
+   "duration_min": 114,
+   "references": [
+    {
+     "t": 68,
+     "ref": "Psalms 100:4",
+     "as_captioned": "Psalm 100 vers4",
+     "context": "s you tonight. We are yet to say thank you. And as we say thank you Lord. We want to enter into your gates according to [[Psalm 100 vers4]] . Thank you Jesus. We give you praise tonight. We give you all the honor. We give you all the glory. We bless you Jesus."
+    },
+    {
+     "t": 68,
+     "ref": "Psalms 51:1",
+     "as_captioned": "Psalm 51 verse one",
+     "context": "nemies. In Jesus mighty name we have prayed. In Jesus mighty name we have prayed. Praise the living God. In the book of [[Psalm 51 verse one]] , this is David speaking. He said these words, have mercy upon me, oh God. That is already a cry. That's already a praye"
+    },
+    {
+     "t": 102,
+     "ref": "1 John 1:9",
+     "as_captioned": "1 John 1 vers9",
+     "context": "cannot help himself where he fall into sin. But I thank God for the blood of Jesus can cleanse us. And the Bible say in [[1 John 1 vers9]] if we confess our sins he is faithful and just. So we are going to ask for mercy for ourself for our family members for"
+    },
+    {
+     "t": 273,
+     "ref": "Acts 10:44",
+     "as_captioned": "Acts chapter 10 verse 44",
+     "context": "re praying in Jesus mighty name we have prayed. Thank God for mercy. Hallelujah. We thank God for mercy. In the book of [[Acts chapter 10 verse 44]] . This is what said of Peter and his group. He said while Peter yet spake this word. In the other translations, it said"
+    },
+    {
+     "t": 507,
+     "ref": "Revelation 10:2",
+     "as_captioned": "Revelations 10:2",
+     "context": "Let your spirit begin to move tonight. Father, we thank you tonight in Jesus mighty name we have prayed in the book of [[Revelations 10:2]] . And the Bible said, \"And he had in his hand, this is an angel, a little book opened.\" Hallelujah. I just want to stop"
+    },
+    {
+     "t": 578,
+     "ref": "Hebrews 12:24",
+     "as_captioned": "Hebrews 12:24",
+     "context": "en unto unto us tonight by the angel of the Lord. In Jesus mighty name we have pray. Jesus mighty name we have pray. In [[Hebrews 12:24]] there is a blood that speak of better things. Hallelujah. Whatever is been spoken today that is so not good or you the"
+    },
+    {
+     "t": 2900,
+     "ref": "2 Samuel 21:1",
+     "as_captioned": "2 Samuel chapter 21 verse one",
+     "context": "said we're going to pray in the line of all those things we had. Praise God. Praise God. I want you to open the book of [[2 Samuel chapter 21 verse one]] . The person who read today is not here. I want someone to read. So we going to give us a good English. Anyone is bold e"
+    },
+    {
+     "t": 3448,
+     "ref": "1 Samuel 10:14",
+     "as_captioned": "1 Samuel chapter 10:14",
+     "context": "to read one scripture. We going to attack any familiar spirit. We are talking about purpose and destinies. Hallelujah. [[1 Samuel chapter 10:14]] . uh the person with the mic read for me. And Saul's uncle said unto him and to his servant, \"With wheither went thee, a"
+    },
+    {
+     "t": 4448,
+     "ref": "1 Samuel 10:14",
+     "as_captioned": "1st Samuel 10 verse14",
+     "context": "m trying to say. Praise God. Anyone the enemies assign around me to affect my destiny, we will see one of the examples. [[1st Samuel 10 verse14]] 1st Samuel 10:14. And Saul's uncle said unto him and to his servant, whether he 13:11, sorry 1st Samuel 13:11. Saul was"
+    },
+    {
+     "t": 4448,
+     "ref": "1 Samuel 13:11",
+     "as_captioned": "1st Samuel 13:11",
+     "context": "les. 1st Samuel 10 verse14 1st Samuel 10:14. And Saul's uncle said unto him and to his servant, whether he 13:11, sorry [[1st Samuel 13:11]] . Saul was a king. Someone is was a king. He was enjoying his palace. He was enjoying the benefit of a king. Amen. Amen."
+    },
+    {
+     "t": 4797,
+     "ref": "Psalms 118:1",
+     "as_captioned": "Psalm 118:1",
+     "context": "fice but he already fired. Hallelujah. Amen. But for you and I say I will not expire. I will not expire. In the book of [[Psalm 118:1]] 17 he say I will not die. I shall live. Someone say I shall live. I shall live. There are some people they're just movi"
+    },
+    {
+     "t": 5210,
+     "ref": "Matthew 6:33",
+     "as_captioned": "Matthew chapter 6 verse 33",
+     "context": "ng to share the um the communion. I will release you. Praise God. The scripture I want us to read is a book of Matthew. [[Matthew chapter 6 verse 33]] . That's what I want you to go with it. One of the way if you want to fulfill your purpose, if you want to fulfill your"
+    },
+    {
+     "t": 5868,
+     "ref": "Matthew 17:5",
+     "as_captioned": "Matthew 17:5",
+     "context": "u should just pray God to give pastor more time to have to go deeper. But I'm not going to go deeper today. Praise God. [[Matthew 17:5]] . Matthew 17:5. This is the last scripture I read. While he yet spake, behold, a bright cloud overshadowed them. And beh"
+    }
+   ]
+  },
+  {
+   "file": "029-Breakthrough Service 11.09.2024.md",
+   "service_type": "Breakthrough Service",
+   "youtube_url": "https://www.youtube.com/watch?v=Utau2fj2vXw",
+   "duration_min": 120,
+   "references": [
+    {
+     "t": 100,
+     "ref": "Psalms 130:3-4",
+     "as_captioned": "Psalms 130 verse 3 to 4",
+     "context": "time uh with our hearts of gratitude oh Lord uh we say thank you Jesus uh in Jesus name uh we pray Amen in the Book of [[Psalms 130 verse 3 to 4]] Psalms 133 to4 if you if you Lord God kept a record of sins Lord who could stand but with you there is forgiveness so t"
+    },
+    {
+     "t": 100,
+     "ref": "Psalms 133",
+     "as_captioned": "Psalms 133",
+     "context": "of gratitude oh Lord uh we say thank you Jesus uh in Jesus name uh we pray Amen in the Book of Psalms 130 verse 3 to 4 [[Psalms 133]] to4 if you if you Lord God kept a record of sins Lord who could stand but with you there is forgiveness so that we can"
+    },
+    {
+     "t": 271,
+     "ref": "John 14:26",
+     "as_captioned": "John Chapter 14 verse 26",
+     "context": "have in the season uh because of Mercy father we will be partakers thereof uh in Jesus name uh we pray amen The Book of [[John Chapter 14 verse 26]] John Chapter 14 verse 26 but The Advocates the help hel the Holy Spirit whom the father will send in my name will teach"
+    },
+    {
+     "t": 512,
+     "ref": "Psalms 91:1",
+     "as_captioned": "Psalms 91 verse1",
+     "context": "steries of the Kingdom uh so that uh we may be partakers of all that is going on in Jesus name we pray amen The Book of [[Psalms 91 verse1]] thank you Jesus 91:1 for he will command his angels concerning you to guard you in all your ways it says he will comman"
+    },
+    {
+     "t": 720,
+     "ref": "Revelation 12:11",
+     "as_captioned": "Revelations 12 verse 11",
+     "context": "not listen listen to the voice of the stranger but unto the command of the Lord in Jesus name we pray amen The Book of [[Revelations 12 verse 11]] they triumphed over him by the blood of the lamb and by the word of their testimony they did not love their love so muc"
+    },
+    {
+     "t": 2625,
+     "ref": "Hebrews 12",
+     "as_captioned": "Hebrews chapter 12",
+     "context": "you must be intentional when you you're in the presence of God don't look at your problem the Bible say in the book of [[Hebrews chapter 12]] I think verse two they say or verse one or two he said look it on to Jesus amen say look it on to Jesus the med of our"
+    },
+    {
+     "t": 3717,
+     "ref": "Luke 18:1",
+     "as_captioned": "Luke chapter 18 verse one",
+     "context": "have time you going to read it because there are different stories but I pick the parts talking about prayer Hallelujah [[Luke chapter 18 verse one]] if you can get me it said and spake a parable unto them to and and ins a parable unto them to this hand that men always"
+    },
+    {
+     "t": 3919,
+     "ref": "Luke 18",
+     "as_captioned": "Luke chapter 18",
+     "context": "in to crumble hallelujah praise God as I said to you is it's the whole chapter and in that chapter uh in the chapter of [[Luke chapter 18]] there's a story of oh the dudy case of the Widow's woman that widow woman there's also a story of a tax collector there"
+    },
+    {
+     "t": 4571,
+     "ref": "Matthew 9",
+     "as_captioned": "Matthew chapter 9",
+     "context": "s a culture is a mass is not an option when people begin to realize that they will pray amen praise the Living God Amen [[Matthew chapter 9]] ver14 it come to a point give me Matthew chapter 9:14 there was a time Jesus was on Earth the disciple of John amen the"
+    },
+    {
+     "t": 4571,
+     "ref": "Matthew 9:14",
+     "as_captioned": "Matthew chapter 9:14",
+     "context": "begin to realize that they will pray amen praise the Living God Amen Matthew chapter 9 ver14 it come to a point give me [[Matthew chapter 9:14]] there was a time Jesus was on Earth the disciple of John amen they came to Jesus they say Jesus why your disciples they"
+    },
+    {
+     "t": 4812,
+     "ref": "Genesis 4:26",
+     "as_captioned": "Genesis 4: 26",
+     "context": "hat I don't know they just confess and sleep no no someone say no no the Book of Genesis CH 4: 26 I love that scripture [[Genesis 4: 26]] the say and to say to him also there was born a son and he called his name Enos then men began what then began men is E"
+    },
+    {
+     "t": 5169,
+     "ref": "Luke 18:27",
+     "as_captioned": "Luke 18: 27",
+     "context": "ple don't pray people don't pray because they see their problem too big and they think also it's too big before God God [[Luke 18: 27]] he said those things that are impossible to man it is possible to God because the problem is look impos look if as a hu"
+    },
+    {
+     "t": 5374,
+     "ref": "Psalms 85:8",
+     "as_captioned": "Psalm 85:8",
+     "context": "tter you become bitter towards God you get discouraged that's the preaching but he what the Bible saying in the book of [[Psalm 85:8]] hear what the Bible says someone say here what God is saying it say no matter what my age is preaching to me no matter"
+    },
+    {
+     "t": 5577,
+     "ref": "Luke 18:22",
+     "as_captioned": "Luke Chapter 18:22",
+     "context": "fe but if you engage in prayer you really stay you really God will give you a different way of seeing things praise God [[Luke Chapter 18:22]] remember we focusing on Luke chapter 18 and it say what now when Jesus this is the story of a rich man praise God the r"
+    },
+    {
+     "t": 5577,
+     "ref": "Luke 18",
+     "as_captioned": "Luke chapter 18",
+     "context": "tay you really God will give you a different way of seeing things praise God Luke Chapter 18:22 remember we focusing on [[Luke chapter 18]] and it say what now when Jesus this is the story of a rich man praise God the rich man he came to Jesus he said Lord yo"
+    },
+    {
+     "t": 5779,
+     "ref": "Luke 22:40-43",
+     "as_captioned": "Luke 22 verse 40- 43",
+     "context": "God can remove those fear now he give you boldness where people are being afraid you can say let go in the Book of Luke [[Luke 22 verse 40- 43]] they talk about Jesus himself Jesus when he wanted to go to the Cross he be to ask the father father if is your will le"
+    },
+    {
+     "t": 5814,
+     "ref": "Matthew 26",
+     "as_captioned": "Matthew 26",
+     "context": "facing because of what was he saw what going to happen it took an angel to strengthen him and if you read now verse 20 [[Matthew 26]] give Matthew 26:46 there's a statement Jesus make there if Jesus was in the flesh only it could not be a different one"
+    },
+    {
+     "t": 5814,
+     "ref": "Matthew 26:46",
+     "as_captioned": "Matthew 26:46",
+     "context": "of what was he saw what going to happen it took an angel to strengthen him and if you read now verse 20 Matthew 26 give [[Matthew 26:46]] there's a statement Jesus make there if Jesus was in the flesh only it could not be a different one he said it came to"
+    },
+    {
+     "t": 6220,
+     "ref": "Luke 18:38",
+     "as_captioned": "Luke 18:38",
+     "context": "talking about the story of of a tax collector that guy who came before God he said Lord me someone say me me give me 38 [[Luke 18:38]] someone say minina he say what he shouted why did he say let's do it together he shouted out saying amen I say Amen ame"
+    }
+   ]
+  },
+  {
+   "file": "033-Breakthrough Service 12.02.2025.md",
+   "service_type": "Breakthrough Service",
+   "youtube_url": "https://www.youtube.com/watch?v=BM4kC2ZRgVw",
+   "duration_min": 136,
+   "references": [
+    {
+     "t": 24,
+     "ref": "Malachi 3",
+     "as_captioned": "Malachi chapter 3",
+     "context": "Father in the name of our Lord Jesus Christ Hallelujah right going straight to our Revival prayer points in the Book of [[Malachi chapter 3]] in verse 6 it reads for I am the Lord I change not therefore you sons of Jacob are not consumed Hallelujah we want to c"
+    },
+    {
+     "t": 127,
+     "ref": "Isaiah 43",
+     "as_captioned": "Isaiah chapter 43",
+     "context": "you in this evening Mighty father in the name of our living Lord Jesus Christ we are praying Hallelujah in the book of [[Isaiah chapter 43]] in verse 25 it says I and only I am he who wipes out your transgressions for my own sake he says and I will not remembe"
+    },
+    {
+     "t": 228,
+     "ref": "John 14:25-26",
+     "as_captioned": "John chapter 14 from verse 25 and 26",
+     "context": "all hinder us today by the name of our Lord Jesus thank you heavenly father in Jesus name we are praying in the book of [[John chapter 14 from verse 25 and 26]] it says Jesus Christ said I am telling you this if we look at TPT trans I TPT right I am telling you this while I'm sti"
+    },
+    {
+     "t": 443,
+     "ref": "Psalms 103",
+     "as_captioned": "Psalms 103",
+     "context": "father we are saying thank you for your free gift of the Holy Spirit In The Name of Jesus Christ Hallelujah the book of [[Psalms 103]] in verse 20 TPT translation again it says so bless the Lord all his messengers of power Hallelujah for you are his migh"
+    },
+    {
+     "t": 480,
+     "ref": "Matthew 18:18",
+     "as_captioned": "Matthew 18:18",
+     "context": "oice of his word in order to do it Hallelujah we want to call upon the name of the Lord wants the blood of Jesus Christ [[Matthew 18:18]] says whatever we lose on Earth shall be done for us in heaven we lose now the angels to come The Mighty Heroes is menti"
+    },
+    {
+     "t": 619,
+     "ref": "Luke 10",
+     "as_captioned": "Luke chapter 10",
+     "context": "is going we thank you Father for the assistance of the Divine Angels today Hallelujah in Jesus mighty name the Book of [[Luke chapter 10]] in verse 19 again the TPT translation it says Jesus Christ said now you understand that I have imparted said to you my"
+    },
+    {
+     "t": 795,
+     "ref": "Hebrews 11:6",
+     "as_captioned": "Hebrews 11:6",
+     "context": "your Holy Name Glory Be unto your holy name in the name of our Lord Jesus Christ we are praying Hallelujah the book of [[Hebrews 11:6]] my brother and sisters he says without faith it is impossible to please God they that come to him must believe that he"
+    },
+    {
+     "t": 3050,
+     "ref": "Hebrews 4:2",
+     "as_captioned": "Hebrews chapter 4 from verse 2",
+     "context": "id I I am the god that confirmed the word of my servants and I perform the councel of my messengers I am in the book of [[Hebrews chapter 4 from verse 2]] 3 and 4 in verse three the Bible said because we believe they believed it did not profit them but when we believe becau"
+    },
+    {
+     "t": 3120,
+     "ref": "Hebrews 4:3",
+     "as_captioned": "Hebrews 4:3",
+     "context": "our season look for the right key is our season of rest is our season of rest it's our hour of rest is our day of rest [[Hebrews 4:3]] the Bible says for we which have believed we do enter into rest as he have said as I have sworn in my rth if they sh th"
+    },
+    {
+     "t": 3569,
+     "ref": "John 3:16",
+     "as_captioned": "John 3:16",
+     "context": "t have prevailed in the spirit that have conquered your family spirit and demons and you have decided to serve this God [[John 3:16]] as many that receive him there is power he has given to you so this power he has given to you is the power I want to le"
+    },
+    {
+     "t": 3604,
+     "ref": "Romans 4:16",
+     "as_captioned": "Romans 4:16",
+     "context": "ng at something on last Sunday I want to just round off where we started let's look at the book of Romans CH 4 Romans 4 [[Romans 4:16]] Romans 4: 16-23 my God my God those of you connected on live stream I tell you the glory of God will hit you like a tor"
+    },
+    {
+     "t": 3810,
+     "ref": "John 3:16",
+     "as_captioned": "John 3:16",
+     "context": "skill many Christians are not skillful in the word of righteousness in the word of they're not skillful they only know [[John 3:16]] a b c d AB so what is it saying against hope he believed in hope that he might become the father of many nation that he"
+    },
+    {
+     "t": 4251,
+     "ref": "Mark 9:23",
+     "as_captioned": "Mark 9:23",
+     "context": "u are in a place where we believe that With God all things are possible we are in a place where Romans what's it called [[Mark 9:23]] if only you can believe all things are possible oh that's why somebody can be here and you can't be under my ministrati"
+    },
+    {
+     "t": 4319,
+     "ref": "John 4:24",
+     "as_captioned": "John 4:24",
+     "context": "you Covenant demands you don't allow how you feel to confuse you Covenant demands you walk by faith very important why [[John 4:24]] he's a spirit you can't walk with a spirit with your five senses John 4:24 God is a spirit and those that must worship"
+    },
+    {
+     "t": 4385,
+     "ref": "Romans 12:3",
+     "as_captioned": "Romans 12:3",
+     "context": "into another sister's life and become a walk a walkover why depending on their level of the level of Faith so we saw in [[Romans 12:3]] he said God give giveth unto everyone a Measure of Faith the only person that did not have measure of this spirit is Je"
+    },
+    {
+     "t": 4454,
+     "ref": "2 Corinthians 10:15",
+     "as_captioned": "2 Corinthians 10 verse 15",
+     "context": "g to now you don't need that measure you don't need that little faith you need to get to the next level which we saw in [[2 Corinthians 10 verse 15]] say a big amen it's what we call increased faith not pting off anything without without our measure that is of the of o"
+    },
+    {
+     "t": 4487,
+     "ref": "Matthew 8:10",
+     "as_captioned": "Matthew 8:10",
+     "context": "more you will understand and the more you understand the more faith you have increase Faith say amen and then we saw in [[Matthew 8:10]] what we call H H great faith Centurion said I don't think you need to come to my house I believe in the power of word s"
+    },
+    {
+     "t": 4520,
+     "ref": "Matthew 15:28",
+     "as_captioned": "Matthew 15:28",
+     "context": "the power of word speak the word my servant shall be healed and Jesus said this is a great faith say a big amen and in [[Matthew 15:28]] a woman came again this thing is not only man that has Faith women also have faith this woman came again amen Jesus ans"
+    },
+    {
+     "t": 4909,
+     "ref": "Romans 10:8",
+     "as_captioned": "Romans 10: 8",
+     "context": "Must Believe first and there cannot be a performance as said until there is a word to be believed it involves believing [[Romans 10: 8]] the word is near you even in thy heart and in the mouth the word of faith which You Preach if you believe in your heart"
+    },
+    {
+     "t": 5046,
+     "ref": "Joel 3:10",
+     "as_captioned": "Joel 3: 10",
+     "context": "e and therefore we speak you can't believe and not speak and you cannot speak if you don't believe Say Amen amen Joel 3 [[Joel 3: 10]] let ver 10 be let the weak say I'm strong say I'm strong say I am strong I am quickly today let's go straight to the po"
+    },
+    {
+     "t": 5184,
+     "ref": "Genesis 22",
+     "as_captioned": "Genesis 22",
+     "context": "the spirit realm when they look at it may they be encouraged may your CV become a curriculum for your family to work in [[Genesis 22]] 22 example verse 11 the Bible said the angel of the Lord called on called him out talking about corresponding AC called"
+    },
+    {
+     "t": 5352,
+     "ref": "James 1",
+     "as_captioned": "James chapter 1",
+     "context": "somebody will remain where they ought not to remain let me help you understand the acts of faith that I'm talking about [[James chapter 1]] James chapter 2 I beg your pardon James 2:17 James 2:17 thank you Lord are you there are you there are you there who is"
+    },
+    {
+     "t": 5352,
+     "ref": "James 2",
+     "as_captioned": "James chapter 2",
+     "context": "main where they ought not to remain let me help you understand the acts of faith that I'm talking about James chapter 1 [[James chapter 2]] I beg your pardon James 2:17 James 2:17 thank you Lord are you there are you there are you there who is more than a con"
+    },
+    {
+     "t": 5352,
+     "ref": "James 2:17",
+     "as_captioned": "James 2:17",
+     "context": "n let me help you understand the acts of faith that I'm talking about James chapter 1 James chapter 2 I beg your pardon [[James 2:17]] James 2:17 thank you Lord are you there are you there are you there who is more than a conqueror in this house who is m"
+    },
+    {
+     "t": 5526,
+     "ref": "James 2:1",
+     "as_captioned": "James 2:1",
+     "context": "re you okay get the microphone quickly my soul says yes says yes says yes my soul says yes says yes to the Lord oh okay [[James 2:1]] 17 with the microphone let's read one to go everybody even so mhm is it working put it on it's not on okay let's go ahe"
+    },
+    {
+     "t": 5635,
+     "ref": "Genesis 22",
+     "as_captioned": "Genesis 22",
+     "context": "o go was not Abraham Our Father justified by works when he had offered Isaac his son upon the alar you remember that in [[Genesis 22]] that he was justified not just by believing God say Amen when he believed God it was fine but he took a step of faith i"
+    },
+    {
+     "t": 6330,
+     "ref": "Hebrews 10:23",
+     "as_captioned": "Hebrew 10:23",
+     "context": "sponding action corresponding I can't hear you corresponding I can't hear you you take steps in that direction where in [[Hebrew 10:23]] say let let he said let us hold fast to the profession of our faith without waving and I told you there is a difference"
+    },
+    {
+     "t": 6395,
+     "ref": "Romans 4:2",
+     "as_captioned": "Romans 4:2",
+     "context": "u for this no giving super glory to God returning glory to God in advance on credit giving glory to God that's where in [[Romans 4:2]] in verse 20 vers 21 the Bible say in verse 20 Romans 420 he tagger not at what the promise of God through unbelief I ca"
+    },
+    {
+     "t": 6743,
+     "ref": "1 John 4:4",
+     "as_captioned": "first John 4:4",
+     "context": "in house here how many people in this house you are full of potential looking for expression how many of you are second [[first John 4:4]] in this house greater is he that is in you than he that is in the world how many is in the house how many belong to the"
+    },
+    {
+     "t": 6743,
+     "ref": "1 John 5:4",
+     "as_captioned": "First John 5:4",
+     "context": "ouse greater is he that is in you than he that is in the world how many is in the house how many belong to the class of [[First John 5:4]] you are born of God and by faith you an overcomer how many of you going back to your place of walk to overcome everythi"
+    },
+    {
+     "t": 7604,
+     "ref": "1 Corinthians 11:23",
+     "as_captioned": "1 Corinthians 11 verse 23",
+     "context": "Set Me Free oh the blood of Jesus the blood of Jesus set me free from sin and sorrow the blood of Jesus Set Me Free in [[1 Corinthians 11 verse 23]] the Bible says for I have received of the Lord that which I also deliver unto you that the Lord Jesus the same night in"
+    }
+   ]
+  },
+  {
+   "file": "038-Breakthrough Service 14.02.2024.md",
+   "service_type": "Breakthrough Service",
+   "youtube_url": "https://www.youtube.com/watch?v=wbCXEA5KTSA",
+   "duration_min": 150,
+   "references": [
+    {
+     "t": 1,
+     "ref": "Psalms 92:1",
+     "as_captioned": "Psalm 92 verse one",
+     "context": "[Music] [Music] this one he said it is a good things to give thanks to the mostos high Hallelujah let me read it [[Psalm 92 verse one]] it is a good things to give thanks to God to the Lord to sing praise to your name oh most high Hallelujah anytime you a"
+    },
+    {
+     "t": 133,
+     "ref": "Matthew 6:10",
+     "as_captioned": "Matthew chapter 6 verse 10",
+     "context": "nd of God and anything that is not of God we declare we bind it in the name of Jesus only the will of God shall Prevail [[Matthew chapter 6 verse 10]] I read Jesus said we should pray your kingdom come your will be done on Earth as it is in heaven Hallelujah for his wil"
+    },
+    {
+     "t": 234,
+     "ref": "Matthew 26:28",
+     "as_captioned": "Matthew chapter 26 verse 28",
+     "context": "declare the service of today Sanctified we declare the service of today is blessed in the name of Jesus Christ we pray [[Matthew chapter 26 verse 28]] the Bible talking about the blood of Jesus Jesus said for this is the blood of the New Covenant someone say New Covenan"
+    },
+    {
+     "t": 440,
+     "ref": "Hebrews 12:22",
+     "as_captioned": "Hebrews 12:22",
+     "context": "od of Jesus the Bible say we are coming unto mon Zion the Heavenly Jerusalem where there's numerous companies of angels [[Hebrews 12:22]] Hallelujah begin to call the name of Jesus begin to lose the angels father by The Reason by reason of the blood of Jesu"
+    },
+    {
+     "t": 542,
+     "ref": "John 16:14",
+     "as_captioned": "John 16 verse 14",
+     "context": "gels in Jesus name we have pray in Jesus name we have pray I say in Jesus name we have pray we look in the Book of John [[John 16 verse 14]] Jesus is talking here he say when he will glorify and honor me because he the holy spirit will take what is mind and wi"
+    },
+    {
+     "t": 3638,
+     "ref": "Genesis 13",
+     "as_captioned": "Genesis 13",
+     "context": "me God he can do it for anybody else how to make a difference in 2024 because of time number one number one is found in [[Genesis 13]] where we have been reading verse 14 how to make a difference in 2024 is found in Genesis 13 verse 14 and I would like u"
+    },
+    {
+     "t": 3638,
+     "ref": "Genesis 13:14",
+     "as_captioned": "Genesis 13 verse 14",
+     "context": "one number one is found in Genesis 13 where we have been reading verse 14 how to make a difference in 2024 is found in [[Genesis 13 verse 14]] and I would like us to read it with joy joy someone say Joy Jo read it with joy in the Holy Ghost 1 2 3 yes and the Lor"
+    },
+    {
+     "t": 3953,
+     "ref": "2 Kings 4:1",
+     "as_captioned": "2 King 4 from verse one",
+     "context": "they have depression is a sign somebody is thinking out of cause you're no longer in faith start from where you are in [[2 King 4 from verse one]] same scenario now they cried a certain woman of the wives of the Prophet unto the prophet elishah saying thy servant my"
+    },
+    {
+     "t": 5297,
+     "ref": "Ecclesiastes 9:10",
+     "as_captioned": "Ecclesiastes chapter 9 verse 10",
+     "context": "n from Third Heaven until he became a an an agent with with Tales Pride conquer Pride what do I mean by conquered Pride [[Ecclesiastes chapter 9 verse 10]] the Bible says whatsoever thy hand find it to do do it with all thy mind whatever your hand find it to do do it with al"
+    },
+    {
+     "t": 5372,
+     "ref": "Job 8:7",
+     "as_captioned": "job 8:7",
+     "context": "my you mean you mean I should I should go and do this kind of a job no no boy CCE who is your teacher who is your coach [[job 8:7]] says although your beginning may be small the latter end if you are consistently constant will greatly increase there i"
+    },
+    {
+     "t": 5410,
+     "ref": "Genesis 1:1",
+     "as_captioned": "Genesis 1 vers1",
+     "context": "hen we started the work of ministry brother when we started church church church when command of Faith started H it was [[Genesis 1 vers1]] without form and void there is not there is no glory ahead it mean when you look at the tunnel you won't see the light"
+    },
+    {
+     "t": 6030,
+     "ref": "Genesis 26:12",
+     "as_captioned": "Genesis 26 from verse 12",
+     "context": "message is meant for you you some again say it again again tell your neighbor say dig again again say it again again in [[Genesis 26 from verse 12]] the Bible says from verse 12 when Isaac sold in that land and received in the same year 100 fold the Lord blessed him h"
+    },
+    {
+     "t": 6990,
+     "ref": "Ecclesiastes 9:10",
+     "as_captioned": "Ecclesiastes 9:10",
+     "context": "elling you to do something with your life and you are offended it's Pride on his own without you knowing number next uh [[Ecclesiastes 9:10]] whatever your hand find us to do do it guess what it wasn't as if he wasn't getting jobs or opportunities the problem w"
+    },
+    {
+     "t": 7628,
+     "ref": "Job 7:14",
+     "as_captioned": "job 7:14",
+     "context": "but there is a hope there is hope for a tree even if it's cut down it will Spring forth again there is hope for a tree [[job 7:14]] just 714 or 14:7 there is hope for a trickery for me glorious God beautiful King excellent God I bow before your throne"
+    },
+    {
+     "t": 7908,
+     "ref": "Ephesians 1:18",
+     "as_captioned": "Ephesians 1:18",
+     "context": "pen my eyes oh Lord open my eyes listen to me I want you to pray this prayer with all your heart as a matter of fact in [[Ephesians 1:18]] it helps you better in case you're looking for scripture Ephesians 1 vers by the way The Book of Job 14:7 says there is"
+    },
+    {
+     "t": 7908,
+     "ref": "Ephesians 1",
+     "as_captioned": "Ephesians 1",
+     "context": "ayer with all your heart as a matter of fact in Ephesians 1:18 it helps you better in case you're looking for scripture [[Ephesians 1]] vers by the way The Book of Job 14:7 says there is hope of a tree even if it is cut down it will rise again so which me"
+    },
+    {
+     "t": 7908,
+     "ref": "Job 14:7",
+     "as_captioned": "Job 14:7",
+     "context": "fact in Ephesians 1:18 it helps you better in case you're looking for scripture Ephesians 1 vers by the way The Book of [[Job 14:7]] says there is hope of a tree even if it is cut down it will rise again so which means the guy that lost his job it does"
+    },
+    {
+     "t": 8737,
+     "ref": "Hebrews 12:24",
+     "as_captioned": "Hebrews 12:24",
+     "context": "nd the corner of your house will be consumed by the blood the blood of the sprinkling will go ahead of you according to [[Hebrews 12:24]] this Blood of the sprinkling will go by the angels of God being sprinkled in your house everything hidden in your house"
+    }
+   ]
+  },
+  {
+   "file": "092-Operation Waste My Wasters 09.07.2023.md",
+   "service_type": "Waste My Wasters",
+   "youtube_url": "https://www.youtube.com/watch?v=CgxQq8NHwpk",
+   "duration_min": 73,
+   "references": [
+    {
+     "t": 89,
+     "ref": "Psalms 103:3",
+     "as_captioned": "Psalm 103 verse 3",
+     "context": "s season of fasting Lord we glorify you in Jesus name amen Hallelujah let's open the Bible the same book in The Book of [[Psalm 103 verse 3]] it says who forgive all your iniquities and to heal all your disease Hallelujah who redeem your life from the future go"
+    },
+    {
+     "t": 122,
+     "ref": "Lamentations 3:20",
+     "as_captioned": "lamentation 3 verse 20",
+     "context": "sease Hallelujah who redeem your life from the future going to ask the Lord for his Mercy the Bible says in the book of [[lamentation 3 verse 20]] 28 23 that his message I knew every morning Hallelujah let us begin to ask the mercy of God that father in any way that"
+    },
+    {
+     "t": 231,
+     "ref": "Isaiah 61:1-2",
+     "as_captioned": "Isaiah 61 verse 1 and verse 2",
+     "context": "Hallelujah I want us to acknowledge the spirit of the Living God Hallelujah in the Book of Psalms no no in the book of [[Isaiah 61 verse 1 and verse 2]] let me read the spirit of the Lord God is upon me because the Lord has anointed me to bring good news to the poor yes s"
+    },
+    {
+     "t": 362,
+     "ref": "Psalms 91",
+     "as_captioned": "Psalm 91",
+     "context": "our spirit by the power of the Holy Ghost We Worship You Lord with the name of Jesus amen glory to Jesus in the book of [[Psalm 91]] but the Bible says God have assigned Angels Hallelujah to minister angels are the spirit that are signed to bring answe"
+    },
+    {
+     "t": 396,
+     "ref": "Luke 4",
+     "as_captioned": "Luke chapter 4",
+     "context": "at are still at Home Father we pray let your angels bring Revival in the name of Jesus as the Bible says in the Book of [[Luke chapter 4]] Jesus when he went through fasting an angel came and ministered to Him Father in the name of Jesus this morning we comm"
+    },
+    {
+     "t": 429,
+     "ref": "Matthew 28",
+     "as_captioned": "Matthew 28",
+     "context": "ister Deliverance in Jesus name let your angels begin to minister remove every limitation as the pop say in the Book of [[Matthew 28]] and Angel ascended Lord in Jesus name we pray Lord in Jesus name let your angels this morning Ascend to bring answers t"
+    },
+    {
+     "t": 463,
+     "ref": "Revelation 12:11",
+     "as_captioned": "Revelation chapter 12 verse 11",
+     "context": "we thank you Father with the name of Jesus in Jesus name hallelujah praise the Lord let's open the Bible in the Book of [[Revelation chapter 12 verse 11]] the Bible says they have conquered him by the blood of the lamb and by the weight of their testimony for they love not"
+    },
+    {
+     "t": 2163,
+     "ref": "Exodus 8",
+     "as_captioned": "Exodus 8",
+     "context": "invoked because the best the person you are dealing with does not understand language of I love you look at the book of [[Exodus 8]] 20. Holy Ghost thank you it was Avengers [Music] it's not a message Divine vengeance is not a message it's not a sermon"
+    },
+    {
+     "t": 2232,
+     "ref": "Exodus 20",
+     "as_captioned": "Exodus 20",
+     "context": "h it's not a sermon you put together is a season it's a Time and when that time comes everybody should better square up [[Exodus 20]] for over 430 years God gave them the opportunity beyond the 30 years extra to allow them go they wouldn't let them go b"
+    },
+    {
+     "t": 2620,
+     "ref": "2 Peter 3:9",
+     "as_captioned": "second Peter 3 verse 9",
+     "context": "are not tired of everything is tired amen they attempted me not once ten times [Music] cup is full ladies and gentlemen [[second Peter 3 verse 9]] the Bible said the Lord the Lord God is Not Slack or slow concerning his promise as some men count slackness who think"
+    },
+    {
+     "t": 2860,
+     "ref": "Romans 13:4",
+     "as_captioned": "Romans 13 verse 4",
+     "context": "vengeance you are not the one that will execute but you cry out and in response he will the Lord will fish them out in [[Romans 13 verse 4]] . to show you how it works we're going to prayer now it says for body shot for he is the minister of God wants somebody"
+    },
+    {
+     "t": 2932,
+     "ref": "Exodus 3",
+     "as_captioned": "Exodus 3",
+     "context": "to stay up and begin to cry the Judgment in Egypt did not come because God wanted to come the Bible said in the book of [[Exodus 3]] and God came in verse 7. I have had I have heard your cry by the son of the tax master so you won't be tired before God"
+    },
+    {
+     "t": 3106,
+     "ref": "Ezekiel 21",
+     "as_captioned": "Ezekiel 21",
+     "context": "eventh month of the year God is about to overturn the adventures are about to take place today we bring about over time [[Ezekiel 21]] 27 he said I will overturn overturned and overcome and it shall be Mound until he comes whose right it is and I will gi"
+    },
+    {
+     "t": 3445,
+     "ref": "Genesis 20",
+     "as_captioned": "Genesis 20",
+     "context": "you oh yes [Music] amen when the god of vengeance is at work what happened number two restoration will take place amen [[Genesis 20]] 25 the Bible say in Genesis when but God came to abimelech in a Dream by night and said unto him which God the god of v"
+    },
+    {
+     "t": 3802,
+     "ref": "Exodus 3:21",
+     "as_captioned": "Exodus chapter 3 verse 21",
+     "context": "r starts I will repay you whatever they took from your grandfather and grandmother I will bring it to you that's why in [[Exodus chapter 3 verse 21]] whatever was taken from their fathers in 400 years extra 23 21 God says good Vengeance you will not go empty which mean"
+    }
+   ]
+  },
+  {
+   "file": "093-Operation Waste My Wasters 11.06.2023.md",
+   "service_type": "Waste My Wasters",
+   "youtube_url": "https://www.youtube.com/watch?v=ncrWX43xMJ4",
+   "duration_min": 71,
+   "references": [
+    {
+     "t": 105,
+     "ref": "Psalms 107:8",
+     "as_captioned": "Psalms 107 verse 8",
+     "context": "one that is coming for the service we celebrate each and every one of you thank you Jesus amen can you open the book of [[Psalms 107 verse 8]] . Psalms 107 verse 8. and the word of God reads let them give thanks to the Lord for his faithful love and his wonderful"
+    },
+    {
+     "t": 243,
+     "ref": "Psalms 51:9-10",
+     "as_captioned": "Psalms 51 verse 9 and 10",
+     "context": "r to your name I should of days are we bless your name this morning in Jesus name we pray amen can you open the book of [[Psalms 51 verse 9 and 10]] . [Music] Psalms 51 verse 9 and 10 reads turn your face away from our sins and blot out all my guilt God create a clean"
+    },
+    {
+     "t": 413,
+     "ref": "Luke 1:33",
+     "as_captioned": "Luke chapter 1 verse 33",
+     "context": "rshiper you will receive our praise and your name will be glorified in our lives in Jesus name we pray amen The Book of [[Luke chapter 1 verse 33]] . Luke chapter 1 verse 35 Luke chapter one verse 35. and the word of God reads the angel replied to her the holy spirit"
+    },
+    {
+     "t": 413,
+     "ref": "Luke 1:35",
+     "as_captioned": "Luke chapter 1 verse 35",
+     "context": "ur praise and your name will be glorified in our lives in Jesus name we pray amen The Book of Luke chapter 1 verse 33 . [[Luke chapter 1 verse 35]] Luke chapter one verse 35. and the word of God reads the angel replied to her the holy spirit will come upon you and th"
+    },
+    {
+     "t": 619,
+     "ref": "Psalms 91",
+     "as_captioned": "Psalms 91",
+     "context": "ur power your power your power your power your power [Music] yes [Music] in Jesus name we pray can you open the book of [[Psalms 91]] . verse 11 for he will give his angels orders concerning you to protect you in all your ways we thank God for the Angels"
+    },
+    {
+     "t": 2535,
+     "ref": "Genesis 13",
+     "as_captioned": "Genesis 13",
+     "context": "nt your finger anywhere you feel like talk to any an invisible entity an office enough enough is enough quickly Book of [[Genesis 13]] to 16. put on the fans for me please 15 we're going to be very fast on this oh my God enough is enough enough is enough"
+    },
+    {
+     "t": 2535,
+     "ref": "Genesis 15:13",
+     "as_captioned": "Genesis chapter 15 from verse 13",
+     "context": "to 16. put on the fans for me please 15 we're going to be very fast on this oh my God enough is enough enough is enough [[Genesis chapter 15 from verse 13]] talking about the God of Vengeance him to have in verse 13 the Bible says then oh this is tlb translation if you can gi"
+    },
+    {
+     "t": 2946,
+     "ref": "2 Peter 3:9",
+     "as_captioned": "second Peter 3 verse 9",
+     "context": "if God is dead you look at some families you you you conclude that God is dead although they go to church therefore in [[second Peter 3 verse 9]] King James version second Peter 3 9 the Bible says the Lord is not Slack or slow concerning his promise or the prophecy"
+    },
+    {
+     "t": 2946,
+     "ref": "2 Peter 3",
+     "as_captioned": "second Peter 3",
+     "context": "you you you conclude that God is dead although they go to church therefore in second Peter 3 verse 9 King James version [[second Peter 3]] 9 the Bible says the Lord is not Slack or slow concerning his promise or the prophecy has given to you as man counts sn"
+    },
+    {
+     "t": 3386,
+     "ref": "Exodus 22:18",
+     "as_captioned": "Exodus 22 verse 18",
+     "context": "years that's why they stayed extra 30 years in captivity you don't have the whole of the 30 years to stay in captivity [[Exodus 22 verse 18]] He says suffer not the witch to live and so lost 32 verse 18 so far not the wish to live the man that wrote The Love sc"
+    },
+    {
+     "t": 3386,
+     "ref": "1 Timothy 1:19",
+     "as_captioned": "first Timothy chapter 1 verse 19",
+     "context": "man that wrote The Love scripture sacrifice Corinthians 13 Paul the Apostle he said love is kind love is patient but in [[first Timothy chapter 1 verse 19]] 19 20 he said concerning Alexander my own love is run out he is now facing judgment I have committed him unto Satan Jes"
+    }
+   ]
+  },
+  {
+   "file": "100-Operation Waste My Wasters 23.07.2023.md",
+   "service_type": "Waste My Wasters",
+   "youtube_url": "https://www.youtube.com/watch?v=knptyzojQbw",
+   "duration_min": 70,
+   "references": [
+    {
+     "t": 34,
+     "ref": "Psalms 92:1",
+     "as_captioned": "Psalms 92 verse 1",
+     "context": "to pray this morning thank God for your life begin to thank God for breakthrough begin to thank the Lord in the Book of [[Psalms 92 verse 1]] it says it is a good thing to give thanks unto the Lord I want us to begin to do that good thing unto the Lord begin to"
+    },
+    {
+     "t": 204,
+     "ref": "Genesis 1:2",
+     "as_captioned": "Genesis chapter 1 verse 2",
+     "context": "y before the throne of grace thank you Lord that you have forgiven Us in Jesus mighty name we have prayed amen and amen [[Genesis chapter 1 verse 2]] . and the spirit of God moved and we asked for the mighty move of the spirit this morning in the service Hallelujah I wa"
+    },
+    {
+     "t": 339,
+     "ref": "Revelation 12",
+     "as_captioned": "Revelations 12",
+     "context": "that time in the seventh man said your angel oh Lord send your angel in Jesus mighty name we pray and the Bible say in [[Revelations 12]] 11 and they overcame him by the blood of the of the Lamb you and I is the ones who's overcoming him today Father in the"
+    },
+    {
+     "t": 1858,
+     "ref": "Psalms 65:2",
+     "as_captioned": "Psalm 65 verse 2",
+     "context": "ays [Music] [Music] [Music] okay Miracle walking on 65. [Music] [Music] [Music] some 65 verse 2 in a King James version [[Psalm 65 verse 2]] in King James version and Pastor Jeffrey can you read it for me quickly oh down here is [Music] flesh come the hearing"
+    },
+    {
+     "t": 2051,
+     "ref": "Hosea 14:2",
+     "as_captioned": "Hosea 14 verse 2",
+     "context": "prayer answer my prayers answer my prayers answer my prayers [Music] [Music] this week [Music] foreign [Music] [Music] [[Hosea 14 verse 2]] . can you read it for me please take with two words what do you do when you go into prayers you don't just go into praye"
+    },
+    {
+     "t": 2129,
+     "ref": "Isaiah 43:25",
+     "as_captioned": "Isaiah 43 Verse 25",
+     "context": "ll our liquid and receive us graciously so we rendered the Cave the curves our of our lips of our lips now look at also [[Isaiah 43 Verse 25]] in King James Isaiah 43 25 Master clever can you read that I quickly I even even I yes for my own sake for my own sake"
+    },
+    {
+     "t": 2129,
+     "ref": "Isaiah 43",
+     "as_captioned": "Isaiah 43",
+     "context": "iously so we rendered the Cave the curves our of our lips of our lips now look at also Isaiah 43 Verse 25 in King James [[Isaiah 43]] 25 Master clever can you read that I quickly I even even I yes for my own sake for my own sake and I will not remember"
+    },
+    {
+     "t": 2539,
+     "ref": "Isaiah 43:18-19",
+     "as_captioned": "Isaiah 43 Verse 18 and 19",
+     "context": "timony coming your way amen and I say the Lord show me what is this good thing that is about to happen and he showed me [[Isaiah 43 Verse 18 and 19]] . Isaiah 43 yes [Music] [Music] neither consider the things of all may not consider the things of old yes behold behold"
+    },
+    {
+     "t": 2539,
+     "ref": "Isaiah 43",
+     "as_captioned": "Isaiah 43",
+     "context": "and I say the Lord show me what is this good thing that is about to happen and he showed me Isaiah 43 Verse 18 and 19. [[Isaiah 43]] yes [Music] [Music] neither consider the things of all may not consider the things of old yes behold behold I will do a"
+    },
+    {
+     "t": 3025,
+     "ref": "John 6",
+     "as_captioned": "John chapter 6",
+     "context": "e slow that is power in Thanksgiving amen if only you can believe all things are possible when Jesus got to the Tomb in [[John chapter 6]] in John 11. say father I thank you because I know you have heard me amen that they may know Lazarus comfort as you pray"
+    },
+    {
+     "t": 3402,
+     "ref": "Romans 8",
+     "as_captioned": "Romans chapter 8",
+     "context": "e confidence I have confidence according to your wall according to you according to your wall according to your work in [[Romans chapter 8]] chapter 8 verse [Music] All My Children [Music] [Music] thank you [Music] God be with us [Music] foreign [Music] I decl"
+    },
+    {
+     "t": 3775,
+     "ref": "Judges 6",
+     "as_captioned": "Judges chapter 6",
+     "context": "carriage in marriage amen every and any miscarriage in business amen the Bible say and they sold and sowed and sowed in [[Judges chapter 6]] time to give birth and to enjoy the Harvest everything was aborted and Scattered today don't scare the Lord yes the pow"
+    }
+   ]
+  },
+  {
+   "file": "113-Prophetic Service 07.05.2023.md",
+   "service_type": "Prophetic Service",
+   "youtube_url": "https://www.youtube.com/watch?v=Ym0Xqp6p0lY",
+   "duration_min": 140,
+   "references": [
+    {
+     "t": 157,
+     "ref": "Psalms 1",
+     "as_captioned": "Psalm 1",
+     "context": "aise we can open our Bible if you are grateful and thankful and God have helped you and me today can open your Bible in [[Psalm 1]] 2 1 verse 2. Psalm 121 verse 2. this is David speaking my Help Cometh From The Lord again my Help Cometh From The Lord"
+    },
+    {
+     "t": 157,
+     "ref": "Psalms 121:2",
+     "as_captioned": "Psalm 121 verse 2",
+     "context": "Bible if you are grateful and thankful and God have helped you and me today can open your Bible in Psalm 1 2 1 verse 2. [[Psalm 121 verse 2]] . this is David speaking my Help Cometh From The Lord again my Help Cometh From The Lord what are we praying today what"
+    },
+    {
+     "t": 324,
+     "ref": "1 Chronicles 21",
+     "as_captioned": "first Chronicles 21",
+     "context": "e we pray in Jesus mighty name we have prayed Hallelujah in the first book of Chronicles 21 verse 8. uh let us go there [[first Chronicles 21]] 8 anyone who's there before me first Chronicles 21 verse 8. praise the Lord Hallelujah and David said unto God I have s"
+    },
+    {
+     "t": 361,
+     "ref": "1 Chronicles 21:8",
+     "as_captioned": "first Chronicles 21 verse 8",
+     "context": "lujah in the first book of Chronicles 21 verse 8. uh let us go there first Chronicles 21 8 anyone who's there before me [[first Chronicles 21 verse 8]] . praise the Lord Hallelujah and David said unto God I have sent sinned greatly because I have done this thing I have do"
+    },
+    {
+     "t": 463,
+     "ref": "1 John 1:9",
+     "as_captioned": "first John 1 verse 9",
+     "context": "ne this thing and whatever the thing might be tonight we ask for Mercy we ask for your forgiveness not your word set in [[first John 1 verse 9]] if we confess our son you are faithful and just you are faithful and just and we depend on your faithfulness tonight as"
+    },
+    {
+     "t": 530,
+     "ref": "Micah 3:8",
+     "as_captioned": "Micah 3 verse 8",
+     "context": "us and purify Us Praise the Lord hallelujah are we still happy to be in the house of the Lord amen amen in the Book of [[Micah 3 verse 8]] . this is the prophet speaking he said but truly I am full of power by the spirit of the Lord not out of his own power h"
+    },
+    {
+     "t": 530,
+     "ref": "Acts 1:8",
+     "as_captioned": "Acts chapter 1 verse 8",
+     "context": "own power he said I am full of Power by the spirit of the lord we are going to pray tonight the Bible also said said in [[Acts chapter 1 verse 8]] after after you shall receive power and right now we begin to declare I am full of power the presence is full of power"
+    },
+    {
+     "t": 636,
+     "ref": "Ezekiel 2",
+     "as_captioned": "Ezekiel 2",
+     "context": "t let them experience the power of the loving God the power of the loving God and to me have Anthony as Ezekiel said in [[Ezekiel 2]] and the spirit unto me the spirit full of power the spirit full of power yeah and I can't say tonight I can't say but t"
+    },
+    {
+     "t": 748,
+     "ref": "Zechariah 4",
+     "as_captioned": "Zechariah 4",
+     "context": "er of the Holy Ghost truly truly we are full of power praise the loving God praise the Lord amen there's a scripture in [[Zechariah 4]] 1. Zechariah 4 1. and the angel talk with me that talk with me came again Hallelujah the angel they took Hallelujah and"
+    },
+    {
+     "t": 919,
+     "ref": "Exodus 12:13",
+     "as_captioned": "Exodus 12 verse 13",
+     "context": "s tonight in Jesus mighty name will pray this is the last pray in the choir can take the stage Ezekiel Exodus I'm sorry [[Exodus 12 verse 13]] . and the blood shall be at to you for a token and the blood shall be to you for a token a sign and we are going to lift"
+    },
+    {
+     "t": 4339,
+     "ref": "Acts 6:8",
+     "as_captioned": "act chapter 6 verse 8",
+     "context": "pent and scorpions he has given you not to the pastors only every child of God if I read the word of God in the book of [[act chapter 6 verse 8]] . there was a deacon like my dick will run out here his name was Stefan the Bible says he was full of the Holy Spirit wi"
+    },
+    {
+     "t": 4608,
+     "ref": "Exodus 20:7",
+     "as_captioned": "Exodus chapter 20 verse 7",
+     "context": "e result of that suffering I'm not going to be alone our God is good let the word answer the word we are in the Book of [[Exodus chapter 20 verse 7]] . Psalm 34 9. and the other one will read the book of Luke 19. 45 4-46 ah my sister the Holy Ghost want you to read my s"
+    },
+    {
+     "t": 4608,
+     "ref": "Psalms 34",
+     "as_captioned": "Psalm 34",
+     "context": "I'm not going to be alone our God is good let the word answer the word we are in the Book of Exodus chapter 20 verse 7. [[Psalm 34]] 9. and the other one will read the book of Luke 19. 45 4-46 ah my sister the Holy Ghost want you to read my sister yeah"
+    },
+    {
+     "t": 4641,
+     "ref": "Exodus 20",
+     "as_captioned": "Exodus 20",
+     "context": "y sister the Holy Ghost want you to read my sister yeah you you yeah my sister tender yeah you read the first scripture [[Exodus 20]] 7. Exodus 20 verse 7 thou shall not take the name of the Lord thy God in vain for the Lord will not hold him Guiltless"
+    },
+    {
+     "t": 5187,
+     "ref": "Exodus 12",
+     "as_captioned": "Exodus chapter 12",
+     "context": "esus one people of Israel left Egypt God given them commandment one of The Commandments I give her to them in a book of [[Exodus chapter 12]] 7. he said You shall fear you shall not mention my name in vain any man any woman every child any Pastor anywhere that"
+    },
+    {
+     "t": 6983,
+     "ref": "1 Corinthians 11:24",
+     "as_captioned": "First Corinthians chapter 11 verse 24",
+     "context": "s we are drinking your blood and eating your flesh father God let your power manifest Upon Our Lives I'm in the book of [[First Corinthians chapter 11 verse 24]] . [Music] if we got a related place First Corinthians chapter 11 verse 24 [Music] okay let me read First Corinthians cha"
+    },
+    {
+     "t": 6983,
+     "ref": "1 Corinthians 11:23",
+     "as_captioned": "First Corinthians chapter 11 verse 23",
+     "context": "s chapter 11 verse 24. [Music] if we got a related place First Corinthians chapter 11 verse 24 [Music] okay let me read [[First Corinthians chapter 11 verse 23]] . for a for I received from the Lord that which I also deliver to you that the Lord Jesus on the same night in which he"
+    },
+    {
+     "t": 7839,
+     "ref": "Matthew 25",
+     "as_captioned": "Matthew 25",
+     "context": "t of time a man God is good and all the time foreign [Music] is watching us as I told you the Bible says in the Book of [[Matthew 25]] people will complain to God he said I was hungry you didn't give me food I was sick you think coming to see me and for"
+    },
+    {
+     "t": 8039,
+     "ref": "Philippians 2:5",
+     "as_captioned": "Philippians chapter 2 verse 5",
+     "context": "ut according to his word thank God that sure that which is happening upon your life because of what also you do you did [[Philippians chapter 2 verse 5]] . Jesus Christ suffered them even the death of the Cross he that was equal to God he didn't cut himself to be rubber wit"
+    }
+   ]
+  },
+  {
+   "file": "115-Prophetic Service 08.02.2026.md",
+   "service_type": "Prophetic Service",
+   "youtube_url": "https://www.youtube.com/watch?v=oqXOJebpnt8",
+   "duration_min": 132,
+   "references": [
+    {
+     "t": 0,
+     "ref": "Proverbs 11:30",
+     "as_captioned": "Proverbs 11 from verse 30",
+     "context": "ome our online family. So I'm going to lead our first prayer point for the second session. It is taken from the book of [[Proverbs 11 from verse 30]] Proverbs 11 from verse 30 I'm going to read the focus as we render reverence to the Lord's word um Proverbs 11 verse 30"
+    },
+    {
+     "t": 271,
+     "ref": "Isaiah 11:2",
+     "as_captioned": "Isaiah 11 verse 2",
+     "context": "ALLELUJAH. AMEN. I'm here to lead a prayer. Hallelujah. This is I'm leading a second prayer. Hallelujah. In the book of [[Isaiah 11 verse 2]] , chapter 11:2, hallelujah, it says, \"And the spirit of the Lord shall rest upon him, and the spirit of the wisdom, unde"
+    },
+    {
+     "t": 410,
+     "ref": "2 Thessalonians 3:3",
+     "as_captioned": "2 Thessalonians 3:3",
+     "context": ".\" Hallelujah. >> Amen. Thank you media. I am taking the third prayer point. Hallelujah. And it reads 2 Thessalonosians [[2 Thessalonians 3:3]] . But the Lord is faithful and he will strengthen you and protect you from the evil one. Hallelujah. >> The Lord is fait"
+    },
+    {
+     "t": 1996,
+     "ref": "Psalms 89:34",
+     "as_captioned": "Psalm 89:34",
+     "context": "es, Lord. >> Father, you are too faithful to fail. >> Too faithful to fail. >> You are a covenant keeping God. Amen. >> [[Psalm 89:34]] . >> Your covenant with command of faith and commanders, >> your covenant with us, you will not break. >> Neither will y"
+    },
+    {
+     "t": 2867,
+     "ref": "1 John 5:1",
+     "as_captioned": "1 John 5:1",
+     "context": "> you know, to stop limitation, to crush delay, to deal with evil forces. The scripture speaking to us the other day in [[1 John 5:1]] 19, it say we are of God and the whole world lie in wickedness. Which means although we are of God, but this world is f"
+    },
+    {
+     "t": 3137,
+     "ref": "Proverbs 29:18",
+     "as_captioned": "proverb 29:18",
+     "context": "es >> which simply means if you must enjoy the prophetic agenda of God for this year you must understand certain things [[proverb 29:18]] let's read it together very well everybody 298 18 >> where there is no vision. >> Stop. Did I say one person should rea"
+    },
+    {
+     "t": 3515,
+     "ref": "John 3:16",
+     "as_captioned": "John 3:16",
+     "context": "is defined as a proven system through which something works. >> This time around what we're talking about today is not [[John 3:16]] where you just come and speak in tongues. We are working on our mind. We are working on our brain. We want our break br"
+    },
+    {
+     "t": 3884,
+     "ref": "1 Timothy 1:7",
+     "as_captioned": "First Timothy 1 verse 7",
+     "context": "city is I reject it for you in the name of Jesus. >> Amen. >> I find that spirit of fear. >> Amen. >> Let me help you. [[First Timothy 1 verse 7]] . >> Let me just help you. First Timothy 1:7. >> Everybody read it. ONE TO GO. >> FOR GOD HAS NOT GIVEN us the spirit of"
+    },
+    {
+     "t": 5759,
+     "ref": "Genesis 13:14",
+     "as_captioned": "Genesis 13:14",
+     "context": "have God in your life, >> things will always turn out different >> better if you allow God. >> Amen. How do I mean? In [[Genesis 13:14]] , the scripture said, \"THE LORD SAID to Abraham after that Lot was separated from him, LIFT UP NOW THY EYES.\" SOMEONE SA"
+    },
+    {
+     "t": 6301,
+     "ref": "Proverbs 29",
+     "as_captioned": "Proverbs 29",
+     "context": "you for your word. >> I thank you for your word. >> I thank you for your word. >> It is written. >> It is written >> in [[Proverbs 29]] .\" In Proverbs 29 >> verse 18 >> verse 18 >> where there is no vision >> where there is no vision >> the people perish >"
+    },
+    {
+     "t": 6427,
+     "ref": "Deuteronomy 28",
+     "as_captioned": "Deuteronomy 28",
+     "context": "ll not pass away. >> will not pass away. By the revelation >> by the revelation >> of God's word >> of God's word >> in [[Deuteronomy 28]] >> in Deuteronomy 28 >> verse one >> verse one >> and two >> and two >> I declare >> I declare >> I am the HEAD >> I AM"
+    },
+    {
+     "t": 6521,
+     "ref": "Psalms 119",
+     "as_captioned": "Psalm 119",
+     "context": "the revelation >> by the revelation >> of the word of God. >> of the word of God. It is written. >> It is written >> in [[Psalm 119]] . >> IN PSALM 119, >> FOREVER >> FOREVER, >> OH LORD, >> OH LORD, >> YOUR WORD >> YOUR WORD >> IS SETTLED >> IS settled"
+    },
+    {
+     "t": 6648,
+     "ref": "Psalms 105",
+     "as_captioned": "Psalm 105",
+     "context": "of God is settled in my life in Jesus mighty name. In Jesus, amen. >> So shall it be in the name of Jesus. >> Amen. >> [[Psalm 105]] 107:E20. >> Amen. forever. Oh Lord, here he said one is settled in heaven. Psalm 107:20 he said he sent his word. >> Am"
+    },
+    {
+     "t": 6648,
+     "ref": "Psalms 107:20",
+     "as_captioned": "Psalm 107:20",
+     "context": "in the name of Jesus. >> Amen. >> Psalm 105 107:E20. >> Amen. forever. Oh Lord, here he said one is settled in heaven. [[Psalm 107:20]] he said he sent his word. >> Amen. >> The word traveled. >> And healed them and delivered them from destruction and fro"
+    }
+   ]
+  },
+  {
+   "file": "119-Prophetic Service 17.08.2025.md",
+   "service_type": "Prophetic Service",
+   "youtube_url": "https://www.youtube.com/watch?v=XQaA1UTq5dM",
+   "duration_min": 252,
+   "references": [
+    {
+     "t": 34,
+     "ref": "Jeremiah 23:29",
+     "as_captioned": "Jeremiah 23 verse 29",
+     "context": ". And let's clap for Mama G in the house. Mama, we love you. Hallelujah. Amen. I'll be taking my scripture reading from [[Jeremiah 23 verse 29]] . Thank you, media. And I read, is not my word like fire, declares the Lord, and like a hammer that breaks a rock in pie"
+    },
+    {
+     "t": 281,
+     "ref": "Acts 16:14",
+     "as_captioned": "Acts 16:14",
+     "context": "the house. Let's celebrate Mama G. Let's clap our hands for Jesus. Amen. [Music] Okay. I'll be reading from the book of [[Acts 16:14]] . [Music] And a certain woman named Lydia, a sailor of purple of the city of Titeria, which worshiped God heard us, whos"
+    },
+    {
+     "t": 483,
+     "ref": "Ezekiel 22",
+     "as_captioned": "Ezekiel 22",
+     "context": "read his prayer. We believe when we are leading the grace upon his life is upon us. Amen. Um dear to read the last one. [[Ezekiel 22]] :E 30 it says for a man among them that should make up the age and to stand in the gap before me for the land that I sho"
+    },
+    {
+     "t": 3714,
+     "ref": "Acts 3:1",
+     "as_captioned": "Acts 3:1",
+     "context": "ecause you began this week in celebration in God's presence. >> You will end this week with dancing and jumping. And in [[Acts 3:1]] the Bible says the man at the >> gate temple called God beautiful >> thank you Jesus >> was at the temple at the time a"
+    },
+    {
+     "t": 5012,
+     "ref": "Genesis 1:28",
+     "as_captioned": "Genesis 1:28",
+     "context": "to himself. Yes, this dominion is for him, but he decided to share it with some people with his creation. That's why in [[Genesis 1:28]] from verse 26, 27:28, \"Let us make man in our image.\" 28. >> Amen. >> Amen. >> And God blessed them after he made man."
+    },
+    {
+     "t": 5080,
+     "ref": "Psalms 8:6",
+     "as_captioned": "Psalm 8 verse 6",
+     "context": "ferred. Bishop, are you sure of what you are saying? to explain it further. You can see it also is captured in Psalm in [[Psalm 8 verse 6]] . In Psalms 8:6, in fact, from verse three, when I consider thy heavens, the work of thy fingers, can you see that? The"
+    },
+    {
+     "t": 5496,
+     "ref": "Mark 16:17-18",
+     "as_captioned": "Mark 16:17 and 18",
+     "context": "ority. So we have dominion or authority or power spiritual dominion over demons over spirits. >> We have that dominion. [[Mark 16:17 and 18]] . This sign shall follow them that believe in my name. They shall cast out devils. This sign shall follow them because y"
+    },
+    {
+     "t": 5878,
+     "ref": "Proverbs 25:28",
+     "as_captioned": "proverb 25 verse 28",
+     "context": "of this particular scripture or the the the team we are looking at today topic we're looking at today personal dominion [[proverb 25 verse 28]] in King James version he that has rule we that has no rule over his spirit is like a city that is broken broken down wi"
+    },
+    {
+     "t": 5979,
+     "ref": "Psalms 92",
+     "as_captioned": "Psalm 92",
+     "context": "ear fruit in even in your old age. >> To show that the Lord is upright, >> there is no unrighteousness with him. That's [[Psalm 92]] . He that has rule over his own spirit, not somebody else's spirit. It's easier to have rule over your own spirit than t"
+    },
+    {
+     "t": 6285,
+     "ref": "Proverbs 29:11",
+     "as_captioned": "proverb 29:11",
+     "context": "ence. >> Say a big amen. >> Amen. >> We looked at what I call dominion through what? >> Silence. >> Through silence. In [[proverb 29:11]] , the Bible told we saw there, a fool utter all that is in his mind, >> but a wise man keepeth it afterwards. And this v"
+    },
+    {
+     "t": 6320,
+     "ref": "Proverbs 17:28",
+     "as_captioned": "Proverbs 17:28",
+     "context": "we saw in the midweek service last week, go to the m service and go to that live stream and you get it. We saw also in [[Proverbs 17:28]] , Proverbs 17:28, it says that even a fool when he holded his peace and does not talk anyhow, people see him for a wise"
+    },
+    {
+     "t": 7317,
+     "ref": "Job 31:1",
+     "as_captioned": "Job 31:1",
+     "context": "him. He will shout he will shout the loudest. Amen. Meanwhile, when he finish, no wonder the Bible says in the book of [[Job 31:1]] , the Bible say in Job 1 verse1 2 and 3. Just a minute. Job 1 verse one. Job 1 verse one. Give me verse one. Job 1 vers1"
+    },
+    {
+     "t": 7317,
+     "ref": "Job 1:1",
+     "as_captioned": "Job 1 verse1",
+     "context": "shout the loudest. Amen. Meanwhile, when he finish, no wonder the Bible says in the book of Job 31:1, the Bible say in [[Job 1 verse1]] 2 and 3. Just a minute. Job 1 verse one. Job 1 verse one. Give me verse one. Job 1 vers1 2 and 3, there was a man in th"
+    },
+    {
+     "t": 7450,
+     "ref": "Job 31:1",
+     "as_captioned": "Job 31:1",
+     "context": "takes power. It takes authority that no power can take you out. What was his secret? Too many secret. But look at one. [[Job 31:1]] . >> Let's read it together. 1 to go. >> I made a covenant with my eyes. >> When then should I think? >> Why then should"
+    },
+    {
+     "t": 8705,
+     "ref": "Leviticus 19:16",
+     "as_captioned": "Leviticus 19:16",
+     "context": "ll come to a point where people will begin to see you as a gossip or as a dell bearer. If you don't control your mouth. [[Leviticus 19:16]] , look at what it says. Leviticus 19:16. What does it say? Thou shalt not go up and down as a tailbearer. >> Thou shall"
+    },
+    {
+     "t": 8839,
+     "ref": "Proverbs 20:19",
+     "as_captioned": "Proverb 20 verse 19",
+     "context": "gossip and rumors. You can only do that because you have no rule over your mouth. You have no dominion over your mouth. [[Proverb 20 verse 19]] says, \"He that goeth about as a tellah revealth secret.\" Therefore, meddle not with him that flatterth with his lips. A"
+    },
+    {
+     "t": 8877,
+     "ref": "Proverbs 26:20",
+     "as_captioned": "Proverb 26 verse 20",
+     "context": "herefore, meddle not with him that flatterth with his lips. Anybody you know who has basket mouth, stay away from them. [[Proverb 26 verse 20]] where no wood is there the fire goeth out. What does that mean? So where there is no dbearer the strife seizes. Anywher"
+    },
+    {
+     "t": 8911,
+     "ref": "Proverbs 26:22",
+     "as_captioned": "Proverb 26:22",
+     "context": ". May you not be seen as a tail bearer. >> Your amen is not standing on one leg. >> Why should that not be seen of you? [[Proverb 26:22]] . [Music] Can you read it? the words of a tail bearer. >> Listen, listen, listen. You know, there are people that they d"
+    },
+    {
+     "t": 9191,
+     "ref": "Galatians 6:7",
+     "as_captioned": "Galatians 6:7",
+     "context": "ary words to you is ordinary word. Boy, you are causing wound. Sister, you are causing wound. And I I can't lie to you. [[Galatians 6:7]] . Don't be deceived. God is not mocked. Whatever you sow on people and you are causing pain and wound when your wound wi"
+    },
+    {
+     "t": 9497,
+     "ref": "Proverbs 6:16",
+     "as_captioned": "Proverbs 6:16",
+     "context": "son. How can you be wounding people and you want to be healed? Can I tell you something? [Music] Repent. In the book of [[Proverbs 6:16]] , I'm already done. We're going to pray right now and go. There is six things. He said, \"These six things does the Lord"
+    },
+    {
+     "t": 10681,
+     "ref": "Mark 4:24",
+     "as_captioned": "Mark 4:24",
+     "context": "y, stand on your feet. Have dominion over what you hear, >> over your ears. >> Come on, say dominion. >> Over the ears. [[Mark 4:24]] . And he said unto them, take heed what you hear. Be careful what you hear. Stop giving your ear to what will bring down"
+    },
+    {
+     "t": 11090,
+     "ref": "Matthew 17:1",
+     "as_captioned": "Matthew 17:1",
+     "context": "t made you hear other people's testimony and he tells you you are too bad. You cannot just change. Okay. Give me. Is it [[Matthew 17:1]] ? Please let me get something there. Matthew 17 verse1. Let me see. Matthew 17 17:1 Luke 17:1 Luke 17:1 I don't know let"
+    },
+    {
+     "t": 11090,
+     "ref": "Matthew 17",
+     "as_captioned": "Matthew 17",
+     "context": "annot just change. Okay. Give me. Is it Matthew 17:1? Please let me get something there. Matthew 17 verse1. Let me see. [[Matthew 17]] 17:1 Luke 17:1 Luke 17:1 I don't know let me check there is something I'm looking for Luke 17:1 yes that is it 17 verse"
+    },
+    {
+     "t": 11090,
+     "ref": "Luke 17:1",
+     "as_captioned": "Luke 17:1",
+     "context": "e. Okay. Give me. Is it Matthew 17:1? Please let me get something there. Matthew 17 verse1. Let me see. Matthew 17 17:1 [[Luke 17:1]] Luke 17:1 I don't know let me check there is something I'm looking for Luke 17:1 yes that is it 17 verse1 I was looking"
+    },
+    {
+     "t": 13161,
+     "ref": "Luke 17:1",
+     "as_captioned": "Luke 17:1",
+     "context": "putting your nose? No. No. Listen now. Let me explain. Let me explain. I'm giving I'm using illustration to explain >> [[Luke 17:1]] says offense will surely come no matter who you are. >> Okay, >> woe unto him through whom it comes. >> Right? Amen. >>"
+    },
+    {
+     "t": 14573,
+     "ref": "Luke 1:45",
+     "as_captioned": "Luke 1:45",
+     "context": "e running under the theme of the year which is entitled divine performance. Hallelujah. Which is based on the scripture [[Luke 1:45]] . Let's clap our hands for that. Hallelujah. Then the theme of the month as we are seeing is displayed here. It's uh mon"
+    }
+   ]
+  },
+  {
+   "file": "172-Prophetic Service 16.06.2024.md",
+   "service_type": "Prophetic Service",
+   "youtube_url": "https://www.youtube.com/watch?v=Nk0R9j4RqOc",
+   "duration_min": 278,
+   "references": [
+    {
+     "t": 71,
+     "ref": "Isaiah 49:25",
+     "as_captioned": "Isaiah 49:25",
+     "context": "rship and all the branches worldwide let us start now I'm leading my prayer Point uh the Bible says that in the book of [[Isaiah 49:25]] but th say the Lord even the captives of the mighty shall be taken away and the pre of the terrible shall be delivered"
+    },
+    {
+     "t": 383,
+     "ref": "Psalms 84:7",
+     "as_captioned": "Psalms 84:7",
+     "context": "ebrate our father can we celebrate our mother can we celebrate our parents amen and my reading will be from the book of [[Psalms 84:7]] Psalms 84:7 reads they go from strength to strength everyone of them in Zion appear before God our prayer point is Fath"
+    },
+    {
+     "t": 589,
+     "ref": "Ezekiel 36:37",
+     "as_captioned": "Ezekiel 36:37",
+     "context": "elujah clap for them this is our spiritual parents praise the loving God hallelujah are we ready for prayer yes Lord uh [[Ezekiel 36:37]] thus said the Lord God I will yet for this be inquired of by the house of Israel to do it for them I will increase with"
+    },
+    {
+     "t": 627,
+     "ref": "Deuteronomy 10",
+     "as_captioned": "Deuteronomy chapter 10",
+     "context": "ouse of Israel to do it for them I will increase with men with men like a flock Hallelujah and our next scripture is in [[Deuteronomy chapter 10]] yeah thy fathers went down into Egypt with three score and 10 persons and now the Lord thy God had made thee as the sta"
+    },
+    {
+     "t": 2189,
+     "ref": "Hebrews 4:16",
+     "as_captioned": "Hebrews 4:16",
+     "context": "h no place to run we find refuge in you coming boldly to your throne of grace to obtain new mercies as it is written in [[Hebrews 4:16]] strong resilient and fearless are you a protector provider and a caregiver all while showing compassion even in your ow"
+    },
+    {
+     "t": 2226,
+     "ref": "Psalms 103:13",
+     "as_captioned": "Psalms 103:13",
+     "context": "me of need and grief standing on the altar of your sacrifice vow and Covenant you give it your all for it is written in [[Psalms 103:13]] as a father shows compassion to his children so the Lord shows compassion to those who fear Him we dwell in your presen"
+    },
+    {
+     "t": 2292,
+     "ref": "Exodus 33:14",
+     "as_captioned": "Exodus 33:14",
+     "context": "but you are a faithful God who never leads us astray a father who always steps in in the 11th hour for it is written in [[Exodus 33:14]] my presence will go with you and I will give you rest to the lion of CFM and the father of CFM you have you have shown"
+    },
+    {
+     "t": 2329,
+     "ref": "Proverbs 22:6",
+     "as_captioned": "Proverbs 22:6",
+     "context": "ace power and strength that the children of of the sanctuary May attract your grace and your favor for it is written in [[Proverbs 22:6]] start children while they are young on the way they should go and that when they are old they will not turn from it hap"
+    },
+    {
+     "t": 5700,
+     "ref": "Malachi 4",
+     "as_captioned": "Malachi chapter 4",
+     "context": "overed in this house certain Destinies will be recovered in Jesus name I want us to quickly open with me to the Book of [[Malachi chapter 4]] Malachi 4 Malachi is Old Testament as a matter of fact the last book of the Old Testament Malachi 4 verse 5 and 6 talki"
+    },
+    {
+     "t": 5700,
+     "ref": "Malachi 4:5-6",
+     "as_captioned": "Malachi 4 verse 5 and 6",
+     "context": "the Book of Malachi chapter 4 Malachi 4 Malachi is Old Testament as a matter of fact the last book of the Old Testament [[Malachi 4 verse 5 and 6]] talking about Father's today Malachi 4 some call it Malachi whichever one you call it whichever school of thought you b"
+    },
+    {
+     "t": 5733,
+     "ref": "Malachi 4:1",
+     "as_captioned": "Malachi 4 verse one",
+     "context": "one let me I'm going to be very fast in getting that out of the way from verse one from verse one Malachi 5 4 verse one [[Malachi 4 verse one]] thank you Med guys the right person being there today thank you God bless you all right for behold can we read it toget"
+    },
+    {
+     "t": 5901,
+     "ref": "Matthew 1:1",
+     "as_captioned": "Matthew 1 verse 1",
+     "context": "and smite the Earth with a CSE now let's fly over quickly to the Book of Matthew the New Testament let's read verse one [[Matthew 1 verse 1]] 2 and 3 Matthew 1 verse 2 and 3 verse one one one 2 3 let's read one to go the book of the generations of Jesus Christ"
+    },
+    {
+     "t": 5901,
+     "ref": "Matthew 1:2-3",
+     "as_captioned": "Matthew 1 verse 2 and 3",
+     "context": "CSE now let's fly over quickly to the Book of Matthew the New Testament let's read verse one Matthew 1 verse 1 2 and 3 [[Matthew 1 verse 2 and 3]] verse one one one 2 3 let's read one to go the book of the generations of Jesus Christ the son of David the son of Abra"
+    },
+    {
+     "t": 5975,
+     "ref": "Ephesians 4:4",
+     "as_captioned": "Ephesians 4:4",
+     "context": "at ream and robam begat ABIA and ab State begat Assa may God bless his word in Jesus name let's fly over to the book of [[Ephesians 4:4]] we're going to WRA round wrap this up properly Ephesians 4:4 praise God 4 verse4 and 5 Ephesians 4:4 the Bible says the"
+    },
+    {
+     "t": 7007,
+     "ref": "Psalms 14:1",
+     "as_captioned": "Psalm 14:1",
+     "context": "ldren and all grandfather father mother children and all say a big amen so now God now went somewhere in the book of um [[Psalm 14:1]] in Psalm 14:1 because of his kindness and his nature he ped it down he said only a fool will say there is no father God"
+    },
+    {
+     "t": 7073,
+     "ref": "Genesis 1:1",
+     "as_captioned": "Genesis 1:1",
+     "context": "hrough the scriptures to help them understand that except you are a fool that's when you will say that is no God how in [[Genesis 1:1]] he explained to us further he said in the beginning Elohim the original Hebrew word for that is Papa Elohim the Creator"
+    },
+    {
+     "t": 7173,
+     "ref": "Romans 8:18",
+     "as_captioned": "Romans chapter 8 from Verse 18",
+     "context": "gan to act Elohim created the heavens and the Earth and now in case you don't understand he went further in the Book of [[Romans chapter 8 from Verse 18]] 19 and 20 in Romans 8 vers give me King James please he said for I reckon Romans 88:18 I reckon that the suffering of t"
+    },
+    {
+     "t": 7274,
+     "ref": "Psalms 19:1",
+     "as_captioned": "Psalm 19 verse1",
+     "context": "you have no excuse not to accept that in fact to help you further understand exactly what he wants to do in the book of [[Psalm 19 verse1]] let's just do some explor exploration here Psalm 19:1 tells us a powerful word there can we read together one to go the"
+    },
+    {
+     "t": 7788,
+     "ref": "Ephesians 3:14",
+     "as_captioned": "Ephesians 3:14",
+     "context": "better amen say Lord say Lord let there be a reversal let there be a Divine reversal let there be a Divine reversal and [[Ephesians 3:14]] we saw another scripture saying something here explaining to us more about this father Dimension he said for this cause"
+    },
+    {
+     "t": 8164,
+     "ref": "Luke 22:31",
+     "as_captioned": "Luke 22:31",
+     "context": "amen am he's a Praying person he covers his children in fact look at Jesus let's take example of Jesus with the church [[Luke 22:31]] in Luke 22:31 the Bible says something there talking about a father K look at that look at that look at that look at th"
+    },
+    {
+     "t": 8888,
+     "ref": "Genesis 27",
+     "as_captioned": "Genesis 27",
+     "context": "d will actually walk against them and against him in return amen I say Amen how to receive from my father let's look at [[Genesis 27]] the blessing of a father in Genesis 27 verse 38 just one one verse let's take it from there he says Esau cried and said"
+    },
+    {
+     "t": 8888,
+     "ref": "Genesis 27:38",
+     "as_captioned": "Genesis 27 verse 38",
+     "context": "gainst him in return amen I say Amen how to receive from my father let's look at Genesis 27 the blessing of a father in [[Genesis 27 verse 38]] just one one verse let's take it from there he says Esau cried and said to his father hast thou but one blessing my fat"
+    },
+    {
+     "t": 8922,
+     "ref": "2 Kings 2:12",
+     "as_captioned": "2 Kings 2:12",
+     "context": "ther my father my father someone say my father my father my father father Esau was crying concerning a blessing skip to [[2 Kings 2:12]] Elisha in 2 Kings 2:12 was the father of the of the of the people at that time as a prophet and he was sick and was abo"
+    },
+    {
+     "t": 9061,
+     "ref": "2 Kings 10:14",
+     "as_captioned": "2 Kings 10:14",
+     "context": "l dropped May oil drop on you today further more talking about trying to navigate how to get something from a father in [[2 Kings 10:14]] the bible say that was where the the prophet Elisha who already received this blessing from Elijah was now sick and was"
+    },
+    {
+     "t": 9458,
+     "ref": "Psalms 68:5",
+     "as_captioned": "Psalm 68:5",
+     "context": "to that point there is something I want to show you quickly amen I say Amen am there is something I want to show you in [[Psalm 68:5]] in psalm 68: five then I will now marry the two fathers together somehow in Psalm 68:5 can all can we read it all toget"
+    },
+    {
+     "t": 9705,
+     "ref": "Genesis 49",
+     "as_captioned": "Genesis 49",
+     "context": "sakes the suckling forsake this child he will not forsake you he'll be there for you I will give you further example in [[Genesis 49]] the Bible told us that something happened in verse in verse in verse Genesis 49 from verse 1 2 3 4 5 that Jacob somethi"
+    },
+    {
+     "t": 9705,
+     "ref": "Genesis 49:1",
+     "as_captioned": "Genesis 49 from verse 1",
+     "context": "you I will give you further example in Genesis 49 the Bible told us that something happened in verse in verse in verse [[Genesis 49 from verse 1]] 2 3 4 5 that Jacob something that happened many years earlier Jacob was so offended at his children at what they did he"
+    },
+    {
+     "t": 9841,
+     "ref": "Ephesians 4:9",
+     "as_captioned": "Ephesians 4 from verse 9",
+     "context": "rhood beside the biological father stepf father Foster father and all the fathers he brought another group according to [[Ephesians 4 from verse 9]] 10 and 11 he that descended ascended and gave gifts to men to some pastors prophets teachers and evangelist to prepare"
+    },
+    {
+     "t": 10461,
+     "ref": "Genesis 34",
+     "as_captioned": "Genesis 34",
+     "context": "nnected to a father certain things cannot happen to you without his knowledge they adver danger they have had danger in [[Genesis 34]] example 31:24 in Genesis 31:24 and God came I'm going to be fast on this and God came to leban the Syrian in the dream"
+    },
+    {
+     "t": 10461,
+     "ref": "Genesis 31:24",
+     "as_captioned": "Genesis 31:24",
+     "context": "things cannot happen to you without his knowledge they adver danger they have had danger in Genesis 34 example 31:24 in [[Genesis 31:24]] and God came I'm going to be fast on this and God came to leban the Syrian in the dream by night and said unto him take"
+    },
+    {
+     "t": 10596,
+     "ref": "Luke 22:31",
+     "as_captioned": "Luke 22:31",
+     "context": "e thing happened to Peter you realize that Peter was one of the closest to to to Jesus that's why in that where we read [[Luke 22:31]] he said and the Lord said Simon Simon behold Satan have desired to have you H but I have decoded it and I have prayed f"
+    },
+    {
+     "t": 11115,
+     "ref": "Galatians 6:7",
+     "as_captioned": "Galatians 6:7",
+     "context": "name of Jesus Christ number next to be blessed what your your responsibility towards them number next you pray for them [[Galatians 6:7]] pray for them your father is a drunkard pray for him your father does he divorce your mother divorce your father whatev"
+    },
+    {
+     "t": 11354,
+     "ref": "Genesis 4:3",
+     "as_captioned": "Genesis 4:3",
+     "context": "h with their father in his presence and they stab him at the back in their AB in his absence they are strangers Amen in [[Genesis 4:3]] the Bible say in Genesis 4:3 Genesis 4:3 in the process of time it came to pass that Cain brought a fruit of the ground"
+    },
+    {
+     "t": 11913,
+     "ref": "2 Samuel 24",
+     "as_captioned": "2 Samuel 24",
+     "context": "her is tired say a big amen look at this second scripture 2 suel 23:14 who are the sons and daughters and the strangers [[2 Samuel 24]] 23:14 1 to go stop read again verse 14 1 2 go and the garison of the Philistines was then in Bethlehem verse 15 yes and"
+    },
+    {
+     "t": 12089,
+     "ref": "2 Samuel 2:2-3",
+     "as_captioned": "2 Samuel 2: 2 and 3",
+     "context": "n who are thr Sons and Daughters this will help you they follow no matter how rugged the road is like Elijah and Elisha [[2 Samuel 2: 2 and 3]] no matter how rugged the road is they follow they follow they follow they follow who are strangers right this one added"
+    },
+    {
+     "t": 12192,
+     "ref": "Revelation 2",
+     "as_captioned": "revelation two",
+     "context": "do you want to know about JY jaki is finished is it John you want to know about John I even saw John in Revelation in a [[revelation two]] years ago that's when John finished who else is he one of the deonis I will show you now I know what is going on here m"
+    },
+    {
+     "t": 12620,
+     "ref": "Genesis 49:1",
+     "as_captioned": "Genesis 49:1",
+     "context": "t out denounce Pride denounce anything that is contrary [Music] in the name of Jesus few prayers right now hear this in [[Genesis 49:1]] let's look at it again Genesis 49:1 it says and Jacob called unto his sons and said Gather yourself together that I may"
+    },
+    {
+     "t": 13035,
+     "ref": "Psalms 92",
+     "as_captioned": "Psalm 92",
+     "context": "old age you will live to see your children children your children children children in the name of Jesus Christ I pray [[Psalm 92]] upon your life may you live like a palm tree may you bear fruit in your old age to show that the Lord is upright that i"
+    },
+    {
+     "t": 13821,
+     "ref": "Proverbs 28:1",
+     "as_captioned": "proverb 28:1",
+     "context": "at will try to come after you all you at at pursue them in the name of Jesus the wicked shall run when no man pursue it [[proverb 28:1]] whoever that will try that is monitoring you that have been following you around that have been trying to know you're g"
+    },
+    {
+     "t": 15503,
+     "ref": "Psalms 1:1",
+     "as_captioned": "Psalm 1 verse1",
+     "context": "e a mockery of your faith and your Christianity I cast them out forever out of your life in the name of Jesus I command [[Psalm 1 verse1]] two and three to be upon you from today you shall be like a tree planted by the rivers of water you shall bring forth y"
+    },
+    {
+     "t": 16097,
+     "ref": "Isaiah 60:1",
+     "as_captioned": "Isaiah 60 verse1",
+     "context": "p with us for the very first time the them for the year 2024 is the year of shining Glory taken from the scripture from [[Isaiah 60 verse1]] which says arise for thy light has come amen we in CFM believe in Deliverance Prosperity healing and soul winning amen"
+    }
+   ]
+  },
+  {
+   "file": "178-Prophetic Service 18.01.2026.md",
+   "service_type": "Prophetic Service",
+   "youtube_url": "https://www.youtube.com/watch?v=ZAndXla8F1I",
+   "duration_min": 228,
+   "references": [
+    {
+     "t": 0,
+     "ref": "Proverbs 16:3",
+     "as_captioned": "Proverbs 16 from verse three",
+     "context": "reat opportunity, a place of blessings. Okay. As we start off our first prayer point. We are taking it from the book of [[Proverbs 16 from verse three]] . I'm going to read the prayer point. It will also be reflected on the screen. The prayer point reads, \"Lord, as we begi"
+    },
+    {
+     "t": 268,
+     "ref": "Matthew 17:21",
+     "as_captioned": "Matthew 17 verse 21",
+     "context": "for this opportunity. I also celebrate Mama G this morning. I love you mama. Um my uh scripture comes from the book of [[Matthew 17 verse 21]] . I read how be this kind goeth not out but by prayer and fasting. As we are in the season of fasting at this moment, we"
+    },
+    {
+     "t": 2799,
+     "ref": "Job 8:7",
+     "as_captioned": "Job 8:7",
+     "context": "begin, they will finish in the name of Jesus. Though the beginning may be small, the latter end will greatly increase. [[Job 8:7]] . Job 8:7. Job 8:7. Though the beginning was small, yet the letter N will greatly increase. Clap your hand for the youth"
+    },
+    {
+     "t": 3715,
+     "ref": "Numbers 22:5-6",
+     "as_captioned": "Numbers 22:5 and 6",
+     "context": "es today. And remember, we're going to be having our feet washing today. >> Wash away some of these negative things. >> [[Numbers 22:5 and 6]] . Numbers 22:5 and 6. All right. Who has the microphone? I would like you to be to read. Yes. We can't hear you. Microph"
+    },
+    {
+     "t": 4118,
+     "ref": "Judges 6:1",
+     "as_captioned": "Judges chapter 6 verse1",
+     "context": "ntly. >> Just to add to that scripture we read in the book of Numbers 22 and Numbers 23. When you travel to the book of [[Judges chapter 6 verse1]] in Judges 6:1 the Bible says and the children of Israel did evil in the sight of the Lord. The Lord delivered them into"
+    },
+    {
+     "t": 5406,
+     "ref": "Numbers 22:5-6",
+     "as_captioned": "Numbers 22:5 and 6",
+     "context": ". >> Amen. [music] Sit down briefly. >> Hallelujah. >> Amen. >> And they sent him and he came. And the Bible says in uh [[Numbers 22:5 and 6]] where we read 5 and 6, he sent me messengers unto Bam to Belpure which is in the river of the land of the children of h"
+    },
+    {
+     "t": 6894,
+     "ref": "Genesis 12:7-8",
+     "as_captioned": "Genesis 12 verse 7 and 8",
+     "context": "it was a normal altar because everybody that must break through in life must have one altar you you bow to. >> Amen. >> [[Genesis 12 verse 7 and 8]] . Let's be fast on this. Very fast on this. I want to be fast on this. Genesis 12 7 and 8. >> Can we read one to go? And"
+    },
+    {
+     "t": 6894,
+     "ref": "Genesis 12",
+     "as_captioned": "Genesis 12",
+     "context": "you bow to. >> Amen. >> Genesis 12 verse 7 and 8. Let's be fast on this. Very fast on this. I want to be fast on this. [[Genesis 12]] 7 and 8. >> Can we read one to go? And the Lord appeared appeared unto Abraham and said unto him, \"Uh, you see, >> stop"
+    },
+    {
+     "t": 6956,
+     "ref": "Genesis 22",
+     "as_captioned": "Genesis 22",
+     "context": "y two altars. >> Two altars. >> I can't hear you. Say two altars. >> Two altars. >> Unto the Lord. >> Unto the Lord. >> [[Genesis 22]] . Very fast. Verse 9. Genesis 22 verse 9. One to go. And they came to the place which God have told him of. And Abraham"
+    },
+    {
+     "t": 6956,
+     "ref": "Genesis 22:9",
+     "as_captioned": "Genesis 22 verse 9",
+     "context": "I can't hear you. Say two altars. >> Two altars. >> Unto the Lord. >> Unto the Lord. >> Genesis 22. Very fast. Verse 9. [[Genesis 22 verse 9]] . One to go. And they came to the place which God have told him of. And Abraham built an altar there and laid the wood i"
+    },
+    {
+     "t": 6990,
+     "ref": "Genesis 26:5",
+     "as_captioned": "Genesis 26:5",
+     "context": "y altar number three. >> Altar number three. >> Who built the altar? >> Abraham. >> Who built the altar? >> Abraham. >> [[Genesis 26:5]] 25. [music] Let's be fast so we can go into feet washing down. Want to go. And he builded an altar there and called upo"
+    },
+    {
+     "t": 7160,
+     "ref": "Genesis 33:20",
+     "as_captioned": "Genesis 33 verse 20",
+     "context": "se altar. Who is your father? What did you learn from him? Who is who is your your uncles? What do you learn from them? [[Genesis 33 verse 20]] to go. And he erected there an altar and called it >> Elohhe Israel. Someone say Elohim. >> Elohim. >> Israel. >> Israe"
+    },
+    {
+     "t": 7191,
+     "ref": "Genesis 35:7",
+     "as_captioned": "Genesis chapter 35:7",
+     "context": "d an altar and calling Elohim Israel. Verse quickly. How many altar is it now? >> Huh? >> Is six. >> How many? >> Okay. [[Genesis chapter 35:7]] . Let's read one to go. >> And and called the place >> El because there God appeared unto him when he fled from the plac"
+    },
+    {
+     "t": 7263,
+     "ref": "Genesis 33:20",
+     "as_captioned": "Genesis 33:20",
+     "context": "rent things. But watch this. These are altars raised unto God. Because of my time, my God, my God, my God. You see this [[Genesis 33:20]] is called Elhi, Israel, which means the God of Israel. Listen, there were gods people raise altar to. But there is Eloh"
+    },
+    {
+     "t": 7263,
+     "ref": "Genesis 35",
+     "as_captioned": "Genesis 35",
+     "context": "e were gods people raise altar to. But there is Elohim, Israel, the God of Israel. The altar raised unto God of Israel. [[Genesis 35]] 6 and 7, El Betel, the God of Bethl, which means the house of God. Genesis 22:9 and 14 Jehovah gy the God that provides"
+    },
+    {
+     "t": 7296,
+     "ref": "Genesis 22:9-14",
+     "as_captioned": "Genesis 22:9 and 14",
+     "context": "ael. The altar raised unto God of Israel. Genesis 35 6 and 7, El Betel, the God of Bethl, which means the house of God. [[Genesis 22:9 and 14]] Jehovah gy the God that provides that's the altar. Am I communicating? >> Am I communicating? >> Amen. >> Exodus 17:14"
+    },
+    {
+     "t": 7296,
+     "ref": "Exodus 17:14-15",
+     "as_captioned": "Exodus 17:14 and 15",
+     "context": "s 22:9 and 14 Jehovah gy the God that provides that's the altar. Am I communicating? >> Am I communicating? >> Amen. >> [[Exodus 17:14 and 15]] the Bible says Jehovah ni the Lord my banner the God my banner. Judges 6:4 Jehovah shalom the God my peace. Amen. >> Am"
+    },
+    {
+     "t": 7296,
+     "ref": "Judges 6:4",
+     "as_captioned": "Judges 6:4",
+     "context": ">> Am I communicating? >> Amen. >> Exodus 17:14 and 15 the Bible says Jehovah ni the Lord my banner the God my banner. [[Judges 6:4]] Jehovah shalom the God my peace. Amen. >> Amen. >> I say amen. >> Amen. >> Now look up here. Many of us came therefore"
+    },
+    {
+     "t": 7369,
+     "ref": "Genesis 4:10",
+     "as_captioned": "Genesis 4:10",
+     "context": "even ram is not about the head of the ram. It's not about the leg of the ram. It's about the blood inside the ram. Why? [[Genesis 4:10]] , the Bible explained to us in Genesis 4:10 that blood has voice. The blood can speak and say, \"What hast thou done? The"
+    },
+    {
+     "t": 7506,
+     "ref": "Genesis 12",
+     "as_captioned": "Genesis 12",
+     "context": "ted to the person that raised the altar. >> Amen. Am I communicating here? >> And so therefore, when Abraham met God in [[Genesis 12]] until Genesis 16 15:16, Abraham was still struggling. Verse 17 or thereabout, God came to Abraham and told him, \"You me"
+    },
+    {
+     "t": 7506,
+     "ref": "Genesis 16",
+     "as_captioned": "Genesis 16",
+     "context": "that raised the altar. >> Amen. Am I communicating here? >> And so therefore, when Abraham met God in Genesis 12 until [[Genesis 16]] 15:16, Abraham was still struggling. Verse 17 or thereabout, God came to Abraham and told him, \"You met me at age 75. A"
+    },
+    {
+     "t": 8188,
+     "ref": "Numbers 23:23",
+     "as_captioned": "numbers 23 verse 23",
+     "context": "ellac said to Bellam, >> \"We called you to cast them and you are blessing them.\" >> Why? Bel said, Belam said to him in [[numbers 23 verse 23]] , >> \"There is no enchantment. Surely there is no enchantment against Jacob. Neither is there any divination against Isr"
+    },
+    {
+     "t": 8363,
+     "ref": "Exodus 23:25",
+     "as_captioned": "exodus 23:25",
+     "context": "going extra mile to do things for God, they are part of the sacrifice you put on the altar of your service. That's why [[exodus 23:25]] says the other day, if you raise this altar of service and you serve the Lord your God sacrificially, if you do it, he"
+    },
+    {
+     "t": 8959,
+     "ref": "Daniel 1:8",
+     "as_captioned": "Daniel 1:8",
+     "context": ">> You know, you know some people, but hey, I'm a child of God. Excuse me. Look at Daniel. Lion could not eat him. Why? [[Daniel 1:8]] . Daniel said, Daniel 1:8. But Daniel proposed in his heart that he will not defile himself with a portion of the king's"
+    },
+    {
+     "t": 9868,
+     "ref": "Psalms 20:1",
+     "as_captioned": "Psalm 20 verse1",
+     "context": "amen. >> Honoring God with your tithe, you're not doing anybody a favor. You are doing yourself a favor. improve in in [[Psalm 20 verse1]] give it to me quickly those on live stream that's the account details there you know what to do already the Lord will h"
+    },
+    {
+     "t": 10367,
+     "ref": "Deuteronomy 33",
+     "as_captioned": "Deuteronomy chapter 33",
+     "context": "r me. Say mysteries. >> Mysteries >> of feet washing. >> Say it again. >> So there is a mystery >> called feet worship. [[Deuteronomy chapter 33]] quickly. Verse 24. This is a prayer that was prayed for someone and of Asha. He said, what did he say? Let Asha be bles"
+    },
+    {
+     "t": 10438,
+     "ref": "John 13:13",
+     "as_captioned": "John chapter 13 verse 13",
+     "context": "strength be. There are things that happen when your feet is washed. Say amen. >> Amen. I say amen. >> Amen. >> Quickly, [[John chapter 13 verse 13]] . Fast on that. Please get ready for this. We're not going to waste time in the faith washing. He said, \"You call me mas"
+    },
+    {
+     "t": 10514,
+     "ref": "John 13:1",
+     "as_captioned": "John 13 verse one",
+     "context": ", let's start from um amen. >> I say amen. I'm >> I'm just trying to cut a lot of things so that we can we can um Amen. [[John 13 verse one]] . I want to cut a lot of things so that especially our our brothers and sisters from Cry Fontaine. Clap your hand from t"
+    },
+    {
+     "t": 10665,
+     "ref": "Genesis 18:1",
+     "as_captioned": "Genesis 18:1",
+     "context": "rd, not my feet only, but also my hands and my head. Watch my head. Watch my hand. Say a big amen. >> Now flash back to [[Genesis 18:1]] . Genesis 18:1. Very fast. While the Deonis prepared the water. Want to go? >> Please. Where is the other microphone? Di"
+    },
+    {
+     "t": 10871,
+     "ref": "2 Samuel 22:34",
+     "as_captioned": "2 Samuel 22:34",
+     "context": "Amen. >> Number two, benefit of feet washing, when your feet is washed, it establishes your dominion on earth. >> Amen. [[2 Samuel 22:34]] 22:34 22:34 2234 2 Samuel 22:34 He maketh my feet like h's feet and setth me upon the high places. As your feet is wash"
+    },
+    {
+     "t": 10904,
+     "ref": "Deuteronomy 11:4",
+     "as_captioned": "Deuteronomy 11:4",
+     "context": "in the valley. >> Amen. >> You will always be on the mountain top. >> Amen. >> In the name of Jesus Christ. >> Amen. >> [[Deuteronomy 11:4]] . 11:24 Dethrone my enemy. 11:24 And every place where the souls of your feet shall tread upon after your feet is washed"
+    },
+    {
+     "t": 11093,
+     "ref": "Hebrews 11:6",
+     "as_captioned": "Hebrew 11:6",
+     "context": "e do what we do right now. But please hear this. The best everything about the kingdom of God is by faith. Say amen. >> [[Hebrew 11:6]] , without faith is impossible to receive from God. So what you need now is your faith. Release your faith that as your f"
+    }
+   ]
+  },
+  {
+   "file": "189-Prophetic Service 21.09.2025.md",
+   "service_type": "Prophetic Service",
+   "youtube_url": "https://www.youtube.com/watch?v=jVfLGjcPQUs",
+   "duration_min": 150,
+   "references": [
+    {
+     "t": 69,
+     "ref": "Matthew 16:18",
+     "as_captioned": "Matthew 16 verse 18",
+     "context": "the name of Jesus. Amen. Hallelujah. We're going to go straight into prayers. Hallelujah. Amen. >> The Bible says um in [[Matthew 16 verse 18]] , the Bible says, \"And I say also unto thee that thou art Peter and upon this rock I will build my church.\" Hallelujah."
+    },
+    {
+     "t": 278,
+     "ref": "Isaiah 41:10",
+     "as_captioned": "Isaiah 41:10",
+     "context": "ce upon our mother. Let's honor them. Let's clap hands and celebrate the Holy Spirit. Thank you, Jesus. My scripture is [[Isaiah 41:10]] . Fear thou not, for I am with thee. Be not dismayed, for I am thy God. I will strengthen thee. Yeah, I will help thee."
+    },
+    {
+     "t": 517,
+     "ref": "Proverbs 24:3-4",
+     "as_captioned": "Proverbs chapter 24:3 to4",
+     "context": "parents. Uh amen. >> Thank you Jesus. Uh our scripture reading is from the book of Proverbs chapter um 24 verse uh 3-4. [[Proverbs chapter 24:3 to4]] it reads uh through wisdom is an house buildered and by understanding it is established and by knowledge shall the cham"
+    },
+    {
+     "t": 3534,
+     "ref": "Genesis 1",
+     "as_captioned": "Genesis chapter 1",
+     "context": "Someone say fruitfulness. >> Fruitfulness. >> Say it again. >> Say it again. >> All right. Talking about fruitfulness, [[Genesis chapter 1]] , which has been our anchor scripture for this journey. Genesis 1:28 says to us in Genesis 1:28, it says, \"And God bless"
+    },
+    {
+     "t": 3534,
+     "ref": "Genesis 1:28",
+     "as_captioned": "Genesis 1:28",
+     "context": "ain. >> All right. Talking about fruitfulness, Genesis chapter 1, which has been our anchor scripture for this journey. [[Genesis 1:28]] says to us in Genesis 1:28, it says, \"And God blessed them.\" The word bless in Hebrew means to invoke upon, to empower."
+    },
+    {
+     "t": 3772,
+     "ref": "Mark 4:13",
+     "as_captioned": "Mark 4:13",
+     "context": "t makes you unique. Secret means something that is hidden. Something that may be obvious but hidden to many. That's why [[Mark 4:13]] says, \"Unto us is given to know.\" Unto us is given to know. Unto us is given to know. Give me verse 14. Is it 4:13 or 4"
+    },
+    {
+     "t": 3807,
+     "ref": "Mark 4:11",
+     "as_captioned": "Mark chapter 4 verse 11",
+     "context": ", \"Unto us is given to know.\" Unto us is given to know. Unto us is given to know. Give me verse 14. Is it 4:13 or 4:14? [[Mark chapter 4 verse 11]] . Sorry. He said unto them, unto you is given to know the mysteries, the secret. When you don't know the mysteries, myst"
+    },
+    {
+     "t": 3879,
+     "ref": "Genesis 22:1",
+     "as_captioned": "Genesis 22:1",
+     "context": "helps us at the same time. One to go. >> I will stand on my watch >> and set me upon the power. >> Stop there. Give me [[Genesis 22:1]] before we come back to we go to Habac chapter 2. Genesis 2022 verse 1 to3. Yes. >> And it came to pass. Okay. Stop. Sto"
+    },
+    {
+     "t": 4291,
+     "ref": "Isaiah 30:21",
+     "as_captioned": "Isaiah 30:21",
+     "context": ">> a word for now in line with what God wants to to do in your life. Abraham had a voice. Abraham had a voice. Look at [[Isaiah 30:21]] to show you about the power and importance of the voice. Say amen. >> Amen. He said, \"And thy ear shall hear a word beh"
+    },
+    {
+     "t": 4392,
+     "ref": "John 3",
+     "as_captioned": "John chapter 3",
+     "context": "y. He say you will hear this voice. You will hear it behind you. >> It will guide you. It will direct you. No wonder in [[John chapter 3]] , in John 10:27, in John 10:27, he says the other day, \"My sheep will hear my voice.\" >> I know them, they shall follow"
+    },
+    {
+     "t": 4392,
+     "ref": "John 10:27",
+     "as_captioned": "John 10:27",
+     "context": "hear this voice. You will hear it behind you. >> It will guide you. It will direct you. No wonder in John chapter 3, in [[John 10:27]] , in John 10:27, he says the other day, \"My sheep will hear my voice.\" >> I know them, they shall follow me. My sheep wi"
+    },
+    {
+     "t": 5107,
+     "ref": "Genesis 1:1",
+     "as_captioned": "Genesis 1:1",
+     "context": "God is another thing to obey what you have been told. Abraham was one man that whose life was shapeless, whose life was [[Genesis 1:1]] , Abraham was a man whose life was hopeless, whose prophecies delayed because of his own making. He did not understand t"
+    },
+    {
+     "t": 5143,
+     "ref": "Genesis 22",
+     "as_captioned": "Genesis 22",
+     "context": "other man it's you that must fill in that particular gap your place of obedience your place of obedience that's why in [[Genesis 22]] 2 in Genesis 22 from verse 16. In fact, from verse 15, Genesis 22 15, Abraham, the Bible said, left in obedience to God"
+    },
+    {
+     "t": 5143,
+     "ref": "Genesis 22:16",
+     "as_captioned": "Genesis 22 from verse 16",
+     "context": "you that must fill in that particular gap your place of obedience your place of obedience that's why in Genesis 22 2 in [[Genesis 22 from verse 16]] . In fact, from verse 15, Genesis 22 15, Abraham, the Bible said, left in obedience to God's instruction in verse three."
+    },
+    {
+     "t": 5348,
+     "ref": "Psalms 105:14-15",
+     "as_captioned": "Psalm 105 verse14 and 15",
+     "context": "od also, they will become holy ghostados, too anointed to be disappointed that they will become the one that will enjoy [[Psalm 105 verse14 and 15]] . He took them from one nation to another nation. He suffered no man to do them any harm. He turned in the camp of their"
+    },
+    {
+     "t": 5651,
+     "ref": "John 6:63",
+     "as_captioned": "John 6:63",
+     "context": "ordinary word. >> Inside the word of God is life. >> For the word I speak unto you, they are spirit and they are alive. [[John 6:63]] , >> Amos 32 2:2, the word was spoken and I received it. It entered me and set me on my feet. >> But here is the problem"
+    },
+    {
+     "t": 6068,
+     "ref": "Isaiah 1:18",
+     "as_captioned": "Isaiah 1 verse 18",
+     "context": "necessary follow them up don't bring them to me bring them to Jesus >> you are born again to help others >> do you know [[Isaiah 1 verse 18]] verse 19 before I go to the last one and we round Read one to go. >> If you be willing and obedient, >> you shall eat t"
+    },
+    {
+     "t": 6333,
+     "ref": "Job 36:11",
+     "as_captioned": "Job 36:11",
+     "context": ", rain will surely fall. >> Remain in the in the in the point of your obedience. >> I I wish you can say a big amen. In [[Job 36:11]] , [Music] if they will obey and serve him, they will spend their days in prosperity and their years in pleasure. The wor"
+    },
+    {
+     "t": 6471,
+     "ref": "Luke 5:1",
+     "as_captioned": "Luke 5:1",
+     "context": "or, cool down. >> Say neighbor, cool down. Cool down. >> Obey God. Secret to fruitfulness. We've just been told like in [[Luke 5:1]] , Peter was washing his net, >> not knowing that God had a big plan for him. I don't care what you are going through. Yo"
+    },
+    {
+     "t": 6607,
+     "ref": "Job 36:11",
+     "as_captioned": "Job 36:11",
+     "context": "unday coming alone. Grace is released to you. >> Amen. >> Finally, someone say obedience. >> Obedience. Yes. He said in [[Job 36:11]] , \"If you are willing, if you obey them and serve me, serve him, they shall spend their days in prosperity and their yea"
+    },
+    {
+     "t": 6911,
+     "ref": "Proverbs 10:4",
+     "as_captioned": "proverb 10:4",
+     "context": "fulfill itself. Once you have heard, you need to go to work. Touch your neighbor say go to work. >> Say it again. >> In [[proverb 10:4]] talking about hard work with Abraham. When we when Abraham heard the voice of God, he took a step began to do something"
+    },
+    {
+     "t": 6911,
+     "ref": "Genesis 13",
+     "as_captioned": "Genesis 13",
+     "context": "ork with Abraham. When we when Abraham heard the voice of God, he took a step began to do something in chapter in in in [[Genesis 13]] . He he he began to rear cus became fruitful as God was blessing him. He was spoken to in Genesis 22. He obeyed the foll"
+    },
+    {
+     "t": 6911,
+     "ref": "Genesis 22",
+     "as_captioned": "Genesis 22",
+     "context": "in chapter in in in Genesis 13. He he he began to rear cus became fruitful as God was blessing him. He was spoken to in [[Genesis 22]] . He obeyed the following day. Why? He rose up very early because people who are hardworking don't sleep when others are"
+    },
+    {
+     "t": 6944,
+     "ref": "Proverbs 13:4",
+     "as_captioned": "Proverb 13:4",
+     "context": "ake maketh rich. He became poor that dealth with a slack hand. But the hand of the diligent shall make shall make rich. [[Proverb 13:4]] . Proverb 13:4. Fast on that. My time is already up. 13:4. Proverb 13:4. The soul of the slogard desireth and had nothin"
+    },
+    {
+     "t": 7046,
+     "ref": "Proverbs 6",
+     "as_captioned": "Proverbs 6",
+     "context": ". >> Go and do a short course. >> Amen. >> Improve yourself so you don't get removed. >> Amen. >> Am I communicated? >> [[Proverbs 6]] to8. Proverbs 66 6 to8. I'm already done right. 6 to8 6 go to the ant thou slug consider her ways and be wise. The seas"
+    },
+    {
+     "t": 7115,
+     "ref": "Colossians 3",
+     "as_captioned": "Colossians 3",
+     "context": "idn't work with the prophecy on your head, try something else. Keep on trying until you get what you're looking for. >> [[Colossians 3]] 23 and 24. >> It says in Colossians 3 22 and 24, leave that one. No shaking. Whatsoever you do, do it with joy. >> Do i"
+    },
+    {
+     "t": 8305,
+     "ref": "Luke 1:45",
+     "as_captioned": "Luke 1:45",
+     "context": "ere today for the very first time. The theme of the year 2025. It's our year of divine performance based on the book of [[Luke 1:45]] that says, \"Blessed is she who has believed for there shall be a performance of that which was told her from the Lord.\""
+    }
+   ]
+  },
+  {
+   "file": "197-Prophetic Service 23.11.2025.md",
+   "service_type": "Prophetic Service",
+   "youtube_url": "https://www.youtube.com/watch?v=p9AGH7DVF9o",
+   "duration_min": 133,
+   "references": [
+    {
+     "t": 16,
+     "ref": "2 Thessalonians 3:1",
+     "as_captioned": "2 Thessalonians 3:1",
+     "context": "[[2 Thessalonians 3:1]] I read, \"Finally, brethren, pray for us that the word of the Lord may have free course and be glorified even as it is w"
+    },
+    {
+     "t": 248,
+     "ref": "James 1:25",
+     "as_captioned": "James 1:25",
+     "context": "ere the spirit of the lord is there is freedom uh in the mighty name of Jesus. Let us take our reading from the book of [[James 1:25]] and it reads uh but who so lookth into the perfect law of liberty that's deliverance that's freedom and continu therein"
+    },
+    {
+     "t": 447,
+     "ref": "Exodus 23:2",
+     "as_captioned": "Exodus 23:2",
+     "context": "a lion can never give birth to a god. Hallelujah. A lion gives birth to a lion. Hallelujah. I'll take my readings from [[Exodus 23:2]] where it reads, \"And you shall serve the you shall serve the Lord your God, and he shall bless thy bread and thy water,"
+    },
+    {
+     "t": 2260,
+     "ref": "Judges 6:1",
+     "as_captioned": "Judges chapter 6 verse one",
+     "context": "men. >> Amen. >> We're going to come against any anti-harvest spirit. >> Amen. >> Amen. >> Amen. Uh the book of Judges, [[Judges chapter 6 verse one]] , it is written, \"The children of Israel did evil in the sight of the Lord, and the Lord delivered them unto the hand of"
+    },
+    {
+     "t": 3142,
+     "ref": "Philippians 2:1-11",
+     "as_captioned": "Philippians chapter 2 verse 1- 11",
+     "context": "ient. And one of the thing I take advantage since you didn't read your Bible this week. Let take time to read it. Amen. [[Philippians chapter 2 verse 1- 11]] . Amen. >> Amen. >> If there be therefore any consolation in Christ, if any comfort of love, if any fellowship of the sp"
+    },
+    {
+     "t": 4056,
+     "ref": "Philippians 2",
+     "as_captioned": "Philippian chapter 2",
+     "context": ">> It become big multiply. >> Praise God. >> I was just putting some foundation there. Huh. >> Amen. >> So the book of [[Philippian chapter 2]] , what where we read there? He he was trying to explain what is the mind of God about a mind of Christ, the mind of Jesu"
+    },
+    {
+     "t": 4298,
+     "ref": "James 3",
+     "as_captioned": "James chapter 3",
+     "context": "before. Praise God. >> So attitude we compare it like to what the Bible talk about in the book of James. James chapter [[James chapter 3]] it's talking about the power of the tongue. Amen. >> James chapter 3 verse4 what does it say? Behold also the ships whi"
+    },
+    {
+     "t": 4330,
+     "ref": "James 3:4",
+     "as_captioned": "James chapter 3 verse4",
+     "context": "ble talk about in the book of James. James chapter James chapter 3 it's talking about the power of the tongue. Amen. >> [[James chapter 3 verse4]] what does it say? Behold also the ships which though they be so great and are driven of f winds yet are they turned abo"
+    },
+    {
+     "t": 4812,
+     "ref": "Philippians 2",
+     "as_captioned": "Philippians chapter 2",
+     "context": "ny other name. We come back to that. So the word of God is encouraging you and I to have that same mind. Praise God. >> [[Philippians chapter 2]] verse what mean verse four go down no verse 5. Yes. >> Let this mind be in you which was also in Christ Jesus. >> Amen."
+    },
+    {
+     "t": 5158,
+     "ref": "Ephesians 5:1",
+     "as_captioned": "Ephesians chapter 5 verse1",
+     "context": "word of God is expecting us. That's where God is waiting for you and I. >> Praise God. >> And the Bible in the book of [[Ephesians chapter 5 verse1]] he said as the children of God amplified version they say follow him copy God. You must copy him. Must copy Jesus. >> A"
+    },
+    {
+     "t": 5299,
+     "ref": "Luke 18:1",
+     "as_captioned": "Luke 18:1",
+     "context": "we see him. He was praying. God God doesn't pray. We know that God doesn't pray. But for men, men always have to pray. [[Luke 18:1]] . So when he become a man that why he was praying because now he was exposed to what men are exposed to. Amen. That's wh"
+    },
+    {
+     "t": 5616,
+     "ref": "Luke 9",
+     "as_captioned": "Luke chapter 9",
+     "context": "ent to a village >> to help the people. You know what this people say? We don't want you. Look what the disciples said. [[Luke chapter 9]] 52. Give me because of time. Please give me time. Luke chapter 952. and sent messengers before his face. >> See Jesus,"
+    },
+    {
+     "t": 6216,
+     "ref": "John 2:13",
+     "as_captioned": "John chapter 2 verse 13",
+     "context": "us shed them. He did it with passion. When he was shambok, he was not giving. He was passion with zeal. >> John chapter [[John chapter 2 verse 13]] . What the Bible say? >> Yeah. And the Jews Passover was at hand. And Jesus went up to Jerusalem. and found in the templ"
+    },
+    {
+     "t": 6674,
+     "ref": "Psalms 16:10",
+     "as_captioned": "Psalm 16:10",
+     "context": "Jesus was saying. No matter what I will happen to me, no matter what I will go through, God will come to rescue me. >> [[Psalm 16:10]] , they talk about Jesus here. >> Let's read it. For thou will not leave my soul in hell, >> neither will thou suffer thi"
+    },
+    {
+     "t": 7424,
+     "ref": "Luke 1:24",
+     "as_captioned": "Luke 1 verse 24",
+     "context": "tion. Hallelujah. Uh we are currently running under the theme of the year which is entitled divine performance found in [[Luke 1 verse 24]] . Hallelujah. Well, verse 45. Uh then we are currently again running on the theme of the month which is entitled harvest"
+    }
+   ]
+  },
+  {
+   "file": "218-Prophetic Service 31.08.2025.md",
+   "service_type": "Prophetic Service",
+   "youtube_url": "https://www.youtube.com/watch?v=Dqf6qkEIwS8",
+   "duration_min": 193,
+   "references": [
+    {
+     "t": 233,
+     "ref": "Philippians 4",
+     "as_captioned": "Philippians 4",
+     "context": "p. >> Acknowledge the presence of our mother, Mama G. Hallelujah. Our Bible verse for our prayer point today comes from [[Philippians 4]] :E 19. But my God shall supply all your need according to his riches in glory by Christ Jesus. Amen. our prayer points."
+    },
+    {
+     "t": 442,
+     "ref": "Luke 10:19",
+     "as_captioned": "Luke 10 verse 19",
+     "context": "father and our mother. Let's celebrate grace upon them. Let's celebrate grace upon them. Hallelujah. >> Amen. And amen. [[Luke 10 verse 19]] the Bible says behold I give unto you power to tread upon serpents and scorpions and over all the power of the enemy an"
+    },
+    {
+     "t": 2633,
+     "ref": "Romans 8:31",
+     "as_captioned": "Romans 8:31",
+     "context": "is your faithfulness. >> Great is your faithfulness. >> Thank you for being with me. >> Thank you for being with me. >> [[Romans 8:31]] . >> Romans 8:31. >> Because you are with me. >> Because you are with me. >> Nothing can succeed. >> Nothing can succeed"
+    },
+    {
+     "t": 3932,
+     "ref": "Hosea 4:6",
+     "as_captioned": "Hosea 4:6",
+     "context": "re is something that the Lord laid in my spirit. I want to share it with you concerning dominion. The scripture says in [[Hosea 4:6]] , \"My people are perishing. Not because the devil is powerful. Not because the witches are so strong. My people perish b"
+    },
+    {
+     "t": 4000,
+     "ref": "Luke 16:8",
+     "as_captioned": "Luke 16:8",
+     "context": "y blind, deaf, dumb and all. But only he had encounter. If only one person we have encounter today, it shall be you. In [[Luke 16:8]] , the Bible says, \"And the Lord commended the unjustly because he had done wisely. For the children of this world are in"
+    },
+    {
+     "t": 4212,
+     "ref": "1 Samuel 17:26",
+     "as_captioned": "first Samuel 17 verse 26",
+     "context": "> you can believe in miracle all your life and never experience one. Dominion through the word. >> Say a big amen. >> I [[first Samuel 17 verse 26]] because I know my guys are doing a good job today. They don't care if you like do other things. They will show you the"
+    },
+    {
+     "t": 5176,
+     "ref": "Romans 4:16",
+     "as_captioned": "Romans chapter 4 verse 16",
+     "context": "that the Old Testament that was captured in the New Testament. If God does not fight with sword, how does he fight? In [[Romans chapter 4 verse 16]] , the Bible says, \"Therefore it is of faith that it might be by grace to the end that the promise might be sure to all t"
+    },
+    {
+     "t": 5430,
+     "ref": "Revelation 2:16",
+     "as_captioned": "Revelation 2:16",
+     "context": "hat's why Revelation chapter chapter 2 chapter 4 chapter 2:1 16 the Bible says in Revelation, this is God talking 2:16. [[Revelation 2:16]] , God said, God said, look at that. Look at that. He said, \"Repent or else I will come unto you quickly.\" But this where"
+    },
+    {
+     "t": 6010,
+     "ref": "Mark 5:22",
+     "as_captioned": "Mark 5:22",
+     "context": ">> and danced and pleased Herod and them that sat with him. >> Yes. >> The king said unto the dancer, >> just a minute. [[Mark 5:22]] . 5:22. >> Yes. >> And behold, there cometh one of the rulers of the synagogue, >> Gyrus by name. >> Yes. And when he sa"
+    },
+    {
+     "t": 6314,
+     "ref": "Mark 5",
+     "as_captioned": "Mark chapter 5",
+     "context": "he prevailed against them. But in case you didn't understand about the power of words, look at this. The Bible said in [[Mark chapter 5]] from the beginning, a woman for 12 years had issue of blood and all through these years she felt that her money will so"
+    },
+    {
+     "t": 6522,
+     "ref": "Mark 5:28",
+     "as_captioned": "Mark 5 verse 28",
+     "context": ". You will not be left behind. >> As they were going, there was another woman who was by the wayside. Give me that same [[Mark 5 verse 28]] in amplified version. Amplified version. There's something I want to give to you there. Please guys, I know my time is"
+    },
+    {
+     "t": 7653,
+     "ref": "Galatians 1:1",
+     "as_captioned": "Galatians 1 verse1",
+     "context": "won't listen anymore. And the Lord said to me, remember what I told you again before you went to the 40 days fasting in [[Galatians 1 verse1]] 15. when it pleased God who separated me from a mother's womb to reveal himself unto me that I may preach him to the Ge"
+    },
+    {
+     "t": 7919,
+     "ref": "Genesis 1:1",
+     "as_captioned": "Genesis 1 verse1",
+     "context": "hrough what you have spoken. Like David, like Gyrus, like the the ruler of the synagogue. Word created everything. How? [[Genesis 1 verse1]] . >> In the beginning, >> God created the heaven and the earth. Say big amen. How did he create the heaven and the earth"
+    },
+    {
+     "t": 7952,
+     "ref": "John 1:1",
+     "as_captioned": "John chapter 1 verse one",
+     "context": "In the beginning, >> God created the heaven and the earth. Say big amen. How did he create the heaven and the earth? >> [[John chapter 1 verse one]] 2 and 3. >> In the beginning, John chapter one verse one. In the beginning again was the word not sword. >> The word wa"
+    },
+    {
+     "t": 7988,
+     "ref": "Mark 11:20",
+     "as_captioned": "Mark 11:20",
+     "context": "mething today. >> Can I help you? Our author and finisher of our faith, Jesus, understood this. That was why in John in [[Mark 11:20]] , he says in Mark 11:20, I'm I'm done. I'm done. And in the morning, can you see that? Everybody read it with me. Want t"
+    },
+    {
+     "t": 8330,
+     "ref": "Psalms 107:20",
+     "as_captioned": "Psalm 107 verse 20",
+     "context": "f boldness, trust, and confidence on the altar of dominion, knowledge, and understanding when you speak it according to [[Psalm 107 verse 20]] . >> Amen. >> He sent his word. His word healed them and delivered them. How does he do it? In Psalm 103:20 or thereabou"
+    },
+    {
+     "t": 8330,
+     "ref": "Psalms 103:20",
+     "as_captioned": "Psalm 103:20",
+     "context": "ing to Psalm 107 verse 20. >> Amen. >> He sent his word. His word healed them and delivered them. How does he do it? In [[Psalm 103:20]] or thereabout, he spokes about Psalm 103. >> He spoke about bless ye the Lord. He and bless the Lord, ye his angels tha"
+    },
+    {
+     "t": 8366,
+     "ref": "Psalms 103",
+     "as_captioned": "Psalm 103",
+     "context": "nt his word. His word healed them and delivered them. How does he do it? In Psalm 103:20 or thereabout, he spokes about [[Psalm 103]] . >> He spoke about bless ye the Lord. He and bless the Lord, ye his angels that excel in strength, that do his commandm"
+    },
+    {
+     "t": 8468,
+     "ref": "Hebrews 1:14",
+     "as_captioned": "Hebrew 1:14",
+     "context": "clean your eyes and take charge. [Music] >> Speak the word of life. >> These angels are waiting for it when they come. [[Hebrew 1:14]] . They are ministering spirit. They are saying to help you, to minister to you, to take your word of dominion coming out"
+    },
+    {
+     "t": 9022,
+     "ref": "Isaiah 44:26",
+     "as_captioned": "Isaiah 44:26",
+     "context": "es weight. >> Your word rules and reigns. >> The word you have spoken is up >> in the name of Jesus Christ. >> Amen. >> [[Isaiah 44:26]] . I am the God that confirmed the word of my servant and performth the counsel of my messengers. Yes. Every word you hav"
+    },
+    {
+     "t": 9160,
+     "ref": "1 Peter 2:9",
+     "as_captioned": "first Peter 2:9",
+     "context": "Jesus was taken, he went like a sheep to a slaughter without saying anything. And the result of not saying anything was [[first Peter 2:9]] . or second Peter 2:9 whichever one he was given a name that is above every other name there at the mention of that name"
+    },
+    {
+     "t": 9160,
+     "ref": "2 Peter 2:9",
+     "as_captioned": "second Peter 2:9",
+     "context": "went like a sheep to a slaughter without saying anything. And the result of not saying anything was first Peter 2:9. or [[second Peter 2:9]] whichever one he was given a name that is above every other name there at the mention of that name every name must bow"
+    },
+    {
+     "t": 11130,
+     "ref": "Luke 1:45",
+     "as_captioned": "Luke chapter 1 verse 45",
+     "context": "today for the very first time. The theme of the year 2025. This is our year of divine performance based on the book of [[Luke chapter 1 verse 45]] that says blessed is she who has believed for there shall be a performance of that which was told her from the Lord. Ha"
+    }
+   ]
+  },
+  {
+   "file": "225-Understanding Thanksgiving - The Key to Your Breakthrough Breakthrough Service 29.11.2023.md",
+   "service_type": "Breakthrough Service",
+   "youtube_url": "https://www.youtube.com/watch?v=Ehl8zxHjbRQ",
+   "duration_min": 145,
+   "references": [
+    {
+     "t": 135,
+     "ref": "1 John 1",
+     "as_captioned": "1 John 1",
+     "context": "ive thanks unto the Lord and to him alone that thanks belong in Jesus mighty name we are pray Hallelujah in the book of [[1 John 1]] ver9 it said if we confess our sin he is faithful and just to forgive us our sins Hallelujah I want us to concentrate o"
+    },
+    {
+     "t": 270,
+     "ref": "Acts 1:8",
+     "as_captioned": "acts 1 verse 8",
+     "context": "ing us we honor you therefore in Jesus mighty name we have pray amen hallelujah praise the loving God in the book of uh [[acts 1 verse 8]] well known to us x one verse eight let me get it verse eight but ye shall receive power you shall receive power after t"
+    },
+    {
+     "t": 516,
+     "ref": "Exodus 23",
+     "as_captioned": "Exodus 23",
+     "context": "in power in every area we receive tonight in Jesus mighty name we have prayed thank you Jesus Hallelujah in the book of [[Exodus 23]] 20 let's go there 2320 be behold I sent an angel before thee what a comfort to to keep thee in the way I want us to cal"
+    },
+    {
+     "t": 652,
+     "ref": "Revelation 12:1",
+     "as_captioned": "Revelations 12:1",
+     "context": "w father in the mighty name of Jesus and the blood of Jesus Lord we overcome tonight because of the word of the Lord in [[Revelations 12:1]] and they overcame by the blood of the lamb and tonight we overcome that obstacle tonight we overcome that stubborn stub"
+    },
+    {
+     "t": 1959,
+     "ref": "Psalms 103:1",
+     "as_captioned": "Psalm 103 verse one",
+     "context": "say thank you Jesus say it again thank you Jesus I'm not hearing you say thank you Jesus thank you Jesus the Bible say [[Psalm 103 verse one]] we going to start it gradually before we go other until the time will come for our father to minister and I read the bo"
+    },
+    {
+     "t": 4109,
+     "ref": "Psalms 103:1-7",
+     "as_captioned": "Psalm 103 from verse 1 to7",
+     "context": "for accepting our praise tonight in the name of Jesus thank you for accepting our worship tonight in the name of Jesus [[Psalm 103 from verse 1 to7]] the Bible say bless the Lord oh my soul and all that is within me bless His holy name thank you for forgiving our iniqu"
+    },
+    {
+     "t": 4312,
+     "ref": "Psalms 100:4",
+     "as_captioned": "Psalm 100 from verse 4",
+     "context": "nderstanding so it's important to have understanding of why you have to thank God say amen and according to the book of [[Psalm 100 from verse 4]] we come to understand that there are two important Gates everybody must enter go through before you enter God's presenc"
+    },
+    {
+     "t": 4381,
+     "ref": "John 3:16",
+     "as_captioned": "John 3:16",
+     "context": "nd I explained to us that you can give without loving you can give without loving but you can never love without giving [[John 3:16]] God so loved the world to express his love he expressed it by the act of giving say a big amen say a big amen amen we l"
+    },
+    {
+     "t": 4449,
+     "ref": "1 Thessalonians 5:18",
+     "as_captioned": "1 Thessalonians 5:18",
+     "context": "en once you do anything according to God's will you can be sure that what will follow next is uncommon blessings and in [[1 Thessalonians 5:18]] he said in everything give thanks for this is the will of God this is the will of God as someone said this is the will"
+    },
+    {
+     "t": 4485,
+     "ref": "Luke 17:17",
+     "as_captioned": "Luke 17:17",
+     "context": "anything dead around you within you can come back to life as you keep thanking God say amen and number three because of [[Luke 17:17]] Hess Hess 10 people were are healed 10 people were lepos and they came to Jesus asking him for help Jesus told them go"
+    },
+    {
+     "t": 4792,
+     "ref": "Luke 17:17",
+     "as_captioned": "Luke 17:17",
+     "context": "will turn to Glory your story will turn to glory in the name of Jesus Christ and only one came back only one came back [[Luke 17:17]] one thing you must learn talking about understanding Thanksgiving Pastor de you did a a good job please put your hand t"
+    },
+    {
+     "t": 6207,
+     "ref": "Deuteronomy 8:18",
+     "as_captioned": "Deuteronomy 8:18",
+     "context": "ll not lose any helper of Destiny you will not lose out in any way not even in the house of God I say you will not lose [[Deuteronomy 8:18]] thou shall remember the Lord your God for it is he that giveth the power to make wealth that he may establish that is a"
+    },
+    {
+     "t": 6276,
+     "ref": "Malachi 2",
+     "as_captioned": "Malachi 2",
+     "context": "not forget and I showed us already amen the dangers of ingratitude it attracts a curse it attracts a curse in gratitude [[Malachi 2]] ver1 and now oh priest this indictment is you priest for you priest if you refuse to be obedient and listen if you refu"
+    },
+    {
+     "t": 6342,
+     "ref": "Genesis 8:22",
+     "as_captioned": "Genesis 8:22",
+     "context": "r you and I is to walk in blessings say a big amen amen but do you know that when when God smelled a sweet sa from Noah [[Genesis 8:22]] God said I will no longer Cur man God himself removed cures from men from human being I wish you can say amen amen give"
+    },
+    {
+     "t": 6617,
+     "ref": "Psalms 50:2-15",
+     "as_captioned": "Psalm 50:2 to15",
+     "context": "giving right you have to understand that there is a benefit attached to every instruction that God gives in the book of [[Psalm 50:2 to15]] King James version Psalm 50 I want to read from verse 15 those that are connected on live stream you are all blessed if"
+    },
+    {
+     "t": 6617,
+     "ref": "Psalms 50",
+     "as_captioned": "Psalm 50",
+     "context": "that there is a benefit attached to every instruction that God gives in the book of Psalm 50:2 to15 King James version [[Psalm 50]] I want to read from verse 15 those that are connected on live stream you are all blessed ifim to Melody Minister Melody"
+    },
+    {
+     "t": 7003,
+     "ref": "2 Corinthians 10:6",
+     "as_captioned": "2 Corinthians 10:6",
+     "context": "execute every Disobedience when your own obedience OB is fulfilled when you have done your own part leave the rest yeah [[2 Corinthians 10:6]] your having in Readiness to Revenge any satanic Disobedience when your obedience in honoring God is fulfilled you not c"
+    },
+    {
+     "t": 7036,
+     "ref": "Psalms 50:14",
+     "as_captioned": "Psalm 50:14",
+     "context": "in Readiness to ex to Revenge all Disobedience when your own obedience is fulfilled so he said after you have fulfilled [[Psalm 50:14]] he said verse 15 I want you to read verse 15 together with me Psalm 50 vers 15 1 to go and call upon me in the day of t"
+    },
+    {
+     "t": 7036,
+     "ref": "Psalms 50:15",
+     "as_captioned": "Psalm 50 vers 15",
+     "context": "fulfilled so he said after you have fulfilled Psalm 50:14 he said verse 15 I want you to read verse 15 together with me [[Psalm 50 vers 15]] 1 to go and call upon me in the day of trouble and I will deliver thee and thou shall glorify me this shall be your tes"
+    },
+    {
+     "t": 7072,
+     "ref": "Jeremiah 30:19",
+     "as_captioned": "Jeremiah 30: 19",
+     "context": "your testimony as you call upon God he will hear your prayers he will deliver you he will deliver your children in fact [[Jeremiah 30: 19]] shall become somebody's testimony Jeremiah 30: 19 he said and out of them out of command of Faith out of them shall pro"
+    },
+    {
+     "t": 7800,
+     "ref": "2 Kings 4:8",
+     "as_captioned": "2 Kings chapter 4 from verse 8",
+     "context": "ing say Amen let's raise your hand say father in the name of Jesus thank you Lord according to your word in the book of [[2 Kings chapter 4 from verse 8]] it is written and the man of God it is written it fell on a day that Elisha passed through to shunan where there was a"
+    },
+    {
+     "t": 8083,
+     "ref": "Proverbs 3:9",
+     "as_captioned": "proverb chapter 3:9",
+     "context": "hese are people of Destiny father we come into agreement with them as a church as they have come to honor you we invoke [[proverb chapter 3:9]] upon their life father honor them honor them honor them honor them honor the Lord with th substance as you honor the Lo"
+    }
+   ]
+  },
+  {
+   "file": "229-WONDER NIGHT 26.07.2024.md",
+   "service_type": "Wonder Night",
+   "youtube_url": "https://www.youtube.com/watch?v=zBvIfH05eu8",
+   "duration_min": 393,
+   "references": [
+    {
+     "t": 656,
+     "ref": "Psalms 20:1-2",
+     "as_captioned": "Psalm 20 verse 1 and 2",
+     "context": "Jesus Hallelujah Jesus is here he's right here hallelujah we can open our Bibles we are starting off with Revival um uh [[Psalm 20 verse 1 and 2]] Psalm 20 verse 1 and 2 I want to to pray together properly the Lord hear thee in the day of trouble the name of God of"
+    },
+    {
+     "t": 894,
+     "ref": "2 Samuel 12:3",
+     "as_captioned": "2 Samuel 12:3",
+     "context": "you so much Lord Jesus we appreciate that in Jesus mighty name we have pray in the second book of Samuel 12 vers 13 uh [[2 Samuel 12:3]] and we are going to ask for Mercy 2 Samuel 12:3 and David said unto Nathan that is the prophet I have sinned against th"
+    },
+    {
+     "t": 1029,
+     "ref": "1 Peter 1:8",
+     "as_captioned": "1 Peter 1:8",
+     "context": "Bishop Joshua Hallelujah and Mama in her absence Hallelujah I'm here to pray with you the blood of Jesus Hallelujah in [[1 Peter 1:8]] the Bible says for you know that it was not with perishable things such as silver or God that you were redeemed from th"
+    },
+    {
+     "t": 1163,
+     "ref": "Daniel 10:3",
+     "as_captioned": "Daniel 10:3",
+     "context": "the blood of Jesus begin to wash it [Applause] away in the mighty name of Jesus Christ we have prayed the Bible says in [[Daniel 10:3]] but the prince of patience but the prince of pasian Kingdom resisted me 21 days then Michael one of the chief priests c"
+    },
+    {
+     "t": 1265,
+     "ref": "2 Corinthians 3",
+     "as_captioned": "2 Corinthians chapter 3",
+     "context": "Joshua and Simeon Hallelujah he we're going to ask the Lord for the help of his Spirit let's give let's get the book of [[2 Corinthians chapter 3]] 17 the Bible say now the Lord is the spirit and where the spirit of the Lord is there is Liberty emancipation from bond"
+    },
+    {
+     "t": 1376,
+     "ref": "Isaiah 40",
+     "as_captioned": "Isaiah 40",
+     "context": "ming against any spirit that will try to bring any kind of obstruction to the will of God to take place in this service [[Isaiah 40]] this prayer will ask you when you are praying this prayer you clap your hand Hallelujah we are clearing the way Isaiah"
+    },
+    {
+     "t": 1376,
+     "ref": "Isaiah 40:3",
+     "as_captioned": "Isaiah 40:3",
+     "context": "aiah 40 this prayer will ask you when you are praying this prayer you clap your hand Hallelujah we are clearing the way [[Isaiah 40:3]] it say a voice of one is calling out clear the way for the Lord any obstructing Spirit any spirit that want to stand on"
+    },
+    {
+     "t": 5326,
+     "ref": "2 Samuel 7:1",
+     "as_captioned": "2 Samuel 7 verse1",
+     "context": "utiful spiritual mother you can do better you can do better we love you Hallelujah you may be seated in Heavenly places [[2 Samuel 7 verse1]] want to give unto the Lord look at your number say want to give to God look at your number say want to give to God I wi"
+    },
+    {
+     "t": 5476,
+     "ref": "1 Kings 3:4",
+     "as_captioned": "First Kings chapter 3 verse 4",
+     "context": "leth within curtains verse three and Nathan said to the king go do all that is in thine heart for the Lord is with thee [[First Kings chapter 3 verse 4]] first king three verse number four the king now Solomon the son of David went to gon to sacrifice there for that was th"
+    },
+    {
+     "t": 5476,
+     "ref": "1 Kings 3",
+     "as_captioned": "first king three",
+     "context": "ee and Nathan said to the king go do all that is in thine heart for the Lord is with thee First Kings chapter 3 verse 4 [[first king three]] verse number four the king now Solomon the son of David went to gon to sacrifice there for that was the great high plac"
+    },
+    {
+     "t": 6124,
+     "ref": "Isaiah 60:1",
+     "as_captioned": "Isaiah 60 verse1",
+     "context": "ution night Hallelujah uh we have this is um we have in this year this is the year of uh shining Glory that is based on [[Isaiah 60 verse1]] that says arise and shine for thy light has come and the glory of the Lord has risen upon thee praise the Living God an"
+    },
+    {
+     "t": 8458,
+     "ref": "Psalms 68:1",
+     "as_captioned": "Psalm 68 verse1",
+     "context": "bless you Pastor Esther God bless you man amen all right people of God I want us to begin from the team of this meeting [[Psalm 68 verse1]] as the Lord took me to that scripture I read it from different translation he said let God arise let his enemy be scatt"
+    },
+    {
+     "t": 8962,
+     "ref": "Psalms 94:1",
+     "as_captioned": "Psalm 94:1",
+     "context": "t your eyes we look at your face in the name of Jesus Blessed Be Your Name Hallelujah in Jesus mighty name we pray amen [[Psalm 94:1]] and ver to it said oh Lord God to whom Vengeance belonged to whom what belong it Vengeance oh Lord God to whom Vengeanc"
+    },
+    {
+     "t": 9457,
+     "ref": "Jeremiah 51",
+     "as_captioned": "Jeremiah chapter 51",
+     "context": "essed be the name of the Lord blessed be the name of the Lord amen turn with me to Jeremiah chapter chapter 51 H santra [[Jeremiah chapter 51]] I'm going to take it from verse 50 um sorry from verse 21 Get Ready Get Ready something is about to begin in your life"
+    },
+    {
+     "t": 10327,
+     "ref": "Jeremiah 1:9-10",
+     "as_captioned": "Jeremiah 1 verse 9 and verse 10",
+     "context": "you realize you the battle acts of God are you sure you have a reason now listen this is the beginning of this meeting [[Jeremiah 1 verse 9 and verse 10]] he says and the Lord put forth his word and touch put forth his hands and touch my mouth and the Lord said unto me beho"
+    },
+    {
+     "t": 12305,
+     "ref": "Isaiah 50",
+     "as_captioned": "Isaiah chapter 50",
+     "context": "reconfigure your life God wants to update you update you and complete you the Bible says something deep in the book of [[Isaiah chapter 50]] 51:16 I want to read it it says and I have put my word in your in thy mouth and I have covered thee in the shadow of my"
+    },
+    {
+     "t": 12551,
+     "ref": "Psalms 138",
+     "as_captioned": "Psalm 138",
+     "context": "ou ready now I want to call your attention to something that will help us in this prayer we want to pray in the book of [[Psalm 138]] verse number 8 he said the Lord Lord the Lord will perfect that which concerneth me oh my goodness the Lord will perfec"
+    },
+    {
+     "t": 13773,
+     "ref": "Luke 12:49",
+     "as_captioned": "Luke 12:49",
+     "context": "ell you you can take your seat back sorry I didn't even tell you to sit down since I began please forgive me Hallelujah [[Luke 12:49]] has introduced my topic now John chapter 14:23 John 14:23 if somebody with New Living Translation here please New Livin"
+    },
+    {
+     "t": 13773,
+     "ref": "John 14:23",
+     "as_captioned": "John chapter 14:23",
+     "context": "ry I didn't even tell you to sit down since I began please forgive me Hallelujah Luke 12:49 has introduced my topic now [[John chapter 14:23]] John 14:23 if somebody with New Living Translation here please New Living Translation you give it to me but meanwhile K"
+    },
+    {
+     "t": 14114,
+     "ref": "Daniel 7:10",
+     "as_captioned": "Daniel chapter 7:10",
+     "context": "it changes everything and if you have become the residence of the Almighty I want to show you something in the Book of [[Daniel chapter 7:10]] somebody with good New Living Translation read it for me New Living Translation Daniel chapter 7 verse number 10 thank"
+    },
+    {
+     "t": 14150,
+     "ref": "Daniel 7",
+     "as_captioned": "Daniel chapter 7",
+     "context": "hing in the Book of Daniel chapter 7:10 somebody with good New Living Translation read it for me New Living Translation [[Daniel chapter 7]] verse number 10 thank you Jesus he said Daniel 10 7:10 please can you give it to me please somebody hello all right he"
+    },
+    {
+     "t": 14429,
+     "ref": "2 Chronicles 1:3",
+     "as_captioned": "second Chronicle chapter 1 verse 3",
+     "context": "to me she is a river this man is a river a River of Life a river of Joy ah can I tell you something that is in my heart [[second Chronicle chapter 1 verse 3]] and verse4 not Chronicles Corinthians please 2 Corinthians chapter 1 from vers 3 and verse4 read it with me everybody o"
+    },
+    {
+     "t": 14466,
+     "ref": "2 Corinthians 1:3",
+     "as_captioned": "2 Corinthians chapter 1 from vers 3",
+     "context": "tell you something that is in my heart second Chronicle chapter 1 verse 3 and verse4 not Chronicles Corinthians please [[2 Corinthians chapter 1 from vers 3]] and verse4 read it with me everybody one to go blessed be God even the father of our Lord Jesus Christ the father of me"
+    },
+    {
+     "t": 14673,
+     "ref": "2 Corinthians 1:4",
+     "as_captioned": "2 Corinthians chapter 1 verse4",
+     "context": "ring you to a place of comfort Comfort on every side Comfort on every side and the essence of it is to make you fulfill [[2 Corinthians chapter 1 verse4]] that from the abundance of the comfort you have received you will go ahead to do what Comfort others be people driven p"
+    },
+    {
+     "t": 15322,
+     "ref": "Isaiah 66:12",
+     "as_captioned": "Isaiah 66:12",
+     "context": "sus [Music] with the fire bless bless [Applause] [Laughter] [Music] in Jesus father thank you God can the media give me [[Isaiah 66:12]] from the New Living Translation something is dropping in my spirit Isaiah 66 verse number 12 Jesus thank you Jesus Jesu"
+    },
+    {
+     "t": 15322,
+     "ref": "Isaiah 66",
+     "as_captioned": "Isaiah 66",
+     "context": "her thank you God can the media give me Isaiah 66:12 from the New Living Translation something is dropping in my spirit [[Isaiah 66]] verse number 12 Jesus thank you Jesus Jesus you Jesus Jesus Jesus something is happening in this meeting Lord there is"
+    },
+    {
+     "t": 15737,
+     "ref": "Genesis 41:51-52",
+     "as_captioned": "Genesis chapter 41 verse 51 and verse 52",
+     "context": "I'm going to off and I hand over this microphone I'm going to pray it as the Lord revealed it to me from the book of uh [[Genesis chapter 41 verse 51 and verse 52]] I'm linking it to that scripture we read in Isaiah 6266 rather vers 12 Genesis 41 ver 4 51 he said and Joseph called th"
+    },
+    {
+     "t": 15737,
+     "ref": "Genesis 41",
+     "as_captioned": "Genesis 41",
+     "context": "k of uh Genesis chapter 41 verse 51 and verse 52 I'm linking it to that scripture we read in Isaiah 6266 rather vers 12 [[Genesis 41]] ver 4 51 he said and Joseph called the name of the firstborn man for God he said has made me forget all my toil for God"
+    },
+    {
+     "t": 17095,
+     "ref": "Revelation 2",
+     "as_captioned": "Revelation 2",
+     "context": "be open right now yes yes yes amen yes amen yes bring her here bring her here yes yes l l go everyone St out your hand [[Revelation 2]] ver3 we are praying now just allow them to be there 2 ver3 put it there please I know your works and we th d even where"
+    },
+    {
+     "t": 19262,
+     "ref": "Revelation 2:13",
+     "as_captioned": "revelation 2 verse 13",
+     "context": "take your seat and never go down what do you need to pray for where you are staying the place we read Revelation saying [[revelation 2 verse 13]] 2 verse 13 let's read together one 2 go read it again one 2 go yes where you stay matters a lot you must always learn h"
+    },
+    {
+     "t": 19339,
+     "ref": "Mark 5:2-5",
+     "as_captioned": "Mark 5 verse2 to5",
+     "context": "us see that man there say is a faithful man of God a faithful servant of God but they kill him because of where he stay [[Mark 5 verse2 to5]] and when he was Mark 5 verse two and when he was come out of the ship immediately they made him out of the to a man wit"
+    },
+    {
+     "t": 19706,
+     "ref": "1 Kings 21:10",
+     "as_captioned": "First Kings 21 verse 10",
+     "context": "d you they have nothing to offer you just see it in the scripture man somebody say thank you Jesus Z and and Del second [[First Kings 21 verse 10]] put it there have too good for Naughty Men set opposite him and command them to C accuse nabot that accus nabot and sai"
+    },
+    {
+     "t": 20068,
+     "ref": "1 Samuel 18:9",
+     "as_captioned": "1 Samuel 18:9",
+     "context": "r me where I stay and they are hindering my progress right now fire fire fire fire fire fire fire fire fire that is why [[1 Samuel 18:9]] say from that day saw keep on eying David keep on eying him why do I need to pray for where I am staying constantly nig"
+    },
+    {
+     "t": 20758,
+     "ref": "Psalms 29:1",
+     "as_captioned": "Psalm 29:1",
+     "context": "our myand your fire fighting theace of your husband your wife [Music] [Music] fire in the might name of Jesus pray amen [[Psalm 29:1]] the Lord will give strength unto his people the Lord will bless his people with peace concerning your household may the"
+    }
+   ]
+  },
+  {
+   "file": "238-WONDER NIGHT 31.01.2025.md",
+   "service_type": "Wonder Night",
+   "youtube_url": "https://www.youtube.com/watch?v=N3pvH9InGh4",
+   "duration_min": 60,
+   "references": [
+    {
+     "t": 136,
+     "ref": "Luke 15:1",
+     "as_captioned": "Luke 15:1",
+     "context": "s thing of not me not going to church every time I need to go back to my father when he came back things changed that's [[Luke 15:1]] 12 13 things changed come come come come come you've been going to church maybe somewhere else but you think you are bo"
+    },
+    {
+     "t": 1148,
+     "ref": "Matthew 16:18",
+     "as_captioned": "Matthew 16:18",
+     "context": "ur spirit oh Lord revive me oh Lord in the name of [Applause] Jesus say my father my father it is written it is written [[Matthew 16:18]] Matthew 16:8 I will build my church I will build my church and the Gate of Hell and the Gate of Hell shall not Prevail"
+    },
+    {
+     "t": 1148,
+     "ref": "Matthew 16:8",
+     "as_captioned": "Matthew 16:8",
+     "context": "ord revive me oh Lord in the name of [Applause] Jesus say my father my father it is written it is written Matthew 16:18 [[Matthew 16:8]] I will build my church I will build my church and the Gate of Hell and the Gate of Hell shall not Prevail shall not Pre"
+    },
+    {
+     "t": 3302,
+     "ref": "Genesis 8",
+     "as_captioned": "Genesis 8",
+     "context": "nge fruit s orange fruit orange seed then you shall sure we should be sure in that direction you want Financial Harvest [[Genesis 8]] 8:22 as long as he e it six time and harvest shall not [Music] cease all right pray over it quickly father I bless the"
+    }
+   ]
+  },
+  {
+   "file": "280-Waste My Wasters Prophetic Prayers 24.08.2025.md",
+   "service_type": "Waste My Wasters",
+   "youtube_url": "https://www.youtube.com/watch?v=cujfSZdTIB8",
+   "duration_min": 83,
+   "references": [
+    {
+     "t": 33,
+     "ref": "Psalms 106",
+     "as_captioned": "Psalms 106",
+     "context": "rate the servants of the Lord? Father, we thank you for the your servants. In Jesus' name we pray. Amen. In the book of [[Psalms 106]] :E1, the word of God reads uh praise the Lord. Oh, give thanks to the Lord uh for he is good. Uh for he is steadfast lov"
+    },
+    {
+     "t": 170,
+     "ref": "2 Corinthians 3:1",
+     "as_captioned": "2 Corinthians chapter 3:1",
+     "context": "prevail. Let your mercy speak. Let your mercy defend. Let your mercy arise in Jesus name we pray. Amen. In the book of [[2 Corinthians chapter 3:1]] 17 it says, \"Now the Lord is the spirit and where the spirit of the Lord is there is liberty. Uh let us begin to declar"
+    },
+    {
+     "t": 243,
+     "ref": "Revelation 12:1",
+     "as_captioned": "Revelations 12:1",
+     "context": "people on fire. Holy Spirit, we hand over the service into your hands. In Jesus' name, uh we pray. Amen. In the book of [[Revelations 12:1]] , it says they triumphed over him by the blood of the lamb and by the word of their testimony. They didn't love them lov"
+    },
+    {
+     "t": 1960,
+     "ref": "Philippians 2:12",
+     "as_captioned": "Philippians 2:12",
+     "context": "at's why Paul said the other day. He said, \"As you have always done in my presence, much more in my absence.\" >> That's [[Philippians 2:12]] . Forget about. He said, \"Much more in my absence, fashion out your salvation.\" >> Amen. with fear and trembling. >> So"
+    },
+    {
+     "t": 2099,
+     "ref": "Jeremiah 1:19",
+     "as_captioned": "Jeremiah 1 verse 19",
+     "context": "cerning my finances, concerning my marriage, concerning my family. I c that devil. I c that devil in the name of Jesus. [[Jeremiah 1 verse 19]] . Jeremiah 1:19. You can read for me, brother. >> And they shall fight against thee. >> And they shall fight against the"
+    },
+    {
+     "t": 2266,
+     "ref": "Jeremiah 1:19",
+     "as_captioned": "Jeremiah 1:19",
+     "context": "nd the branches >> of any condition in your life. Die by fire. >> Amen. >> Let it die by fire. >> In the name of Jesus. [[Jeremiah 1:19]] it says, \"And they shall fight against thee, for they shall not prevail against thee, for I am with thee, say the Lord,"
+    },
+    {
+     "t": 4793,
+     "ref": "Psalms 91",
+     "as_captioned": "Psalm 91",
+     "context": "ng to me here right now, you will live to see 2026. [Applause] No matter what is happening across the globe, I I invoke [[Psalm 91]] upon you and your family. in the name of Jesus Christ of Nazareth. The Lord will preserve you. The Lord will keep you."
+    }
+   ]
+  }
+ ]
+}

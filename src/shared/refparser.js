@@ -191,6 +191,7 @@
   function tokenize(text) {
     return String(text)
       .toLowerCase()
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')   // "Génesis" -> "genesis"
       .replace(/[–—]/g, '-')
       .replace(/(\d)\s*[:.]\s*(\d+)\s*-\s*(\d)/g, '$1 : $2 to $3') // 3:16-18
       .replace(/\b(verses?|vv?|vs)\.?\s+(\d+)\s*-\s*(\d)/g, '$1 $2 to $3') // verses 8-9
@@ -219,9 +220,55 @@
     return null;
   }
 
-  const CHAPTER_WORDS = new Set(['chapter', 'chapters', 'chap', 'ch']);
-  const VERSE_WORDS = new Set(['verse', 'verses', 'vs', 'v', 'vv', 'vers']);
-  const RANGE_WORDS = new Set(['to', 'through', 'thru', 'till', 'until', 'unto', 'and', 'dash']);
+  // Book names in other languages, taken from installed Bibles ("Johani", "VaRoma", "Mabasa"):
+  // setLocalBookNames([[names of Genesis], ..., [names of Revelation]]) replaces the previous set.
+  // Names of three letters or fewer are abbreviations and are matched in typed text only.
+  let localAliases = [];
+  function setLocalBookNames(lists) {
+    for (const a of localAliases) { const k = aliasList.indexOf(a); if (k >= 0) aliasList.splice(k, 1); }
+    localAliases = [];
+    const known = new Set(aliasList.map(a => a.tokens.join(' ')));
+    (lists || []).forEach((names, book) => {
+      for (const n of names || []) {
+        const tokens = tokenize(n).filter(t => t !== ':');
+        const phrase = tokens.join(' ');
+        if (!tokens.length || known.has(phrase) || /^\d+$/.test(phrase)) continue;
+        known.add(phrase);
+        const a = { tokens, book, typedOnly: phrase.replace(/\s/g, '').length <= 3, local: true };
+        aliasList.push(a); localAliases.push(a);
+      }
+    });
+    aliasList.sort((a, b) => b.tokens.length - a.tokens.length);
+    return localAliases.length;
+  }
+
+  // Speaker-profile aliases: extra spoken book-name variants gathered from one preacher's past
+  // services (e.g. "philippines" -> Philippians). Kept separate so a profile can be swapped or
+  // turned off without disturbing the built-in tables. Marked spoken-eligible.
+  let profileAliases = [];
+  function setProfileAliases(entries) {
+    for (const a of profileAliases) { const k = aliasList.indexOf(a); if (k >= 0) aliasList.splice(k, 1); }
+    profileAliases = [];
+    const known = new Set(aliasList.map(a => a.tokens.join(' ')));
+    (entries || []).forEach(e => {
+      if (e.book == null || e.book < 0 || e.book >= BOOKS.length) return;
+      for (const name of e.aliases || []) {
+        const tokens = tokenize(name).filter(t => t !== ':');
+        const phrase = tokens.join(' ');
+        if (!tokens.length || known.has(phrase) || /^\d+$/.test(phrase)) continue;
+        known.add(phrase);
+        const a = { tokens, book: e.book, typedOnly: false, profile: true };
+        aliasList.push(a); profileAliases.push(a);
+      }
+    });
+    aliasList.sort((a, b) => b.tokens.length - a.tokens.length);
+    return profileAliases.length;
+  }
+
+  // with Shona (chitsauko, ndima) and Ndebele (isahluko, ivesi) words
+  const CHAPTER_WORDS = new Set(['chapter', 'chapters', 'chap', 'ch', 'chitsauko', 'zvitsauko', 'isahluko', 'izahluko']);
+  const VERSE_WORDS = new Set(['verse', 'verses', 'vs', 'v', 'vv', 'vers', 'ndima', 'ivesi', 'amavesi']);
+  const RANGE_WORDS = new Set(['kusvika', 'to', 'through', 'thru', 'till', 'until', 'unto', 'and', 'dash']);
   const FILLER = new Set(['and', 'at', 'in', 'from', 'of', 'the']);
 
   // Parse "<chapter> [verse] <verse> [to <verse>]" after a book name.
@@ -343,8 +390,10 @@
         verse = chapter; chapter = 1;
       } else if (opts.speech) {
         // Spoken chapter-only refs need "chapter" (or are Psalms): avoids "mark two things" etc.
-        if (!(loc.explicitChapter || bookName === 'Psalms')) return null;
-        if (AMBIGUOUS.has(bookName) && !loc.explicitChapter) return null;
+        // opts.chapterOnlyOk relaxes this when a scripture lead-in ("in the book of …") has armed the
+        // detector, so "the book of Genesis 15" is caught as a chapter-only suggestion.
+        if (!(loc.explicitChapter || bookName === 'Psalms' || opts.chapterOnlyOk)) return null;
+        if (AMBIGUOUS.has(bookName) && !loc.explicitChapter && !opts.chapterOnlyOk) return null;
       }
     } else if (opts.speech && AMBIGUOUS.has(bookName) && !loc.explicitChapter && !loc.explicitVerse) {
       // "john three sixteen" is fine, but guard against small-number noise like "mark one one"
@@ -381,8 +430,8 @@
 
     if (verseEnd === verse) verseEnd = null;
     return {
-      book, bookName, chapter, verse, verseEnd, fromContext: !!fromContext, tokenEnd: loc.next,
-      label: formatRef(book, chapter, verse, verseEnd)
+      book, bookName, chapter, verse, verseEnd, fromContext: !!fromContext, chapterOnly: verse == null,
+      tokenEnd: loc.next, label: formatRef(book, chapter, verse, verseEnd)
     };
   }
 
@@ -424,5 +473,5 @@
       CHAPTER_WORDS.has(t) || parseNumber([t], 0, true) != null;
   }
 
-  return { BOOKS, findReferences, formatRef, tokenize, parseNumber, isContinuationToken };
+  return { BOOKS, findReferences, formatRef, tokenize, parseNumber, isContinuationToken, setLocalBookNames, setProfileAliases };
 });

@@ -18,12 +18,32 @@ contextBridge.exposeInMainWorld('lw', {
   importBible: () => ipcRenderer.invoke('bible:import'),
   installBible: (token, abbrev, name, overwrite) => ipcRenderer.invoke('bible:install', token, abbrev, name, overwrite),
   removeBible: (abbrev) => ipcRenderer.invoke('bible:remove', abbrev),
+  installBible2: (token, abbrev, name, overwrite, extra) => ipcRenderer.invoke('bible:install', token, abbrev, name, overwrite, extra),
+  // Bible Manager (the API.Bible key never comes back here)
+  biblesVersions: () => ipcRenderer.invoke('bibles:versions'),
+  biblesPassage: (abbrev, ref) => ipcRenderer.invoke('bibles:passage', abbrev, ref),
+  biblesPrefetch: (items) => ipcRenderer.invoke('bibles:prefetch', items),
+  biblesFavourite: (abbrev, on) => ipcRenderer.invoke('bibles:favourite', abbrev, on),
+  biblesRemove: (abbrev) => ipcRenderer.invoke('bibles:remove', abbrev),
+  biblesAbout: () => ipcRenderer.invoke('bibles:about'),
+  biblesEbibleCatalog: () => ipcRenderer.invoke('bibles:ebibleCatalog'),
+  biblesEbibleInstall: (id) => ipcRenderer.invoke('bibles:ebibleInstall', id),
+  biblesApiStatus: () => ipcRenderer.invoke('bibles:apiStatus'),
+  biblesApiSetConfig: (c) => ipcRenderer.invoke('bibles:apiSetConfig', c),
+  biblesApiTest: () => ipcRenderer.invoke('bibles:apiTest'),
+  biblesApiList: () => ipcRenderer.invoke('bibles:apiList'),
+  biblesApiAdd: (id) => ipcRenderer.invoke('bibles:apiAdd', id),
+  onBiblesProgress: (cb) => ipcRenderer.on('bibles:progress', (_e, p) => cb(p)),
+  onBiblesUsage: (cb) => ipcRenderer.on('bibles:usage', (_e, u) => cb(u)),
   openDataFolder: () => ipcRenderer.invoke('app:openDataFolder'),
   // optional AI verse finder (Claude API or local Ollama)
   aiStatus: () => ipcRenderer.invoke('ai:status'),
   aiSetKey: (key) => ipcRenderer.invoke('ai:setKey', key),
   aiFind: (opts) => ipcRenderer.invoke('ai:find', opts),
   aiOllamaModels: (url) => ipcRenderer.invoke('ai:ollamaModels', url),
+  // speaker profiles (detection tuning per preacher)
+  profileList: () => ipcRenderer.invoke('profile:list'),
+  profileGet: (id) => ipcRenderer.invoke('profile:get', id),
   // whisper speech engine
   whisperStart: () => ipcRenderer.invoke('whisper:start'),
   whisperStop: () => ipcRenderer.invoke('whisper:stop'),
@@ -88,6 +108,7 @@ contextBridge.exposeInMainWorld('lw', {
   onMediaError: (cb) => ipcRenderer.on('output:mediaError', (_e, i) => cb(i)),
   // song import from other programs
   importSongFiles: () => ipcRenderer.invoke('songs:importFiles'),
+  importEasyWorship: (chosen) => ipcRenderer.invoke('songs:easyworship', chosen),
   // PowerPoint / PDF
   presentCheck: () => ipcRenderer.invoke('present:check'),
   presentPick: () => ipcRenderer.invoke('present:pick'),

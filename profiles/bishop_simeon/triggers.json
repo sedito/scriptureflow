@@ -1,0 +1,371 @@
+{
+ "_about": "Phrases Bishop says right before / around scripture. Counts are from 297 transcripts (690 hours). Use reference_intro to arm the detector for the next ~10s; use quote_intro to arm text-matching against verses; use version_switch to change display translation; use continuation to resolve bare \"verse N\" against the last shown passage.",
+ "reference_intro_measured": [
+  {
+   "phrase": "book of",
+   "count": 893
+  },
+  {
+   "phrase": "the book of",
+   "count": 864
+  },
+  {
+   "phrase": "in the book of",
+   "count": 496
+  },
+  {
+   "phrase": "from the book of",
+   "count": 86
+  },
+  {
+   "phrase": "to the book of",
+   "count": 76
+  },
+  {
+   "phrase": "according to",
+   "count": 73
+  },
+  {
+   "phrase": "look at",
+   "count": 71
+  },
+  {
+   "phrase": "said in",
+   "count": 61
+  },
+  {
+   "phrase": "amen in the book of",
+   "count": 55
+  },
+  {
+   "phrase": "says in",
+   "count": 55
+  },
+  {
+   "phrase": "your word in",
+   "count": 54
+  },
+  {
+   "phrase": "written in",
+   "count": 52
+  },
+  {
+   "phrase": "it is written in",
+   "count": 51
+  },
+  {
+   "phrase": "is written in",
+   "count": 51
+  },
+  {
+   "phrase": "according to the book of",
+   "count": 44
+  },
+  {
+   "phrase": "why in",
+   "count": 41
+  },
+  {
+   "phrase": "readings from",
+   "count": 39
+  },
+  {
+   "phrase": "that's why in",
+   "count": 38
+  },
+  {
+   "phrase": "of your word in",
+   "count": 37
+  },
+  {
+   "phrase": "the bible says in",
+   "count": 37
+  },
+  {
+   "phrase": "at the book of",
+   "count": 37
+  },
+  {
+   "phrase": "bible says in",
+   "count": 37
+  },
+  {
+   "phrase": "give me",
+   "count": 37
+  },
+  {
+   "phrase": "look at the book of",
+   "count": 35
+  },
+  {
+   "phrase": "he said in",
+   "count": 34
+  },
+  {
+   "phrase": "bible in the book of",
+   "count": 33
+  },
+  {
+   "phrase": "reading from the book of",
+   "count": 31
+  },
+  {
+   "phrase": "my readings from",
+   "count": 31
+  },
+  {
+   "phrase": "take my readings from",
+   "count": 30
+  },
+  {
+   "phrase": "is in the book of",
+   "count": 27
+  },
+  {
+   "phrase": "found in",
+   "count": 27
+  },
+  {
+   "phrase": "hallelujah in the book of",
+   "count": 26
+  },
+  {
+   "phrase": "the bible say in",
+   "count": 26
+  },
+  {
+   "phrase": "on the book of",
+   "count": 26
+  },
+  {
+   "phrase": "bible say in",
+   "count": 26
+  },
+  {
+   "phrase": "based on the book of",
+   "count": 24
+  },
+  {
+   "phrase": "let's look at",
+   "count": 24
+  },
+  {
+   "phrase": "pray in the book of",
+   "count": 22
+  },
+  {
+   "phrase": "based on",
+   "count": 21
+  },
+  {
+   "phrase": "written it is written in",
+   "count": 20
+  },
+  {
+   "phrase": "the book of um",
+   "count": 20
+  },
+  {
+   "phrase": "book of um",
+   "count": 20
+  },
+  {
+   "phrase": "is found in",
+   "count": 20
+  },
+  {
+   "phrase": "word of your word in",
+   "count": 19
+  },
+  {
+   "phrase": "read in the book of",
+   "count": 19
+  },
+  {
+   "phrase": "the book of uh",
+   "count": 19
+  },
+  {
+   "phrase": "book of uh",
+   "count": 19
+  },
+  {
+   "phrase": "we saw in",
+   "count": 19
+  },
+  {
+   "phrase": "says in the book of",
+   "count": 18
+  },
+  {
+   "phrase": "say in the book of",
+   "count": 18
+  },
+  {
+   "phrase": "the bible said in",
+   "count": 18
+  },
+  {
+   "phrase": "bible said in",
+   "count": 18
+  },
+  {
+   "phrase": "i'll take my readings from",
+   "count": 17
+  },
+  {
+   "phrase": "revelation of your word in",
+   "count": 17
+  },
+  {
+   "phrase": "written in the book of",
+   "count": 17
+  },
+  {
+   "phrase": "read the book of",
+   "count": 17
+  },
+  {
+   "phrase": "open the book of",
+   "count": 15
+  },
+  {
+   "phrase": "amen the book of",
+   "count": 15
+  }
+ ],
+ "quote_intro_corpus_counts": {
+  "it is written": 917,
+  "in the book of": 901,
+  "the bible says": 870,
+  "prayer point": 823,
+  "the bible said": 545,
+  "in verse": 458,
+  "let's read": 399,
+  "the lord said": 377,
+  "jesus said": 204,
+  "taken from": 103,
+  "next verse": 101,
+  "it reads": 100,
+  "can you read": 67,
+  "scripture says": 46,
+  "look at verse": 46,
+  "the scripture says": 42,
+  "the word of god says": 28,
+  "the scripture said": 27,
+  "go to verse": 24,
+  "verse number": 23,
+  "read for us": 19,
+  "let us read": 18,
+  "open your bible": 17
+ },
+ "reading_cues": [
+  "take my readings from",
+  "i'll take my readings from",
+  "my readings from",
+  "reading from the book of",
+  "let's read",
+  "let us read",
+  "it reads",
+  "give me",
+  "open your bible",
+  "open the book of",
+  "look at the book of",
+  "let's look at"
+ ],
+ "reader_handoff": {
+  "pattern": "(pastor|deacon|evangelist|brother|sister|mama|elder) <name> (please )?(help me )?read",
+  "count": 29,
+  "note": "Someone else on a mic often reads the verse after Bishop names it. Keep the passage armed until reading ends, regardless of speaker."
+ },
+ "continuation": {
+  "bare_verse_mentions": 2281,
+  "next_verse_said": 101,
+  "patterns": [
+   "verse N",
+   "from verse N",
+   "from verse N to M",
+   "go to verse N",
+   "in verse N",
+   "next verse",
+   "look at verse N",
+   "give me verse N"
+  ],
+  "examples": [
+   "ook of Revelations 12 verse 11. Thank you Jesus. The book of Revelations 12 and verse 11, it reads, \"They conquered him by the b",
+   " said let us make man in our image after our likeness and then let them be from verse 28. Let them have let him He blessed them ",
+   "n. Let's get this done while you are still seated standing. Um Galatians 5 from verse 16 from TPT translation. How many of you y",
+   "t this September is already September to remember? >> Amen. >> Okay. Let's from verse 16 to 22. Yes. >> Let me emphasize this. >",
+   "eir freedom for these things will not inherit the kingdom realm of God? >> Yes. Verse 22. But the fruit produced by the Holy Spi",
+   "lking on the Holy Spirit, you will abandon the cravings of yourself. Self life. Verse 17 for yourself. Self life for your self l",
+   "s but they don't know why they are not able to accomplish it. And so he said in verse 17 Galatians, for yourself, for yourself l",
+   "One force makes you immature. And he says, which verse is that now? Verse what? Verse 17 said, for yourself life craves the thin"
+  ]
+ },
+ "version_switch": {
+  "mentions": {
+   "Message (MSG)": 150,
+   "Amplified (AMP)": 114,
+   "King James (KJV)": 137,
+   "Passion (TPT)": 103,
+   "New Living (NLT)": 31,
+   "Living Bible (TLB)": 28,
+   "NIV": 33,
+   "NKJV": 8,
+   "ESV": 2
+  },
+  "patterns": {
+   "MSG": [
+    "message translation",
+    "the message",
+    "message bible",
+    "message says"
+   ],
+   "AMP": [
+    "amplified",
+    "amplified says",
+    "amplified version"
+   ],
+   "KJV": [
+    "king james",
+    "king james version"
+   ],
+   "TPT": [
+    "tpt",
+    "passion translation"
+   ],
+   "NLT": [
+    "new living",
+    "nlt"
+   ],
+   "TLB": [
+    "living bible"
+   ],
+   "NIV": [
+    "niv",
+    "new international"
+   ],
+   "NKJV": [
+    "new king james",
+    "nkjv"
+   ]
+  }
+ },
+ "false_trigger_formulas": {
+  "note": "Prayer/deliverance formulas that match verse text but are NOT readings. Do not auto-display on text match alone (only if the reference is spoken).",
+  "phrases": [
+   "in the name of jesus christ of nazareth",
+   "in the name of jesus christ",
+   "i command thee in the name of jesus christ",
+   "by the blood of the lamb",
+   "the blood of jesus"
+  ],
+  "verses": [
+   "Acts 2:38",
+   "Acts 3:6",
+   "Acts 4:10",
+   "Acts 5:40",
+   "Acts 16:18"
+  ]
+ }
+}
