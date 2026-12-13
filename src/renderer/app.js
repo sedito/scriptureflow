@@ -52,10 +52,10 @@
 
   const DEFAULT_THEMES = [
     { id: 'theme-worship', name: 'Worship Blue', bgType: 'gradient', bgColor: '#0b1d4a', bgColor2: '#3a0d4f', fontFamily: 'Segoe UI', fontWeight: 700 },
-    { id: 'theme-scripture', name: 'Scripture Classic', bgType: 'gradient', bgColor: '#1c140c', bgColor2: '#3d2812', fontFamily: 'Georgia', fontWeight: 400, fontSize: 96, align: 'left', refColor: '#e8c37a', lineHeight: 1.35 },
-    { id: 'theme-dark', name: 'Simple Dark', bgType: 'color', bgColor: '#0a0a0a', fontFamily: 'Segoe UI', fontWeight: 600 },
+    { id: 'theme-scripture', name: 'Scripture Classic', bgType: 'gradient', bgColor: '#1c140c', bgColor2: '#3d2812', fontFamily: 'Segoe UI', fontWeight: 700, fontSize: 96, align: 'left', refColor: '#e8c37a', lineHeight: 1.35 },
+    { id: 'theme-dark', name: 'Simple Dark', bgType: 'color', bgColor: '#0a0a0a', fontFamily: 'Segoe UI', fontWeight: 700 },
     { id: 'theme-sunrise', name: 'Sunrise', bgType: 'gradient', bgColor: '#e0603a', bgColor2: '#5a1f6b', fontFamily: 'Segoe UI', fontWeight: 700, uppercase: true },
-    { id: 'theme-green', name: 'Forest', bgType: 'gradient', bgColor: '#0d2b1f', bgColor2: '#06141a', fontFamily: 'Calibri', fontWeight: 700 }
+    { id: 'theme-green', name: 'Forest', bgType: 'gradient', bgColor: '#0d2b1f', bgColor2: '#06141a', fontFamily: 'Segoe UI', fontWeight: 700 }
   ].map(t => Object.assign({}, LWRender.DEFAULT_THEME, t));
 
   const SAMPLE_SONGS = [
@@ -2109,6 +2109,162 @@
         : `Click a ${what} to use it behind songs${tab === 'camera' ? ', scriptures or the lower third' : ' or scriptures'}.`;
   }
 
+  // ---- Verse Detection: Whisper model (larger ones downloaded on request) and graphics card / processor
+  let whisperInfoCache = null;
+  async function refreshWhisperInfo() {
+    try { whisperInfoCache = await lw.whisperInfo(); } catch { return; }
+    const w = whisperInfoCache, det = S.settings.detection;
+    const sel = $('#sel-wmodel');
+    if (!sel) return;
+    sel.innerHTML = w.models.map(m => `<option value="${esc(m.id)}">${esc(m.label)}${m.installed ? '' : m.downloading != null ? ` (downloading ${Math.round(m.downloading * 100)}%)` : ` (download ${m.mb} MB)`}</option>`).join('');
+    sel.value = w.model;
+    $('#sel-wdevice').value = w.device;
+    const r = w.running, cur = w.models.find(m => m.id === w.model);
+    const lines = [];
+    if (r) lines.push(`Running: <b>${esc((w.models.find(m => m.id === r.modelId) || {}).label || r.model)}</b> on <b>${esc(r.gpu ? r.gpuName : 'the processor')}</b>${r.backend ? ` (${esc(r.backend)})` : ''}`);
+    else lines.push('Starts when you press Start Listening.');
+    if (cur && !cur.installed) lines.push(`${esc(cur.label)} is not downloaded yet: the built-in Base model is used until it is.`);
+    if (!w.gpuBuild) lines.push('This copy has no graphics-card engine: Whisper runs on the processor.');
+    else if (w.gpuFailed) lines.push(`⚠ The graphics card engine could not start here${w.gpuError ? ` (${esc(w.gpuError)})` : ''}, so the processor is used. Updating the graphics driver may help.`);
+    if (w.device === 'gpu' && r && !r.gpu) lines.push('“Graphics card” is chosen but none works here: listening on the processor instead.');
+    if (cur && cur.gpu && r && !r.gpu) lines.push('⚠ This model is slow on the processor: choose Base or Small, or a computer with a graphics card.');
+    $('#whisper-info').innerHTML = lines.join('<br>');
+    drawCudaRow(w.cuda);
+    det.whisperModel = w.model; det.whisperDevice = w.device;
+  }
+  // The optional NVIDIA (CUDA) engine: download / remove
+  function drawCudaRow(c) {
+    const txt = $('#cuda-text'), btn = $('#btn-cuda');
+    if (!txt || !c) return;
+    btn.disabled = c.downloading != null;
+    if (c.downloading != null) { txt.textContent = `Downloading the NVIDIA engine… ${Math.round(c.downloading * 100)}%`; btn.textContent = 'Downloading…'; }
+    else if (c.installed) {
+      txt.innerHTML = c.failed ? 'NVIDIA engine installed, but no NVIDIA graphics card answered here: the standard engine is used.'
+        : 'NVIDIA engine (CUDA) installed: used first on NVIDIA graphics cards.';
+      btn.textContent = 'Remove';
+    } else { txt.textContent = 'NVIDIA graphics card? The NVIDIA engine (CUDA) runs the larger models faster on it.'; btn.textContent = `Download (${c.mb} MB)`; }
+  }
+  // ---- Deepgram (cloud speech engine): the key is typed here and sent to the main process only
+  async function refreshDeepgramInfo() {
+    if (!lw.deepgramInfo) return;
+    let i;
+    try { i = await lw.deepgramInfo(); } catch { return; }
+    const h = Math.floor(i.monthSeconds / 3600), m = Math.round(i.monthSeconds % 3600 / 60);
+    const lines = [i.keySaved ? 'API key saved ✓ (stored encrypted on this computer)'
+      : 'No key yet: create an account at <b>console.deepgram.com</b>, make an API key and paste it above.'];
+    lines.push(`This month: ${h ? h + ' h ' : ''}${m} min of sound sent to Deepgram (${esc(i.model)}). Deepgram charges per minute of sound; check your balance at console.deepgram.com.`);
+    if (LWDetect.listening && LWDetect.engine === 'deepgram' && LWDetect.activeEngine !== 'deepgram')
+      lines.push(`⚠ Deepgram is not in use right now (${esc(LWDetect.deepgramProblem || 'unavailable')}): Whisper is listening and Deepgram is tried again every 30 s.`);
+    $('#dg-info').innerHTML = lines.join('<br>');
+    $('#dg-key').placeholder = i.keySaved ? '•••••••• (saved — paste a new key to replace it)' : 'Paste the key from console.deepgram.com';
+  }
+  function initDeepgramSettings() {
+    if (!lw.deepgramInfo) return;
+    $('#dg-save').onclick = async () => {
+      const key = $('#dg-key').value.trim();
+      if (!key) {
+        if (!await confirmBox('Remove the saved Deepgram key from this computer?', 'Remove')) return;
+      } else {
+        const t = await lw.deepgramTest(key);
+        if (!t.ok && !await confirmBox(`${t.message}. Save the key anyway?`, 'Save')) return;
+      }
+      try { await lw.deepgramSetKey(key); toast(key ? 'Deepgram key saved' : 'Deepgram key removed', 'ok'); }
+      catch (err) { toast('Could not save the key: ' + ipcError(err), 'error'); }
+      $('#dg-key').value = '';
+      refreshDeepgramInfo();
+    };
+    $('#dg-test').onclick = async () => {
+      const t = await lw.deepgramTest($('#dg-key').value.trim());
+      toast('Deepgram: ' + t.message, t.ok ? 'ok' : 'error');
+    };
+    LWDetect.on('status', () => { if (S.settings.detection.engine === 'deepgram') setTimeout(refreshDeepgramInfo, 300); });
+  }
+  async function initWhisperSettings() {
+    const det = S.settings.detection;
+    if (!lw.whisperInfo) return;
+    try { await lw.whisperConfigure({ model: det.whisperModel || 'base.en', device: det.whisperDevice || 'auto' }); } catch { /* engine missing */ }
+    await refreshWhisperInfo();
+    lw.onWhisperProgress(({ id, fraction }) => {
+      if (id === 'engine-cuda') { if (whisperInfoCache) drawCudaRow({ ...whisperInfoCache.cuda, downloading: fraction < 1 ? fraction : null }); return; }
+      const opt = $(`#sel-wmodel option[value="${CSS.escape(id)}"]`);
+      const m = whisperInfoCache && whisperInfoCache.models.find(x => x.id === id);
+      if (opt && m) opt.textContent = fraction >= 1 ? m.label : `${m.label} (downloading ${Math.round(fraction * 100)}%)`;
+      if (fraction >= 1) refreshWhisperInfo();
+    });
+    $('#sel-wmodel').onchange = async (e) => {
+      const id = e.target.value;
+      const m = whisperInfoCache.models.find(x => x.id === id);
+      if (m && !m.installed) {
+        const ok = await confirmBox(`Download ${m.label}? It is ${m.mb} MB (whisper.cpp model, MIT licence), stored on this computer and used from then on, also offline.${m.gpu ? ' This model needs a graphics card to keep up with a preacher.' : ''}`, 'Download');
+        if (!ok) { e.target.value = whisperInfoCache.model; return; }
+        await lw.whisperConfigure({ model: id });
+        refreshWhisperInfo();
+        toast(`Downloading ${m.label}…`);
+        try { await lw.whisperDownload(id); toast(`${m.label} downloaded and in use`, 'ok'); }
+        catch (err) { toast('Download failed: ' + ipcError(err), 'error'); }
+      } else {
+        await lw.whisperConfigure({ model: id });
+      }
+      saveSettings(); refreshWhisperInfo();
+    };
+    $('#btn-cuda').onclick = async () => {
+      const c = whisperInfoCache && whisperInfoCache.cuda;
+      if (!c || c.downloading != null) return;
+      if (c.installed) {
+        if (!await confirmBox('Remove the NVIDIA engine from this computer? The standard graphics engine is used instead.', 'Remove')) return;
+        await lw.whisperRemoveCuda(); refreshWhisperInfo(); return;
+      }
+      if (!await confirmBox(`Download the NVIDIA engine? It is ${c.mb} MB (about 1.2 GB installed): the official whisper.cpp CUDA build (MIT licence) with NVIDIA's CUDA libraries. It needs an NVIDIA graphics card with a driver from 2023 or later; on other computers the standard engine keeps being used.`, 'Download')) return;
+      drawCudaRow({ ...c, downloading: 0 });
+      toast('Downloading the NVIDIA engine…');
+      try { await lw.whisperDownloadCuda(); toast('NVIDIA engine installed', 'ok'); }
+      catch (err) { toast('Download failed: ' + ipcError(err), 'error'); }
+      refreshWhisperInfo();
+    };
+    $('#sel-wdevice').onchange = async (e) => { await lw.whisperConfigure({ device: e.target.value }); saveSettings(); setTimeout(refreshWhisperInfo, 300); };
+    // the engine reports what it runs on once it has started
+    LWDetect.on('status', (s) => { if (s.state === 'listening' || s.state === 'idle') setTimeout(refreshWhisperInfo, 200); });
+  }
+
+  // ---- Detection log: what the speech engine heard and what it found, per day
+  async function detectionLog() {
+    const days = await lw.detectLogDays();
+    let day = days[0] || '';
+    modal({
+      title: 'Detection log', cls: 'wide',
+      build: (b) => {
+        const draw = async () => {
+          const rows = day ? await lw.detectLogRead(day) : [];
+          const hits = rows.filter(r => r.refs && r.refs.length).length;
+          const avg = rows.length ? rows.reduce((n, r) => n + (r.ms || 0), 0) / rows.length / 1000 : 0;
+          b.innerHTML = `<div class="row" style="align-items:center;gap:8px;margin-bottom:8px">
+              <select id="dlog-day">${days.length ? days.map(d => `<option ${d === day ? 'selected' : ''}>${d}</option>`).join('') : '<option>No log yet</option>'}</select>
+              <label class="check"><input type="checkbox" id="dlog-hits"> <span>Only phrases with a reference</span></label>
+              <div class="tb-spacer"></div><button id="dlog-open">Open folder</button></div>
+            <p class="hint">${rows.length} phrases · ${hits} with a reference${avg ? ` · average ${avg.toFixed(1)} s to transcribe` : ''}. A verse that was said but not found shows what Whisper heard instead: look for the reference in the text.</p>
+            <div class="dlog-list" id="dlog-list"></div>`;
+          const list = $('#dlog-list', b);
+          const show = () => {
+            const only = $('#dlog-hits', b).checked;
+            list.innerHTML = rows.filter(r => !only || (r.refs && r.refs.length)).map(r => {
+              const t = new Date(r.t);
+              return `<div class="dlog-row ${r.refs && r.refs.length ? 'hit' : ''}"><span class="tm">${t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+                <span>${esc(r.text)}<span class="refs">${(r.refs || []).map(x => `<b>${esc(x)}</b>`).join('')}</span></span>
+                <span class="ms" title="${esc(r.engine || '')}">${r.ms ? (r.ms / 1000).toFixed(1) + ' s' : ''}</span></div>`;
+            }).join('') || '<p class="hint">Nothing heard on this day.</p>';
+            list.scrollTop = list.scrollHeight;
+          };
+          $('#dlog-hits', b).onchange = show;
+          $('#dlog-day', b).onchange = (e) => { day = e.target.value; draw(); };
+          $('#dlog-open', b).onclick = () => lw.detectLogOpen();
+          show();
+        };
+        draw();
+      },
+      buttons: [{ label: 'Close' }]
+    });
+  }
+
   function makeMediaItem(entries) {
     const kind = entries[0].kind;
     const slides = entries.map(e => ({
@@ -3251,9 +3407,19 @@
     $('#sel-engine').onchange = async (e) => {
       det.engine = e.target.value; saveSettings();
       $('#chk-focused').disabled = det.engine !== 'vosk';
+      showEngineCfg();
       LWDetect.configure({ engine: det.engine });
       if (LWDetect.listening) { await LWDetect.stop(); toggleDetection(); }
     };
+    function showEngineCfg() {
+      $('#whisper-cfg').hidden = det.engine === 'vosk';      // Whisper is also Deepgram's backup
+      $('#deepgram-cfg').hidden = det.engine !== 'deepgram';
+      if (det.engine === 'deepgram') refreshDeepgramInfo();
+    }
+    showEngineCfg();
+    initWhisperSettings();
+    initDeepgramSettings();
+    $('#btn-detect-log').onclick = detectionLog;
     // Speaker profile dropdown (populated from the installed profiles found at startup).
     const selProfile = $('#sel-profile');
     if (selProfile) {
@@ -3350,7 +3516,7 @@
     }
     const chosenVersion = S.settings.bibleVersion;
     LWDetect.setModelUrl(info.modelUrl);
-    S.engines = { whisper: info.whisperPresent, vosk: info.modelPresent };
+    S.engines = { whisper: info.whisperPresent, vosk: info.modelPresent, deepgram: !!lw.deepgramStart };
 
     // data
     const [songs, themes, settings, sched, media] = await Promise.all([lw.load('songs'), lw.load('themes'), lw.load('settings'), lw.load('schedule-current'), lw.load('media')]);
@@ -3378,6 +3544,14 @@
     delete S.settings.windowBounds; delete S.settings.windowMaximized;  // owned by main process
     S.themes = (themes && themes.length ? themes : DEFAULT_THEMES).map(t => Object.assign({}, LWRender.DEFAULT_THEME, t));
     if (!themes) lw.save('themes', S.themes);
+    // 1.9.13: songs and Bible verses use the stage display's font (Segoe UI, bold). Done once for the
+    // saved themes and the lower third; a font chosen afterwards in a theme is kept.
+    if (!S.settings.stageFontApplied) {
+      S.themes.forEach(t => { t.fontFamily = 'Segoe UI'; t.fontWeight = 700; });
+      S.settings.lowerThird = Object.assign({}, S.settings.lowerThird, { fontFamily: 'Segoe UI', fontWeight: 700 });
+      S.settings.stageFontApplied = 1;
+      lw.save('themes', S.themes); saveSettings();
+    }
     // Scripture reference becomes bold and centred, and text auto-fits (enlarges short verses to fill
     // the screen). Applied once to saved themes; changeable afterwards in the theme editor.
     if (!S.settings.refStyleApplied) {

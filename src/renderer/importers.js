@@ -15,9 +15,11 @@
   }
   const blocks = (lyrics) => String(lyrics || '').split(/\n\s*\n/).filter(b => b.trim()).length;
 
-  async function songs() {
-    let r;
-    try { r = await window.lw.importSongFiles(); } catch (e) { return app.toast('Import failed: ' + e.message, 'error'); }
+  async function songs(pre) {
+    let r = pre;
+    if (!r) {
+      try { r = await window.lw.importSongFiles(); } catch (e) { return app.toast('Import failed: ' + e.message, 'error'); }
+    }
     if (!r) return;
     if (!r.songs.length) {
       return app.toast(r.errors.length ? r.errors.map(e => `${e.file}: ${e.error}`).join(' · ') : 'No songs found', 'error');
@@ -95,6 +97,47 @@
     return mdl;
   }
 
+  // ------------------------------------------------------------------ one-click EasyWorship
+  async function runEw(chosen) {
+    let r;
+    try { r = await window.lw.importEasyWorship(chosen); } catch (e) { return app.toast('Import failed: ' + e.message, 'error'); }
+    if (!r || (!r.songs.length && !r.errors.length)) return app.toast('No songs found in EasyWorship', 'error');
+    return songs(r);
+  }
+
+  async function easyworship() {
+    let d;
+    try { d = await window.lw.importEasyWorship(); } catch (e) { return app.toast('EasyWorship search failed: ' + e.message, 'error'); }
+    const cands = (d && d.candidates) || [];
+    if (!cands.length) {
+      return app.modal({
+        title: 'No EasyWorship songs found', cls: 'narrow',
+        build: (b) => {
+          b.innerHTML = `<p>ScriptureFlow looked in the usual EasyWorship location (<code>Users\\Public\\Documents\\Softouch\\EasyWorship</code>) but found no song database on this PC.</p>
+            <p>If EasyWorship stores its data elsewhere, or you have its <b>Songs.db</b> and <b>SongWords.db</b> together on a USB stick, use <b>Import Songs…</b> and pick the <b>Songs.db</b> file.</p>`;
+        },
+        buttons: [{ label: 'Close' }, { label: 'Import Songs…', cls: 'primary', onClick: () => songs() }]
+      });
+    }
+    if (cands.length === 1) return runEw([cands[0]]);
+    const picks = cands.map(() => true);
+    app.modal({
+      title: 'Import from EasyWorship', cls: 'narrow',
+      build: (b) => {
+        b.innerHTML = `<p>Found ${cands.length} EasyWorship song libraries on this PC. Choose which to import — duplicates are sorted out in the next step.</p>
+          ${cands.map((c, i) => `<label class="check" style="display:block;margin:4px 0">
+            <input type="checkbox" data-i="${i}" checked> <b>${app.esc(c.label)}</b> — ${c.count} song${c.count === 1 ? '' : 's'}</label>`).join('')}`;
+        $$('input[data-i]', b).forEach(c => c.onchange = () => { picks[+c.dataset.i] = c.checked; });
+      },
+      buttons: [{ label: 'Cancel' }, {
+        label: 'Import', cls: 'primary', onClick: () => {
+          const chosen = cands.filter((_, i) => picks[i]);
+          if (chosen.length) runEw(chosen);
+        }
+      }]
+    });
+  }
+
   // ------------------------------------------------------------------ PowerPoint / PDF
   let pdfjs = null;
   async function loadPdfJs() {
@@ -168,5 +211,5 @@
     $('#btn-present-import').onclick = presentation;
   }
 
-  window.LWImport = { init, songs, presentation, findDuplicate };
+  window.LWImport = { init, songs, easyworship, presentation, findDuplicate };
 })();

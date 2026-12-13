@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- ScriptureFlow: an open Bible with a cross of light above it and the "flow" running out beneath -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14286a"/>
+      <stop offset="1" stop-color="#3d1670"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe7a1"/>
+      <stop offset="1" stop-color="#f0a92e"/>
+    </linearGradient>
+    <linearGradient id="gold2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd877"/>
+      <stop offset="1" stop-color="#d98d1c"/>
+    </linearGradient>
+    <linearGradient id="flow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5fd0ff"/>
+      <stop offset="0.5" stop-color="#8fb8ff"/>
+      <stop offset="1" stop-color="#c29bff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.36" r="0.42">
+      <stop offset="0" stop-color="#ffd666" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffd666" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#glow)"/>
+  <!-- cross of light -->
+  <path d="M256 62v104M216 102h80" stroke="url(#gold)" stroke-width="22" stroke-linecap="round"/>
+  <!-- open book -->
+  <path d="M250 200C206 172 150 166 96 174v172c54-8 110-1 154 26z" fill="url(#gold)"/>
+  <path d="M262 200c44-28 100-34 154-26v172c-54-8-110-1-154 26z" fill="url(#gold2)"/>
+  <!-- page lines -->
+  <g stroke="#7a4a0a" stroke-opacity="0.35" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M128 214c34-4 70 0 100 14"/>
+    <path d="M128 252c34-4 70 0 100 14"/>
+    <path d="M128 290c34-4 70 0 100 14"/>
+    <path d="M384 214c-34-4-70 0-100 14"/>
+    <path d="M384 252c-34-4-70 0-100 14"/>
+    <path d="M384 290c-34-4-70 0-100 14"/>
+  </g>
+  <!-- the flow -->
+  <path d="M84 410c56-34 114 30 172 0s116-34 172 0" stroke="url(#flow)" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <path d="M124 452c44-24 88 22 132 0s88-24 132 0" stroke="url(#flow)" stroke-width="16" fill="none" stroke-linecap="round" opacity="0.7"/>
+</svg>

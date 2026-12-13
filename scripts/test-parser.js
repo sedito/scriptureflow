@@ -92,5 +92,31 @@ check('1 Sam 3:10', ['1 Samuel 3:10']);
 check('John 3:99', []);
 check('John 3:35-99', ['John 3:35-36']);
 
+// speech-engine misspellings (Whisper): nearest book name, only with a chapter and verse after it
+check('Provabs 3 vs 5 & 6', ['Proverbs 3:5-6'], S);
+check('Philippines 4 13', ['Philippians 4:13'], S);
+check('Jon 3 16', ['John 3:16'], S);
+check('Deutronomy 6 5', ['Deuteronomy 6:5'], S);
+check('Galations chapter five verse twenty two', ['Galatians 5:22'], S);
+check('Ecclesiates 3 1', ['Ecclesiastes 3:1'], S);
+check('Zachariah 4 6', ['Zechariah 4:6'], S);
+check('point number 3 is 5 things', [], S);
+check('my romance 3 5', [], S);
+check('Deutronomy chapter 6', [], S);
+check('Provabs 3 5', [], {});
+check('Let us read from 1 Corinthians 13, 4-7.', ['1 Corinthians 13:4-7'], S);
+check('1 Corinthians 13 4-7', ['1 Corinthians 13:4-7']);
+check('Ephesians 2v8-9', ['Ephesians 2:8-9'], S);
+// Deepgram's smart formatting writes numbers as digits
+check('turn to John 3 16 for God so loved', ['John 3:16'], S);
+check('1st Corinthians 13 4 to 7 love is patient', ['1 Corinthians 13:4-7'], S);
+check('2nd Timothy 3:16-17', ['2 Timothy 3:16-17'], S);
+check('First John 1 9 if we confess', ['1 John 1:9'], S);
+check('Let us read from First Corinthians thirteen:four-seven', ['1 Corinthians 13:4-7'], S);
+check('John three:sixteen', ['John 3:16'], S);
+check('Romans eight twenty-eight', ['Romans 8:28'], S);
+check('Psalm twenty-three verse one', ['Psalm 23:1'], S);
+check('Romans 8 28-30', ['Romans 8:28-30']);           // typed text is never guessed
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

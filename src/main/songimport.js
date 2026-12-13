@@ -357,6 +357,65 @@ function parseEasyWorshipDbHandle(db) {
   return rows.map(r => song({ title: r.title, lyrics: ewLyrics(rtfToText(r.words || '')) }, 'EasyWorship schedule'));
 }
 
+// Find installed EasyWorship song libraries (Windows). EasyWorship nests its data as
+//   ...\Softouch\EasyWorship\<profile>\<version>\Databases\Data\Songs.db (+ SongWords.db)
+// and keeps dated backups under ...\Databases\Archive\. We return each live Songs.db that has a
+// sibling SongWords.db, skip the Archive backups, and skip the dead 2009-era file that is not
+// SQLite. Each result carries a friendly label and the song count, newest/largest first.
+function easyWorshipLabel(songsFile) {
+  const parts = songsFile.split(/[\\/]/);
+  const lower = parts.map(p => p.toLowerCase());
+  const ew = lower.lastIndexOf('easyworship');
+  const dbIdx = lower.indexOf('databases', ew + 1);
+  const segs = (ew >= 0 && dbIdx > ew ? parts.slice(ew + 1, dbIdx) : []).filter(Boolean);
+  return segs.length ? segs.join(' · ') : 'EasyWorship';
+}
+
+function easyWorshipLibraryInfo(songsFile) {
+  let db = null;
+  try {
+    db = openSqlite(songsFile);
+    const t = tablesOf(db);
+    if (!t.song) return null;
+    let count = 0;
+    try { count = db.prepare('SELECT count(*) AS c FROM song').get().c; } catch { /* ignore */ }
+    let mtime = 0;
+    try { mtime = fs.statSync(songsFile).mtimeMs; } catch { /* ignore */ }
+    return { songsFile, label: easyWorshipLabel(songsFile), count, mtime };
+  } catch { return null; } finally { if (db) try { db.close(); } catch { /* ignore */ } }
+}
+
+function findEasyWorshipDatabases() {
+  if (process.platform !== 'win32') return [];
+  const roots = [];
+  const addRoot = (p) => { if (p && !roots.includes(p)) roots.push(p); };
+  if (process.env.PUBLIC) addRoot(path.join(process.env.PUBLIC, 'Documents', 'Softouch', 'EasyWorship'));
+  addRoot('C:\\Users\\Public\\Documents\\Softouch\\EasyWorship');
+  if (process.env.USERPROFILE) addRoot(path.join(process.env.USERPROFILE, 'Documents', 'Softouch', 'EasyWorship'));
+  const out = [], seen = new Set();
+  const walk = (dir, depth) => {
+    if (depth > 6) return;
+    let ents;
+    try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    const songs = ents.find(e => e.isFile() && e.name.toLowerCase() === 'songs.db');
+    const words = ents.find(e => e.isFile() && e.name.toLowerCase() === 'songwords.db');
+    if (songs && words) {
+      const file = path.join(dir, songs.name), key = file.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        const info = easyWorshipLibraryInfo(file);
+        if (info && info.count > 0) out.push(info);
+      }
+    }
+    for (const e of ents) {
+      if (!e.isDirectory() || /^archive$/i.test(e.name)) continue;   // Archive holds dated backups
+      walk(path.join(dir, e.name), depth + 1);
+    }
+  };
+  for (const r of roots) walk(r, 0);
+  return out.sort((a, b) => b.count - a.count || b.mtime - a.mtime);
+}
+
 // ------------------------------------------------------------------ ProPresenter
 // 4-6: XML. Groups (RVSlideGrouping name="Verse 1") hold slides; each text element carries its
 // words as base64 PlainText (6) or RTFData (4-6).
@@ -513,5 +572,5 @@ function findDuplicate(s, library) {
 
 module.exports = {
   parseFile, parseText, parseOpenLPDb, parseOsz, parseOpenLyrics, openlpLyrics, parseEasyWorshipDb, parseEwsx, ewsxFromDb,
-  parsePro6, parsePro7, rtfToText, readZip, sectionName, findDuplicate, songKey, EXTENSIONS
+  parsePro6, parsePro7, rtfToText, readZip, sectionName, findDuplicate, songKey, EXTENSIONS, findEasyWorshipDatabases
 };

@@ -110,8 +110,8 @@ function buildArgs(job) {
 // What the output shows, as a timeline entry (null when nothing worth logging changed).
 function describeState(st) {
   if (!st) return { type: 'blank', title: 'Blank' };
-  if (st.panic) return { type: 'panic', title: 'Panic (' + (st.panic.mode === 'logo' ? 'logo' : 'black') + ')' };
-  if (st.black) return { type: 'black', title: 'Black' };
+  if (st.panic) return { type: 'panic', title: 'Clear (' + (st.panic.mode === 'logo' ? 'logo' : 'black') + ')' };
+  if (st.black) return { type: 'black', title: 'Logo' };
   const s = st.clear ? null : st.slide;
   const item = st.item || null;
   if (!s) return { type: 'blank', title: st.clear ? 'Clear' : 'Blank' };

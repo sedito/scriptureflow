@@ -80,7 +80,11 @@ async function setupModel() {
 }
 
 async function setupWhisper() {
-  const have = WHISPER_FILES.every(f => fs.existsSync(path.join(WHISPER_DIR, f)));
+  // scripts/build-whisper-vulkan.cmd writes a better processor engine here (processor variants
+  // instead of one ggml-cpu.dll, so it also runs without AVX2): never overwrite that one
+  const ownBuild = fs.existsSync(WHISPER_DIR) && fs.readdirSync(WHISPER_DIR).some(f => /^ggml-cpu-.+\.dll$/.test(f)) &&
+    fs.existsSync(path.join(WHISPER_DIR, 'whisper-server.exe'));
+  const have = ownBuild || WHISPER_FILES.every(f => fs.existsSync(path.join(WHISPER_DIR, f)));
   if (have) console.log('Whisper engine already present: ' + WHISPER_DIR);
   else {
     const { execFileSync } = require('child_process');

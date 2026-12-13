@@ -32,7 +32,7 @@
     });
     const st = S.settings.outputs.stream;
     if (st.window || st.ndi) parts.push(st.ndi ? 'NDI' : 'Stream');
-    b.textContent = 'Displays' + (parts.length ? ' · ' + parts.join(' ') : '');
+    b.querySelector('.lbl').textContent = 'Displays' + (parts.length ? ' · ' + parts.join(' ') : '');
     b.title = S.displays.map((d, i) => `${i + 1}: ${d.label.replace(/^\d+:\s*/, '')} → ${{ projector: 'Projector', stage: 'Stage display', none: '—' }[roleOf(d)]}`).join('\n') +
       (st.window ? '\nStream output window' : '') + (st.ndi ? `\nNDI source “${st.ndiName}”` : '');
     const ndiBad = st.ndi && outStatus && outStatus.ndi && outStatus.ndi.state === 'error';
@@ -66,7 +66,7 @@
                 <option value="none" ${roles[d.id] === 'none' ? 'selected' : ''}>None</option>
               </select></td></tr>`).join('')}
           </table>
-          <p class="hint">Several displays can show the projector. The stage display shows the current and next slide, a clock, the sermon timer and messages from the booth (Stage tab). <b>Output On</b> opens them all; a display with this window on it still works but covers it.</p>
+          <p class="hint">Several displays can show the projector. The stage display shows the current and next slide, the sermon timer and messages from the booth (Stage tab). <b>Output On</b> opens them all; a display with this window on it still works but covers it.</p>
           <div class="section-title">Stream output (lower third for OBS / vMix)</div>
           <p class="hint" style="margin-top:0">Always the lower third, whatever the projector shows: lyrics and verses in a bar, no photos or videos.</p>
           <label class="check"><input type="checkbox" id="so-window" ${st.window ? 'checked' : ''}> Open a <b>Stream output</b> window on the key colour (capture it with Window Capture and a Chroma Key filter)</label>
@@ -174,10 +174,21 @@
 
   function onStage(st) { if (preview && previewOn) preview.update(st); }
 
+  // how scriptures look on the stage display: plain, the live screen's theme, or any theme
+  function fillScriptureLook() {
+    const sel = $('#st-scrlook');
+    if (!sel) return;
+    const cur = S.settings.stage.scriptureLook || '';
+    const opts = [['', 'Plain: white words on black'], ['live', 'Same theme as the live screen'], ...S.themes.map(t => [t.id, 'Theme: ' + t.name])];
+    sel.innerHTML = opts.map(([v, l]) => `<option value="${app.esc(v)}" ${v === cur ? 'selected' : ''}>${app.esc(l)}</option>`).join('');
+    if (sel.value !== cur) sel.value = '';
+  }
+
   function onTab(active) {
     previewOn = active;
     if (active) {
       if (!preview) preview = new LWStage.Display($('#stage-preview'));
+      fillScriptureLook();
       preview.update(app.stageState());
       const hasStage = S.displays.some(d => roleOf(d) === 'stage');
       $('#st-hint').textContent = hasStage
@@ -234,7 +245,7 @@
                 <label class="field">Port<input type="number" id="rm-port" value="${r.port}" min="1024" max="65535" style="width:100px"></label></div>
               <label class="field">Network (the church Wi-Fi)<select id="rm-addr"></select></label>
               <div class="hint" id="rm-status"></div>
-              <p class="hint">Scan the code with the phone's camera, or type the address. The phone shows what you see here: the live output, this screen, Preview and Live with their slides and the schedule, with Next/Back, Go Live, Black, Clear, the sermon timer and stage messages. The phone must be on the same network as this PC. If Windows asks, allow ScriptureFlow on <b>private</b> networks.</p>
+              <p class="hint">Scan the code with the phone's camera, or type the address. The phone shows what you see here: the live output, this screen, Preview and Live with their slides and the schedule, with Next/Back, Go Live, Logo, Clear, the sermon timer and stage messages. The phone must be on the same network as this PC. If Windows asks, allow ScriptureFlow on <b>private</b> networks.</p>
             </div>
             <div class="rm-qrbox"><div id="rm-qr"></div><div class="rm-url" id="rm-url"></div></div>
           </div>`;
@@ -267,8 +278,8 @@
     switch (c.cmd) {
       case 'next': app.stepLive(1); break;
       case 'prev': app.stepLive(-1); break;
-      case 'black': app.toggleBlack(); say(S.output.black ? 'Black on' : 'Black off'); break;
-      case 'clear': app.toggleClear(); say(S.output.clear ? 'Clear on' : 'Clear off'); break;
+      case 'black': app.toggleBlack(); say(S.output.black ? 'Logo on' : 'Logo off'); break;
+      case 'clear': app.toggleClear(); say(S.output.clear ? 'Text hidden' : 'Text shown'); break;
       case 'item': {
         const it = S.schedule.items.find(x => x.id === c.id);
         if (it) { app.setPreview(it, 0); app.goLive(it, 0); say('Live: ' + it.title); }
@@ -296,7 +307,7 @@
     app = ctx; S = ctx.S;
     const st = S.settings.stage;
     $('#st-min').value = st.minutes; $('#st-warn').value = st.warnMinutes;
-    $('#st-clock24').checked = !!st.clock24; $('#st-shownext').checked = st.showNext !== false;
+    $('#st-shownext').checked = st.showNext !== false;
     timerReset();
     $('#st-min').onchange = (e) => { st.minutes = Math.max(1, Math.min(300, +e.target.value || 30)); app.saveSettings(); if (!T().running) timerReset(); };
     $('#st-warn').onchange = (e) => { st.warnMinutes = Math.max(0, +e.target.value || 0); T().warn = st.warnMinutes * 60; app.saveSettings(); app.pushStage(); };
@@ -310,8 +321,9 @@
     $('#st-msg-clear').onclick = () => setMessage('');
     $$('#st-quick button').forEach(b => b.onclick = () => setMessage(b.dataset.m));
     $('#st-onlive').onchange = (e) => setOnLive(e.target.value);
-    $('#st-clock24').onchange = (e) => { st.clock24 = e.target.checked; app.saveSettings(); app.pushStage(); };
     $('#st-shownext').onchange = (e) => { st.showNext = e.target.checked; app.saveSettings(); app.pushStage(); };
+    fillScriptureLook();
+    $('#st-scrlook').onchange = (e) => { st.scriptureLook = e.target.value; app.saveSettings(); app.pushStage(); };
     setInterval(renderTimer, 500);
 
     window.lw.onOutputsStatus((s) => {

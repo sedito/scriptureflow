@@ -580,10 +580,33 @@
         <label class="check"><input type="checkbox" id="chk-detect-desktop"> <span><b>Desktop audio</b>: also listen to everything playing on this computer (a sermon video, an online preacher)</span></label>
         <label class="field">Speech engine
           <select id="sel-engine">
+            <option value="deepgram">Deepgram (most accurate, online, paid per hour)</option>
             <option value="whisper">Whisper (accurate, handles accents)</option>
             <option value="vosk">Vosk (lighter, US accents only)</option>
           </select>
         </label>
+        <div class="whisper-cfg" id="deepgram-cfg">
+          <label class="field">Deepgram API key
+            <div class="row" style="gap:6px"><input type="password" id="dg-key" autocomplete="off" spellcheck="false" placeholder="Paste the key from console.deepgram.com"><button id="dg-save">Save</button><button id="dg-test">Test</button></div>
+          </label>
+          <div class="hint" id="dg-info"></div>
+          <div class="hint">Whisper (below) takes over by itself when there is no internet or Deepgram is unavailable.</div>
+        </div>
+        <div class="whisper-cfg" id="whisper-cfg">
+          <label class="field">Whisper model
+            <select id="sel-wmodel"></select>
+          </label>
+          <label class="field">Run on
+            <select id="sel-wdevice">
+              <option value="auto">Automatic (graphics card if it works)</option>
+              <option value="gpu">Graphics card</option>
+              <option value="cpu">Processor only</option>
+            </select>
+          </label>
+          <div class="cuda-row" id="cuda-row"><span class="hint" id="cuda-text"></span><button id="btn-cuda"></button></div>
+          <div class="hint" id="whisper-info"></div>
+        </div>
+        <button id="btn-detect-log" title="Everything the speech engine heard and the references it found, for checking missed verses after a service">Detection log…</button>
         <label class="field">Speaker profile
           <select id="sel-profile">
             <option value="off">None (generic)</option>

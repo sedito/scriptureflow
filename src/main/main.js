@@ -5,6 +5,35 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { pathToFileURL } = require('url');
 
+// ---- start-up log and error message. If ScriptureFlow can't start it says why instead of closing
+// silently, and every start is written to %LOCALAPPDATA%\ScriptureFlow\startup.log (kept small).
+// That folder is outside the data folder so it works even when the data folder is the problem.
+const STARTUP_LOG = path.join(process.env.LOCALAPPDATA || require('os').tmpdir(), 'ScriptureFlow', 'startup.log');
+function slog(msg) {
+  try {
+    fs.mkdirSync(path.dirname(STARTUP_LOG), { recursive: true });
+    try { if (fs.statSync(STARTUP_LOG).size > 256 * 1024) fs.renameSync(STARTUP_LOG, STARTUP_LOG + '.old'); } catch { /* no log yet */ }
+    fs.appendFileSync(STARTUP_LOG, `${new Date().toISOString()} [${process.pid}] ${msg}\n`);
+  } catch { /* nowhere to write */ }
+}
+let startupFailed = false;
+let controlWinShown = false;
+function startupError(where, err) {
+  const text = (err && (err.stack || err.message)) || String(err);
+  slog(`ERROR (${where}): ${text}`);
+  if (startupFailed) return;
+  startupFailed = true;
+  try {
+    dialog.showErrorBox('ScriptureFlow could not start',
+      `Something went wrong while starting (${where}):\n\n${String((err && err.message) || err).slice(0, 600)}\n\n` +
+      `Details are saved in:\n${STARTUP_LOG}\nPlease send that file to whoever looks after ScriptureFlow.`);
+  } catch { /* no dialog possible */ }
+  app.exit(1);
+}
+process.on('uncaughtException', (e) => { if (!app.isReady() || !controlWinShown) startupError('main process', e); else slog('uncaught: ' + (e && e.stack || e)); });
+process.on('unhandledRejection', (e) => slog('unhandled rejection: ' + (e && e.stack || e)));
+slog(`start v${app.getVersion()} · Windows ${require('os').release()} · ${(require('os').cpus()[0] || {}).model || '?'} · ${process.arch} · ${process.execPath} ${process.argv.slice(1).join(' ')}`);
+
 // Development/testing: run with a separate profile folder.
 if (process.env.LW_USERDATA) app.setPath('userData', process.env.LW_USERDATA);
 else {
@@ -13,6 +42,7 @@ else {
   if (!fs.existsSync(path.join(app.getPath('appData'), 'ScriptureFlow')) && fs.existsSync(oldData)) app.setPath('userData', oldData);
 }
 
+slog('data folder: ' + app.getPath('userData'));
 const SRC_DIR = path.join(__dirname, '..');                     // .../src
 const RES_DIR = app.isPackaged ? process.resourcesPath : path.join(__dirname, '..', '..', 'resources');
 const DATA_DIR = path.join(app.getPath('userData'), 'data');
@@ -21,7 +51,8 @@ const USER_BIBLE_DIR = path.join(app.getPath('userData'), 'bibles');
 const ORIGIN = 'app://liveword';
 const STORE_NAMES = new Set(['songs', 'themes', 'settings', 'schedule-current', 'media']);
 const { WhisperService } = require('./whisper');
-const whisper = new WhisperService(RES_DIR);
+const whisper = new WhisperService(RES_DIR, path.join(app.getPath('userData'), 'models'), path.join(app.getPath('userData'), 'engines'),
+  path.join(path.dirname(STARTUP_LOG), 'whisper-engine.log'));
 const { ProfileManager } = require('./profile');
 const profiles = new ProfileManager(RES_DIR);
 const { AiService, CLAUDE_MODEL } = require('./ai');
@@ -50,12 +81,80 @@ protocol.registerSchemesAsPrivileged([{
   privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true }
 }]);
 
-if (!app.requestSingleInstanceLock()) {
-  app.quit();
-} else {
-  app.on('second-instance', () => {
-    if (controlWin) { if (controlWin.isMinimized()) controlWin.restore(); controlWin.focus(); }
+// Only one copy runs at a time (it shares the data folder). A second start brings the running copy to
+// the front. The running copy writes a heartbeat file every 2 s; if it is stale (the copy is stuck) or
+// the copy never opened its window, the second start says so and offers to close it instead of
+// quitting silently. The old LiveWord, which uses the same data folder, writes no heartbeat.
+const HEARTBEAT = path.join(app.getPath('userData'), 'running.json');
+const isSecondInstance = !app.requestSingleInstanceLock();
+if (isSecondInstance) {
+  slog('another copy is already running with this data folder');
+  const readBeat = () => { try { return JSON.parse(fs.readFileSync(HEARTBEAT, 'utf8')); } catch { return null; } };
+  app.whenReady().then(async () => {
+    const t0 = Date.now();
+    let b = readBeat();
+    // give a fresh heartbeat a moment to arrive (the copy may just have started, or be busy)
+    while (Date.now() - t0 < 9000) {
+      b = readBeat();
+      if (b && Date.now() - b.t < 8000 && (b.shown || Date.now() - b.started < 60000)) break;
+      await new Promise(r => setTimeout(r, 500));
+    }
+    slog('running copy: ' + JSON.stringify(b));
+    if (!b) return alreadyRunning('It does not answer (it may be stuck, or be the older LiveWord).');
+    if (Date.now() - b.t >= 8000) return alreadyRunning('It has stopped responding.');
+    if (!b.shown && Date.now() - b.started >= 60000) return alreadyRunning('It started but never opened its window.');
+    app.quit();   // it is fine and has been brought to the front
   });
+} else {
+  const beat = () => {
+    try { fs.writeFileSync(HEARTBEAT, JSON.stringify({ pid: process.pid, t: Date.now(), started: beat.started, shown: controlWinShown })); } catch { /* read-only */ }
+  };
+  beat.started = Date.now();
+  beat();
+  setInterval(beat, 2000).unref();
+  app.on('will-quit', () => { try { fs.unlinkSync(HEARTBEAT); } catch { /* gone */ } });
+  app.on('second-instance', () => {
+    slog('another start was asked for: showing this window');
+    if (controlWin && !controlWin.isDestroyed()) {
+      if (!controlWin.isVisible()) controlWin.show();
+      if (controlWin.isMinimized()) controlWin.restore();
+      controlWin.focus();
+    }
+  });
+}
+let askingAlready = false;
+async function alreadyRunning(why) {
+  if (askingAlready) return;
+  askingAlready = true;
+  await app.whenReady();
+  slog('already running: ' + why);
+  // tests: LW_DIALOG_ANSWER=0|1 answers the question without showing it
+  const r = process.env.LW_DIALOG_ANSWER ? { response: +process.env.LW_DIALOG_ANSWER } : await dialog.showMessageBox({
+    type: 'warning', title: 'ScriptureFlow is already running',
+    message: 'ScriptureFlow (or the older LiveWord) is already running on this computer.',
+    detail: `${why}\n\nIf you can't see it, choose “Close it and start again”. Anything not saved in that copy is lost; ScriptureFlow saves songs and the schedule as you work.`,
+    buttons: ['Close it and start again', 'Cancel'], defaultId: 0, cancelId: 1, noLink: true
+  });
+  if (r.response !== 0) { app.exit(0); return; }
+  try { closeOtherCopies(); } catch (e) { slog('could not close the other copy: ' + e.message); }
+  app.relaunch();
+  app.exit(0);
+}
+// end every other ScriptureFlow / LiveWord process tree (or another copy of this very program file)
+function closeOtherCopies() {
+  const { execFileSync } = require('child_process');
+  const out = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+    'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId)|$($_.ParentProcessId)|$($_.Name)|$($_.ExecutablePath)" }'],
+    { encoding: 'utf8', windowsHide: true, timeout: 20000 });
+  const self = process.execPath.toLowerCase();
+  const procs = out.split(/\r?\n/).map(l => l.trim().split('|')).filter(p => p.length >= 4 &&
+    (/^(scriptureflow|liveword)\.exe$/i.test(p[2]) || p[3].toLowerCase() === self)).map(p => [+p[0], +p[1]]);
+  const ids = new Set(procs.map(p => p[0]));
+  for (const [pid, parent] of procs) {
+    if (pid === process.pid || parent === process.pid || ids.has(parent)) continue;   // ours, or a child of a main process
+    slog('closing other copy, process ' + pid);
+    try { execFileSync('taskkill.exe', ['/F', '/T', '/PID', String(pid)], { windowsHide: true, timeout: 15000 }); } catch (e) { slog('taskkill: ' + e.message); }
+  }
 }
 
 // ---------------------------------------------------------------- protocol
@@ -622,7 +721,67 @@ ipcMain.handle('rec:showFile', (_e, file) => {
 ipcMain.handle('whisper:start', async () => { await whisper.start(); return true; });
 ipcMain.handle('whisper:stop', () => { whisper.stop(); return true; });
 ipcMain.handle('whisper:transcribe', (_e, pcm, prompt) => whisper.transcribe(pcm, prompt));
-app.on('will-quit', () => whisper.stop());
+// graphics card or processor, and which model (larger ones are downloaded when chosen)
+ipcMain.handle('whisper:info', () => whisper.info());
+ipcMain.handle('whisper:configure', (_e, o) => whisper.configure(o));
+ipcMain.handle('whisper:download', (_e, id) => whisper.download(String(id), (u, o) => net.fetch(u, o), (mid, f) => {
+  if (controlWin && !controlWin.isDestroyed()) controlWin.webContents.send('whisper:progress', { id: mid, fraction: f });
+}));
+ipcMain.handle('whisper:removeModel', (_e, id) => whisper.removeModel(String(id)));
+ipcMain.handle('whisper:downloadCuda', () => whisper.downloadCuda((u, o) => net.fetch(u, o), (f) => {
+  if (controlWin && !controlWin.isDestroyed()) controlWin.webContents.send('whisper:progress', { id: 'engine-cuda', fraction: f });
+}));
+ipcMain.handle('whisper:removeCuda', () => whisper.removeCuda());
+
+// ---------------------------------------------------------------- Deepgram (cloud speech, optional)
+// The key goes renderer -> main when typed in, and is never sent back.
+const { DeepgramService } = require('./deepgram');
+const deepgram = new DeepgramService({
+  dataDir: DATA_DIR, safeStorage,
+  send: (ch, data) => { if (controlWin && !controlWin.isDestroyed()) controlWin.webContents.send(ch, data); },
+  // tests: LW_DEEPGRAM_FAKE="John chapter three verse sixteen" answers with that text instead of Deepgram
+  WebSocketImpl: process.env.LW_DEEPGRAM_FAKE ? require('./deepgram-fake').fakeDeepgram(process.env.LW_DEEPGRAM_FAKE) : undefined
+});
+ipcMain.handle('deepgram:info', () => deepgram.info());
+ipcMain.handle('deepgram:setKey', (_e, key) => deepgram.setKey(key));
+ipcMain.handle('deepgram:test', (_e, key) => deepgram.test(key));
+ipcMain.handle('deepgram:start', (_e, o) => deepgram.start(o));
+ipcMain.handle('deepgram:stop', () => { deepgram.stop(); return true; });
+ipcMain.on('deepgram:audio', (_e, pcm) => deepgram.audio(pcm));
+
+// ---------------------------------------------------------------- detection log
+// Every phrase the speech engine heard, with the references found, one file per day (kept 30 days),
+// so missed verses can be looked at after a service. Stays on this computer.
+const DETECT_LOG_DIR = path.join(DATA_DIR, 'detection-log');
+const dayName = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;   // local date
+let detectLogPruned = false;
+ipcMain.handle('detectlog:add', (_e, entry) => {
+  if (!entry || typeof entry !== 'object') return false;
+  fs.mkdirSync(DETECT_LOG_DIR, { recursive: true });
+  const line = JSON.stringify({
+    t: Date.now(), text: String(entry.text || '').slice(0, 2000), refs: (Array.isArray(entry.refs) ? entry.refs : []).slice(0, 20).map(String),
+    ms: Math.round(+entry.ms || 0), dur: Math.round(+entry.dur || 0),
+    engine: String(entry.engine || (whisper.running ? `${whisper.running.modelId} · ${whisper.running.gpu ? `${whisper.running.gpuName} (${whisper.running.backend})` : 'processor'}` : '')).slice(0, 80)
+  });
+  fs.appendFileSync(path.join(DETECT_LOG_DIR, dayName(new Date()) + '.jsonl'), line + '\n');
+  if (!detectLogPruned) {
+    detectLogPruned = true;
+    const cutoff = dayName(new Date(Date.now() - 30 * 86400000));
+    for (const f of fs.readdirSync(DETECT_LOG_DIR)) if (/^\d{4}-\d{2}-\d{2}\.jsonl$/.test(f) && f.slice(0, 10) < cutoff) { try { fs.unlinkSync(path.join(DETECT_LOG_DIR, f)); } catch { /* in use */ } }
+  }
+  return true;
+});
+ipcMain.handle('detectlog:days', () => {
+  try { return fs.readdirSync(DETECT_LOG_DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.jsonl$/.test(f)).map(f => f.slice(0, 10)).sort().reverse(); } catch { return []; }
+});
+ipcMain.handle('detectlog:read', (_e, day) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day))) return [];
+  try {
+    return fs.readFileSync(path.join(DETECT_LOG_DIR, day + '.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+  } catch { return []; }
+});
+ipcMain.handle('detectlog:open', () => { fs.mkdirSync(DETECT_LOG_DIR, { recursive: true }); return shell.openPath(DETECT_LOG_DIR); });
+app.on('will-quit', () => { whisper.stop(); try { deepgram.stop(); } catch { /* not started */ } });
 
 // ---------------------------------------------------------------- speaker profiles
 // The renderer builds a LWProfile from the raw files; here we only read them from disk.
@@ -715,9 +874,15 @@ function createControlWindow() {
   controlWin.setMenu(null);
   if (settings.windowMaximized !== false) controlWin.maximize();
   controlWin.loadURL(`${ORIGIN}/renderer/index.html`);
-  controlWin.once('ready-to-show', () => controlWin.show());
+  controlWin.once('ready-to-show', () => { controlWin.show(); controlWinShown = true; slog('window shown'); });
+  // the page never finished loading: show the window anyway (it may show the error) and note it
+  setTimeout(() => {
+    if (controlWin && !controlWin.isDestroyed() && !controlWin.isVisible()) { slog('page did not load within 20 s: showing the window anyway'); controlWin.show(); controlWinShown = true; }
+  }, 20000).unref();
+  controlWin.webContents.on('did-fail-load', (_e, code, desc, url) => slog(`page failed to load: ${code} ${desc} ${url}`));
   // if the page crashes, reload it: it reopens the schedule on the same slide (crash recovery)
   controlWin.webContents.on('render-process-gone', (_e, d) => {
+    slog('page process ended: ' + d.reason + ' ' + (d.exitCode || ''));
     if (d.reason === 'clean-exit') return;
     setTimeout(() => { if (controlWin && !controlWin.isDestroyed()) controlWin.loadURL(`${ORIGIN}/renderer/index.html`); }, 500);
   });
@@ -785,7 +950,18 @@ function setupPermissions() {
   }, { useSystemPicker: false });
 }
 
+app.on('child-process-gone', (_e, d) => slog(`${d.type} process ended: ${d.reason} ${d.exitCode || ''}`));
 app.whenReady().then(() => {
+  if (isSecondInstance) return;
+  slog('ready');
+  try { startApp(); } catch (e) { startupError('start-up', e); }
+});
+function startApp() {
+  if (process.env.LW_FAIL_START) throw new Error('Test start-up failure');   // tests only
+  // first start on a new PC: make the data folders before anything opens files in them
+  for (const d of [DATA_DIR, MEDIA_DIR, USER_BIBLE_DIR]) {
+    try { fs.mkdirSync(d, { recursive: true }); } catch (e) { slog('could not create ' + d + ': ' + e.message); }
+  }
   Menu.setApplicationMenu(null);
   registerAppProtocol();
   setupPermissions();
@@ -801,6 +977,7 @@ app.whenReady().then(() => {
     envFile: app.isPackaged ? null : path.join(__dirname, '..', '..', '.env'),
     notify: (ch, data) => { if (controlWin && !controlWin.isDestroyed()) controlWin.webContents.send(ch, data); }
   });
+  if (bibles.cache && bibles.cache.problem) slog('Bible cache: ' + bibles.cache.problem);
   // make the built-in motion backgrounds a little after start-up (tests: only with LW_BGGEN=1)
   if (!process.env.LW_SCREENSHOT || process.env.LW_BGGEN) setTimeout(makeBuiltinBackgrounds, process.env.LW_BGGEN ? 500 : 8000).unref();
   createControlWindow();
@@ -817,7 +994,7 @@ app.whenReady().then(() => {
   if (process.env.LW_SELFTEST) runSelfTest(process.env.LW_SELFTEST);
   if (process.env.LW_SCREENSHOT) runScreenshot(process.env.LW_SCREENSHOT);
   if (process.env.LW_BENCH) runBench(process.env.LW_BENCH);
-});
+}
 
 // LW_SCREENSHOT=<folder> electron .  -> saves screenshots of the control and output windows.
 // LW_SCRIPT=<js> runs in the control window first (to set up a scene).

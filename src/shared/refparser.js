@@ -155,7 +155,8 @@
     // heard with West African (and other) accents
     efficient: ['ephesians'], efficiency: ['ephesians'], effusions: ['ephesians'], ephesian: ['ephesians'],
     galicians: ['galatians'], galician: ['galatians'], collisions: ['colossians'], phillipians: ['philippians'],
-    vest: ['verse'], vests: ['verses'], vestu: ['verse', 'two'], vesto: ['verse', 'two'], reverse: ['verse'], vices: ['verses'], vase: ['verse'], vs: ['verses'] };
+    vest: ['verse'], vests: ['verses'], vestu: ['verse', 'two'], vesto: ['verse', 'two'], reverse: ['verse'], vices: ['verses'], vase: ['verse'], vs: ['verses'],
+    jon: ['john'], philippines: ['philippians'] };
 
   // Parse a number starting at tokens[i]. Returns {value, next} or null.
   // allowHomophones: treat "to"/"for" as 2/4 (only where a number is mandatory).
@@ -188,12 +189,24 @@
   }
 
   // ---------- text normalisation ----------
+  // number words or digits, for "thirteen:four-seven" (Deepgram writes number words joined like this)
+  const NUM = '(?:\\d+|' + Object.keys(UNITS).concat(Object.keys(TEENS), Object.keys(TENS)).join('|') + ')';
+  const NUM_COLON = new RegExp('\\b(' + NUM + ')\\s*:\\s*(' + NUM + ')\\b', 'g');
+  const NUM_DASH = new RegExp('\\b(' + NUM + ')\\s*-\\s*(' + NUM + ')\\b', 'g');
   function tokenize(text) {
     return String(text)
       .toLowerCase()
       .normalize('NFD').replace(/[̀-ͯ]/g, '')   // "Génesis" -> "genesis"
       .replace(/[–—]/g, '-')
+      .replace(/&/g, ' and ')                          // "verses 5 & 6"
+      // "thirteen:four-seven" -> "thirteen : four to seven"; "twenty-eight" stays one number
+      .replace(NUM_COLON, (m, a, b) => /\d/.test(a) && /\d/.test(b) ? m : a + ' : ' + b)
+      .replace(NUM_DASH, (m, a, b) => (/\d/.test(a) && /\d/.test(b)) ? m : (TENS[a] != null && UNITS[b] != null) ? a + ' ' + b : a + ' to ' + b)
+
       .replace(/(\d)\s*[:.]\s*(\d+)\s*-\s*(\d)/g, '$1 : $2 to $3') // 3:16-18
+      .replace(/(\d)\s*v\s*(\d+)\s*-\s*(\d)/g, '$1 : $2 to $3') // "2v8-9" (Whisper's short form)
+      .replace(/(\d)\s*v\s*(\d)/g, '$1 : $2')                 // "2v8"
+      .replace(/(\d)\s*,?\s+(\d+)\s*-\s*(\d)/g, '$1 : $2 to $3') // "13 4-7" / "13, 4-7": chapter, then a verse range
       .replace(/\b(verses?|vv?|vs)\.?\s+(\d+)\s*-\s*(\d)/g, '$1 $2 to $3') // verses 8-9
       .replace(/(\d)\s*[:.]\s*(\d)/g, '$1 : $2')      // 3:16 / 3.16
       .replace(/(\d)\s*-\s*(\d)/g, '$1 : $2')           // "13-4" (speech-to-text style chapter-verse)
@@ -217,7 +230,48 @@
       }
       if (ok) return { book: a.book, next: i + a.tokens.length };
     }
-    return null;
+    return speech ? fuzzyBook(tokens, i) : null;
+  }
+
+  // A spoken book name that the speech engine spelled slightly wrong ("Provabs", "Galations",
+  // "Deutronomy"): the nearest book name, one letter off (two for long names). Only taken when a
+  // chapter AND a verse follow, so everyday words ("number 3") never become references.
+  const FUZZY_STOP = new Set(['number', 'numbers', 'romance', 'genius', 'james', 'jobs', 'matters', 'marks', 'judge', 'judges', 'acts', 'action', 'rooms', 'hebrew', 'exodus', 'revolution', 'eccles', 'lamentation', 'chronicle', 'daniels', 'johns']);
+  function editDistance(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, k) => k);
+    for (let x = 1; x <= a.length; x++) {
+      const cur = [x];
+      let rowMin = x;
+      for (let y = 1; y <= b.length; y++) {
+        cur[y] = Math.min(prev[y] + 1, cur[y - 1] + 1, prev[y - 1] + (a[x - 1] === b[y - 1] ? 0 : 1));
+        if (cur[y] < rowMin) rowMin = cur[y];
+      }
+      if (rowMin > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function fuzzyBook(tokens, i) {
+    const t = tokens[i];
+    if (!t || t.length < 5 || !/^[a-z]+$/.test(t) || FUZZY_STOP.has(t)) return null;
+    // a chapter and a verse must follow: "provabs 3 5", "provabs 3 verse 5", "provabs 3 : 5"
+    let j = i + 1;
+    if (CHAPTER_WORDS.has(tokens[j])) j++;
+    const ch = parseNumber(tokens, j, false);
+    if (!ch) return null;
+    let k = ch.next;
+    if (tokens[k] === ':' || VERSE_WORDS.has(tokens[k])) k++;
+    if (!parseNumber(tokens, k, false)) return null;
+    const max = t.length >= 7 ? 2 : 1;
+    let best = null, bestD = max + 1, tie = false;
+    for (const a of aliasList) {
+      if (a.typedOnly || a.tokens.length !== 1 || a.tokens[0].length < 4) continue;
+      const d = editDistance(t, a.tokens[0], max);
+      if (d < bestD) { bestD = d; best = a; tie = false; }
+      else if (d === bestD && best && best.book !== a.book) tie = true;
+    }
+    return best && !tie && bestD <= max ? { book: best.book, next: i + 1 } : null;
   }
 
   // Book names in other languages, taken from installed Bibles ("Johani", "VaRoma", "Mabasa"):

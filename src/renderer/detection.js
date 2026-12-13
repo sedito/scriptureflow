@@ -1,7 +1,11 @@
 /*
  * ScriptureFlow verse detection: microphone -> speech engine -> reference parser.
  *
- * Engines (both fully offline):
+ * Engines:
+ *   deepgram - Deepgram Nova-3 in the cloud (optional, needs internet and an API key). Streams words
+ *             as they are spoken and is the most accurate; told the Bible book names in advance.
+ *             If it can't connect or the connection drops, Whisper takes over and Deepgram is tried
+ *             again every 30 s.
  *   whisper - whisper.cpp (base.en) running in the main process. Much better with accents
  *             (tested with Nigerian English). Audio is cut into phrases at pauses here and each
  *             phrase is transcribed.
@@ -30,6 +34,9 @@
   let contextLocked = false;          // follow mode lock: detected references don't move the context
   let utteranceLabels = new Set();    // refs already reported for the current utterance
   let opts = { engine: 'whisper', followUps: true, focused: false, contextMinutes: 3 };
+  let active = '';                    // engine actually in use while listening: 'deepgram' | 'whisper' | 'vosk'
+  let dgParts = [];                   // Deepgram: finished pieces of the current utterance
+  let dgRetry = null, dgProblem = '';
   let deviceLabel = '';
   // Active speaker profile (null = none; behaviour is exactly as before any profile existed).
   let profile = null;
@@ -57,7 +64,7 @@
   }
 
   function setStatus(state, message) { emit('status', { state, message }); }
-  function engineName() { return opts.engine === 'vosk' ? 'Vosk' : 'Whisper'; }
+  function engineName() { return opts.engine === 'vosk' ? 'Vosk' : active === 'deepgram' ? 'Deepgram' : 'Whisper'; }
 
   // ------------------------------------------------------------------ reference handling
   function handleText(text, final) {
@@ -77,7 +84,7 @@
       if (!contextLocked) context = { book: last.book, chapter: last.chapter, time: now };
       emit('refs', { refs, text, final });
     }
-    if (final) emit('phrase', { text, combined: text, refs });
+    if (final) { logPhrase(text, refs); emit('phrase', { text, combined: text, refs }); }
   }
 
   // Whisper phrases that were cut mid-speech: join the tail of the previous piece so a reference
@@ -95,6 +102,13 @@
       if (same) return a.concat(b.slice(k)).join(' ');
     }
     return prev + ' ' + text;
+  }
+
+  // the detection log (Verse Detection → Detection log…): what was heard and what was found
+  function logPhrase(text, refs, meta) {
+    if (!text || typeof lw === 'undefined' || !lw.detectLogAdd) return;
+    lw.detectLogAdd({ text, refs: (refs || []).map(r => r.label), ms: meta && meta.latencyMs, dur: meta && meta.durMs,
+      engine: opts.engine === 'vosk' ? 'vosk' : active === 'deepgram' ? 'deepgram nova-3' : '' }).catch(() => {});
   }
 
   function stitchedText(text, continuing, meta) {
@@ -121,6 +135,7 @@
       if (!contextLocked) context = { book: last.book, chapter: last.chapter, time: now };
       emit('refs', { refs, text: combined, final: true });
     }
+    logPhrase(fresh || text, refs, meta);
     // text: just the new words (for read-along); combined: joined with the end of the previous piece
     emit('phrase', { text, combined, refs });
     carryText = continuing ? combined.split(/\s+/).slice(-12).join(' ') : '';
@@ -134,6 +149,58 @@
       handleText(text, true);
     }
     utteranceLabels = new Set();
+  }
+
+  // ------------------------------------------------------------------ Deepgram engine
+  // Interim results are checked like Vosk partials (a reference counts once the speaker has moved past
+  // it); finished pieces are joined until Deepgram marks the end of the utterance.
+  function dgFlush() {
+    const t = dgParts.join(' ').replace(/\s+/g, ' ').trim();
+    dgParts = [];
+    if (t) { rememberRolling(t); finalText(t); }
+  }
+  function onDeepgramEvent(ev) {
+    if (!listening || active !== 'deepgram' || !ev) return;
+    if (ev.type === 'result') {
+      const text = String(ev.text || '').trim();
+      if (!ev.isFinal) {
+        const sofar = dgParts.concat(text ? [text] : []).join(' ');
+        if (sofar) { emit('transcript', { text: sofar, final: false }); handleText(sofar, false); }
+        return;
+      }
+      if (text) dgParts.push(text);
+      if (ev.speechFinal) dgFlush();
+      else if (dgParts.length) { const s = dgParts.join(' '); emit('transcript', { text: s, final: false }); handleText(s, false); }
+    } else if (ev.type === 'utteranceEnd') dgFlush();
+    else if (ev.type === 'closed') useWhisperInstead(ev.reason || 'connection lost');
+  }
+  let dgSubscribed = false;
+  function subscribeDeepgram() {
+    if (dgSubscribed || typeof lw === 'undefined' || !lw.onDeepgram) return;
+    dgSubscribed = true;
+    lw.onDeepgram(onDeepgramEvent);
+  }
+  // Deepgram unavailable: listen with Whisper and try Deepgram again every 30 s
+  async function useWhisperInstead(reason) {
+    if (!listening) return;
+    dgFlush();
+    dgProblem = reason;
+    active = 'whisper';
+    try { await lw.whisperStart(); } catch (e) { setStatus('error', 'Deepgram: ' + reason + '. Whisper could not start either: ' + (e.message || e)); return; }
+    if (!segmenter) segmenter = new PhraseSegmenter(queuePhrase);
+    setStatus('listening', `Listening (Whisper; Deepgram: ${reason}, trying again): ${deviceLabel}`);
+    clearInterval(dgRetry);
+    dgRetry = setInterval(async () => {
+      if (!listening || active === 'deepgram') { clearInterval(dgRetry); dgRetry = null; return; }
+      try {
+        await lw.deepgramStart({});
+        if (!listening) { lw.deepgramStop(); return; }
+        clearInterval(dgRetry); dgRetry = null;
+        if (segmenter) { segmenter.flush(); segmenter = null; }
+        active = 'deepgram'; dgProblem = '';
+        setStatus('listening', `Listening (Deepgram): ${deviceLabel}`);
+      } catch { /* still unavailable */ }
+    }, 30000);
   }
 
   // ------------------------------------------------------------------ Vosk engine
@@ -261,8 +328,19 @@
     const desktop = !!(o && o.desktop);
     if (deviceId === 'none' && !desktop) throw new Error('Choose an audio input or turn on Desktop audio');
     const engine = opts.engine;
+    active = engine === 'vosk' ? 'vosk' : 'whisper';
+    dgProblem = ''; dgParts = [];
     if (engine === 'vosk') await loadVosk();
-    else {
+    else if (engine === 'deepgram') {
+      subscribeDeepgram();
+      setStatus('loading', 'Connecting to Deepgram…');
+      try { await lw.deepgramStart({}); active = 'deepgram'; }
+      catch (e) {
+        dgProblem = String(e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+        setStatus('loading', 'Deepgram unavailable (' + dgProblem + '): starting Whisper…');
+        await lw.whisperStart();
+      }
+    } else {
       setStatus('loading', 'Starting Whisper speech engine…');
       await lw.whisperStart();
     }
@@ -300,7 +378,7 @@
     sources = streams.map(s => { const src = audioCtx.createMediaStreamSource(s); src.connect(mixer); return src; });
     const rate = audioCtx.sampleRate;
     if (engine === 'vosk') recognizer = makeVoskRecognizer(rate);
-    else segmenter = new PhraseSegmenter(queuePhrase);
+    else if (active === 'whisper') segmenter = new PhraseSegmenter(queuePhrase);
 
     processor = audioCtx.createScriptProcessor(2048, 1, 1);
     processor.onaudioprocess = (e) => {
@@ -311,7 +389,11 @@
       emit('level', Math.min(1, Math.sqrt(sum / (data.length / 4)) * 4));
       try {
         if (recognizer) recognizer.acceptWaveform(e.inputBuffer);
-        else if (segmenter) segmenter.push(resample(new Float32Array(data), rate));
+        else if (active === 'deepgram') {
+          const f = resample(new Float32Array(data), rate), pcm = new Int16Array(f.length);
+          for (let i = 0; i < f.length; i++) pcm[i] = Math.max(-32768, Math.min(32767, f[i] * 32767));
+          lw.deepgramAudio(pcm.buffer);
+        } else if (segmenter) segmenter.push(resample(new Float32Array(data), rate));
       } catch (err) { console.error(err); }
     };
     mixer.connect(processor);
@@ -322,11 +404,15 @@
     streams.forEach((s, i) => s.getAudioTracks().forEach(t => {
       t.onended = () => { stop(); setStatus('error', (i === 0 && deviceId !== 'none' ? 'Audio input' : 'Desktop audio') + ' disconnected'); };
     }));
-    setStatus('listening', `Listening (${engineName()}): ${deviceLabel}`);
+    if (engine === 'deepgram' && active !== 'deepgram') { listening = true; useWhisperInstead(dgProblem); }
+    else setStatus('listening', `Listening (${engineName()}): ${deviceLabel}`);
   }
 
   async function stop() {
     listening = false;
+    clearInterval(dgRetry); dgRetry = null;
+    if (active === 'deepgram') { dgFlush(); try { lw.deepgramStop(); } catch { } }
+    active = '';
     try { if (processor) { processor.disconnect(); processor.onaudioprocess = null; } } catch { }
     sources.forEach(s => { try { s.disconnect(); } catch { } });
     try { if (mixer) mixer.disconnect(); } catch { }
@@ -390,6 +476,8 @@
     on, start, stop, listMics, selfTest, bench,
     configure(o) { if (o && 'profile' in o) profile = o.profile || null; Object.assign(opts, o || {}); },
     get engine() { return opts.engine; },
+    get activeEngine() { return active; },
+    get deepgramProblem() { return dgProblem; },
     // Feed typed text through the same path as recognised speech (for testing).
     injectText(text) { finalText(text); },
     setBible(b) { bible = b; },

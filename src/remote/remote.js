@@ -76,7 +76,7 @@
     const o = s.output || {};
     $('#btn-black').classList.toggle('on', !!o.black);
     $('#btn-clear').classList.toggle('on', !!o.clear);
-    $('#badges').innerHTML = (o.panic ? '<span class="b-panic">PANIC</span>' : '') + (o.black ? '<span class="b-black">BLACK</span>' : '') + (o.clear ? '<span class="b-clear">CLEAR</span>' : '');
+    $('#badges').innerHTML = (o.panic ? '<span class="b-panic">CLEAR</span>' : '') + (o.black ? '<span class="b-black">LOGO</span>' : '') + (o.clear ? '<span class="b-clear">NO TEXT</span>' : '');
     $('#msg-now').textContent = s.message ? '· showing: ' + s.message : '';
     renderTimer();
     $('#live-title').textContent = s.live ? '· ' + s.live.title : '';

@@ -17,12 +17,13 @@
     fontFamily: 'Segoe UI', fontSize: 88, maxFontSize: 220, autoFit: true, fontWeight: 700, italic: false, uppercase: false,
     color: '#ffffff', align: 'center', valign: 'middle', lineHeight: 1.25, padding: 110,
     shadow: true, outline: false, outlineColor: '#000000',
-    refSize: 56, refColor: '#ffd666', refAlign: 'center', refBold: true, verseNumbers: true
+    refSize: 56, refColor: '#ffd666', refAlign: 'center', refBold: true, verseNumbers: true,
+    dualVersion: '', dualLayout: 'side'     // a second Bible version beside or under the first
   };
 
   const DEFAULT_LOWER_THIRD = {
     chroma: '#00b140', barColor: '#101010', barOpacity: 1, textColor: '#ffffff',
-    fontFamily: 'Segoe UI', fontSize: 54, fontWeight: 600, refColor: '#ffd666', refSize: 36,
+    fontFamily: 'Segoe UI', fontSize: 54, fontWeight: 700, refColor: '#ffd666', refSize: 36,
     align: 'center', maxHeightPct: 34, marginX: 120, marginBottom: 70, showBar: true,
     background: 'chroma', cameraId: '', cameraLabel: ''     // background: 'chroma' (key colour) | 'camera'
   };
@@ -36,8 +37,18 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  function slideHtml(slide, showVerseNumbers) {
+  function versesHtml(verses, showVerseNumbers) {
+    return verses.map(v => (showVerseNumbers ? `<sup class="lw-vn">${esc(v.n)}</sup>` : '') + esc(v.text)).join(' ');
+  }
+
+  // layout: 'side' | 'stack' (a theme's choice when a second Bible version is shown)
+  function slideHtml(slide, showVerseNumbers, layout) {
     if (!slide) return '';
+    if (Array.isArray(slide.verses2) && slide.verses2.length && Array.isArray(slide.verses) && slide.verses.length) {
+      const cls = layout === 'stack' ? 'stack' : 'side';
+      return `<div class="lw-dual ${cls}"><div class="lw-col">${versesHtml(slide.verses, showVerseNumbers)}</div>` +
+        `<div class="lw-col lw-col2">${versesHtml(slide.verses2, showVerseNumbers)}</div></div>`;
+    }
     if (Array.isArray(slide.verses) && slide.verses.length) {
       return slide.verses.map(v => (showVerseNumbers ? `<sup class="lw-vn">${esc(v.n)}</sup>` : '') + esc(v.text)).join(' ');
     }
@@ -174,12 +185,20 @@
       .lw-layer{position:absolute;inset:0;}
       .lw-bg{background-size:cover;background-position:center;}
       .lw-bg video{width:100%;height:100%;object-fit:cover;display:block;}
-      .lw-loop{position:absolute;inset:0;}
+      .lw-loop{position:absolute;inset:0;z-index:0;isolation:isolate;}   /* its two videos swap z-index: keep that inside the background */
       .lw-loop video{position:absolute;inset:0;}
       .lw-media{display:none;background:#000;}
       .lw-media img,.lw-media video{width:100%;height:100%;display:block;}
       .lw-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#bbb;font:600 64px "Segoe UI",sans-serif;text-align:center;padding:80px;}
       .lw-full{display:flex;flex-direction:column;}
+      .lw-dual{display:flex;white-space:normal;}
+      .lw-dual.side{flex-direction:row;gap:70px;}
+      .lw-dual.side .lw-col{flex:1 1 0;min-width:0;}
+      .lw-dual.stack{flex-direction:column;gap:.55em;}
+      .lw-dual .lw-col2{opacity:.93;}
+      .lw-credit{position:absolute;left:60px;right:60px;bottom:12px;font:500 20px/1.25 "Segoe UI",sans-serif;color:rgba(255,255,255,.78);text-shadow:0 2px 6px rgba(0,0,0,.9);text-align:center;max-height:2.5em;overflow:hidden;display:none;}
+      .lw-ltcredit{margin-top:6px;font:500 16px/1.25 "Segoe UI",sans-serif;opacity:.75;max-height:2.5em;overflow:hidden;display:none;}
+      .lw-note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:24px 48px;border-radius:18px;background:rgba(190,30,40,.88);color:#fff;font:700 64px "Segoe UI",sans-serif;display:none;white-space:nowrap;}
       .lw-textwrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
       .lw-text{white-space:pre-line;word-wrap:break-word;overflow-wrap:break-word;}
       .lw-vn{font-size:.55em;vertical-align:super;line-height:0;margin-right:.15em;opacity:.85;}
@@ -187,6 +206,8 @@
       .lw-fade{transition:opacity .22s ease;}
       .lw-black{background:#000;opacity:0;pointer-events:none;transition:opacity .35s ease;}
       .lw-panic{background:#000;display:none;align-items:center;justify-content:center;}
+      .lw-logo{background:#000;display:none;align-items:center;justify-content:center;}
+      .lw-logo img{max-width:60%;max-height:60%;object-fit:contain;}
       .lw-panic img{max-width:60%;max-height:60%;object-fit:contain;}
       .lw-lt{display:flex;flex-direction:column;justify-content:flex-end;}
       .lw-ltbar{display:flex;flex-direction:column;padding:26px 48px;border-radius:6px;overflow:hidden;}
@@ -308,14 +329,17 @@
           <div class="lw-layer lw-full ${this.opts.transitions ? 'lw-fade' : ''}">
             <div class="lw-textwrap"><div class="lw-text"></div></div>
             <div class="lw-ref"></div>
+            <div class="lw-credit"></div>
           </div>
           <div class="lw-layer lw-lt ${this.opts.transitions ? 'lw-fade' : ''}">
-            <div class="lw-ltbar"><div class="lw-lttext"></div><div class="lw-ltref"></div></div>
+            <div class="lw-ltbar"><div class="lw-lttext"></div><div class="lw-ltref"></div><div class="lw-ltcredit"></div></div>
           </div>
+          <div class="lw-note"></div>
           <div class="lw-ovtimer"></div>
           <div class="lw-sermon"></div>
           <div class="lw-alert"><div class="lw-alert-text"></div></div>
           <div class="lw-layer lw-black"></div>
+          <div class="lw-layer lw-logo"></div>
           <div class="lw-layer lw-panic"></div>
         </div>`;
       const q = s => host.querySelector(s);
@@ -323,8 +347,9 @@
         stage: q('.lw-stage'), bg: q('.lw-bg'), dim: q('.lw-dim'), media: q('.lw-media'), full: q('.lw-full'),
         wrap: q('.lw-textwrap'), text: q('.lw-text'), ref: q('.lw-ref'),
         lt: q('.lw-lt'), bar: q('.lw-ltbar'), lttext: q('.lw-lttext'), ltref: q('.lw-ltref'),
+        credit: q('.lw-credit'), ltcredit: q('.lw-ltcredit'), note: q('.lw-note'),
         alert: q('.lw-alert'), alertText: q('.lw-alert-text'), ovtimer: q('.lw-ovtimer'), sermon: q('.lw-sermon'),
-        black: q('.lw-black'), panic: q('.lw-panic')
+        black: q('.lw-black'), logo: q('.lw-logo'), panic: q('.lw-panic')
       };
       this.state = null;
       this.contentKey = null;
@@ -368,6 +393,8 @@
       this.applyBackground(theme, lt, mode);
       if (this._loop) this._loop.setPaused(!!state.panic || (mode === 'full' && (!!state.black || !!media)));
       this.el.black.style.opacity = state.black && mode === 'full' ? '1' : '0';
+      // the Logo button: the church logo instead of plain black (full screen outputs)
+      this.applyLogo(state.black && mode === 'full' ? state.logo : '');
       // In lower-third mode, "black" means show nothing over the chroma key.
       const hideLt = state.black && mode === 'lowerthird';
 
@@ -379,6 +406,11 @@
       this.applyAlert(alert, !!state.black);
       // keep a bottom crawl from covering the lower-third bar
       const ltLift = alert && alert.position !== 'top' && !state.black ? alertMetrics(alert).h : 0;
+
+      // e.g. "Needs internet" on an API.Bible passage not fetched yet: operator screens only
+      const note = this.opts.operator && textSlide && textSlide.note ? textSlide.note : '';
+      this.el.note.textContent = note;
+      this.el.note.style.display = note ? 'block' : 'none';
 
       const key = JSON.stringify([textSlide, mode, theme, lt, hideLt, ltLift]);
       if (key === this.contentKey) return;
@@ -490,6 +522,16 @@
     }
 
     // Panic: everything is covered at once (no fade) by black or the church logo.
+    applyLogo(url) {
+      url = url || '';
+      if (url === this.logoKey) return;
+      this.logoKey = url;
+      const el = this.el.logo;
+      el.innerHTML = '';
+      el.style.display = url ? 'flex' : 'none';
+      if (url) { const img = document.createElement('img'); img.src = url; img.draggable = false; el.appendChild(img); }
+    }
+
     applyPanic(p) {
       const el = this.el.panic;
       const key = p ? (p.mode === 'logo' && p.logoUrl ? 'logo:' + p.logoUrl : 'black') : '';
@@ -703,11 +745,14 @@
         text.innerHTML = this.countdownHtml(slide.countdown);
         text.dataset.max = 600;   // as big as fits the screen (fit() shrinks it to the margins)
       } else {
-        text.innerHTML = slideHtml(slide, theme.verseNumbers);
+        text.innerHTML = slideHtml(slide, theme.verseNumbers, theme.dualLayout);
         // Auto-fit: start from a generous ceiling so short verses and song lines grow to fill the
         // screen; fit() then shrinks only if the content is too tall/wide. Off -> the theme size caps.
         text.dataset.max = theme.autoFit === false ? theme.fontSize : Math.max(theme.fontSize || 0, theme.maxFontSize || 220);
       }
+      const credit = slide && slide.credit ? slide.credit : '';
+      this.el.credit.textContent = credit;
+      this.el.credit.style.display = credit ? 'block' : 'none';
       this.ensureTick();
       const refText = slide && slide.ref ? slide.ref : '';
       ref.textContent = refText;
@@ -731,7 +776,11 @@
         color: lt.textColor, textAlign: lt.align, lineHeight: 1.25
       });
       // songs: join slide lines into at most two lines' worth; the fitter shrinks as needed
-      lttext.innerHTML = slide && slide.countdown ? this.countdownHtml(slide.countdown) : slideHtml(slide, theme.verseNumbers);
+      lttext.innerHTML = slide && slide.countdown ? this.countdownHtml(slide.countdown) : slideHtml(slide, theme.verseNumbers, theme.dualLayout);
+      const credit = slide && slide.credit ? slide.credit : '';
+      this.el.ltcredit.textContent = credit;
+      this.el.ltcredit.style.display = credit ? 'block' : 'none';
+      this.el.ltcredit.style.color = lt.textColor;
       lttext.dataset.max = slide && slide.countdown ? lt.fontSize * 1.6 : lt.fontSize;
       this.ensureTick();
       const refText = slide && slide.ref ? slide.ref : '';
