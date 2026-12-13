@@ -14,10 +14,10 @@
   const DEFAULT_THEME = {
     id: 'default', name: 'Default',
     bgType: 'gradient', bgColor: '#0f1b3d', bgColor2: '#2a0f3d', bgUrl: '', bgDim: 0.35, bgDevice: '', bgDeviceLabel: '', bgSpeed: 1, bgBlur: 0, bgPoster: '',
-    fontFamily: 'Segoe UI', fontSize: 88, fontWeight: 700, italic: false, uppercase: false,
+    fontFamily: 'Segoe UI', fontSize: 88, maxFontSize: 220, autoFit: true, fontWeight: 700, italic: false, uppercase: false,
     color: '#ffffff', align: 'center', valign: 'middle', lineHeight: 1.25, padding: 110,
     shadow: true, outline: false, outlineColor: '#000000',
-    refSize: 44, refColor: '#ffd666', refAlign: 'right', verseNumbers: true
+    refSize: 56, refColor: '#ffd666', refAlign: 'center', refBold: true, verseNumbers: true
   };
 
   const DEFAULT_LOWER_THIRD = {
@@ -704,7 +704,9 @@
         text.dataset.max = 600;   // as big as fits the screen (fit() shrinks it to the margins)
       } else {
         text.innerHTML = slideHtml(slide, theme.verseNumbers);
-        text.dataset.max = theme.fontSize;
+        // Auto-fit: start from a generous ceiling so short verses and song lines grow to fill the
+        // screen; fit() then shrinks only if the content is too tall/wide. Off -> the theme size caps.
+        text.dataset.max = theme.autoFit === false ? theme.fontSize : Math.max(theme.fontSize || 0, theme.maxFontSize || 220);
       }
       this.ensureTick();
       const refText = slide && slide.ref ? slide.ref : '';
@@ -712,7 +714,7 @@
       ref.style.display = refText ? 'block' : 'none';
       Object.assign(ref.style, {
         fontFamily: `"${theme.fontFamily}", "Segoe UI", sans-serif`, fontSize: theme.refSize + 'px',
-        color: theme.refColor, textAlign: theme.refAlign, fontWeight: 600,
+        color: theme.refColor, textAlign: theme.refAlign, fontWeight: theme.refBold === false ? 600 : 800,
         textShadow: theme.shadow ? '0 3px 10px rgba(0,0,0,.85)' : 'none'
       });
     }

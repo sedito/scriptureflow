@@ -36,7 +36,10 @@
       .sd-box{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;}
       .sd-text{white-space:pre-line;font-weight:700;line-height:1.2;overflow-wrap:break-word;}
       .sd-next .sd-text{color:#c9ced8;font-weight:600;}
-      .sd-ref{color:#ffd666;font-size:44px;font-weight:600;margin-top:8px;}
+      .sd-ref{color:#ffd666;font-size:52px;font-weight:800;margin-top:8px;}
+      /* scriptures sit centred on the stage display */
+      .sd-cur.sd-scripture .sd-box{align-items:center;}
+      .sd-cur.sd-scripture .sd-text,.sd-cur.sd-scripture .sd-ref{text-align:center;width:100%;}
       .sd-media{color:#9aa3b2;font-size:64px;font-style:italic;}
       .sd-full{position:absolute;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;}
       .sd.timer-only .sd-full{display:flex;}
@@ -83,7 +86,7 @@
         </div>`;
       const q = (s) => host.querySelector(s);
       this.el = { sd: q('.sd'), clock: q('.sd-clock'), item: q('.sd-item'), flags: q('.sd-flags'), timer: q('.sd-timer'), msg: q('.sd-msg'),
-        cur: q('.sd-cbox'), next: q('.sd-nbox'), nextWrap: q('.sd-next'), nlab: q('.sd-nlab'),
+        cur: q('.sd-cbox'), next: q('.sd-nbox'), nextWrap: q('.sd-next'), nlab: q('.sd-nlab'), curWrap: q('.sd-cur'),
         full: q('.sd-full'), fullTime: q('.sd-full-time'), fullClock: q('.sd-full-clock'), fullMsg: q('.sd-fmsg') };
       this.state = {};
       this.key = '';
@@ -119,6 +122,8 @@
       this.el.fullMsg.hidden = !msg;
       this.el.fullMsg.textContent = msg;
       this.fullLen = 0;
+      // scriptures sit centred on the stage display
+      this.el.curWrap.classList.toggle('sd-scripture', !!(c && c.type === 'scripture'));
       const key = JSON.stringify([c, n, st.showNext !== false, !!msg]);
       if (key !== this.key) {
         this.key = key;
@@ -145,8 +150,9 @@
           t.style.fontSize = size + 'px';
         }
       };
-      fitBox(this.el.cur, 120, 28);
-      fitBox(this.el.next, 70, 22);
+      // start from a generous ceiling so short verses fill the stage; fitBox shrinks to fit
+      fitBox(this.el.cur, 180, 28);
+      fitBox(this.el.next, 80, 22);
     }
 
     tick() {

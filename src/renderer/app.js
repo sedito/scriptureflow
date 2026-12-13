@@ -213,7 +213,7 @@
   }
 
   function makeSongItem(song) {
-    return { id: uid(), type: 'song', songId: song.id, title: song.title, slides: songToSlides(song), themeId: song.themeId || null };
+    return { id: uid(), type: 'song', songId: song.id, title: song.title, slides: songToSlides(song), themeId: song.themeId || null, font: song.font || null };
   }
 
   function makeScriptureItem(ref) {
@@ -309,9 +309,11 @@
   function themeFor(item) {
     const id = (item && item.themeId) ||
       (item && item.type === 'scripture' ? S.settings.scriptureThemeId : S.settings.songThemeId);
-    const t = S.themes.find(x => x.id === id) || S.themes[0] || LWRender.DEFAULT_THEME;
+    let t = S.themes.find(x => x.id === id) || S.themes[0] || LWRender.DEFAULT_THEME;
     // a countdown "full screen" on black keeps the theme's font but not its background
-    if (item && item.type === 'countdown' && item.background === 'black') return Object.assign({}, t, { bgType: 'color', bgColor: '#000000' });
+    if (item && item.type === 'countdown' && item.background === 'black') t = Object.assign({}, t, { bgType: 'color', bgColor: '#000000' });
+    // a song may override the theme's font with its own
+    if (item && item.font) t = Object.assign({}, t, { fontFamily: item.font });
     return t;
   }
 
@@ -861,6 +863,7 @@
       if (!song) return;
       item.title = song.title;
       item.slides = songToSlides(song);
+      item.font = song.font || null;
     };
     S.schedule.items.forEach(update);
     update(S.preview.item);
@@ -963,7 +966,10 @@
               <textarea id="se-lyrics" class="lyrics-editor">${esc(song.lyrics || '')}</textarea></label>
             <div class="field">Slides<div class="song-slides" id="se-preview" style="background:#0f1115;border-radius:6px;max-height:380px;grid-template-columns:1fr"></div></div>
           </div>
-          <label class="field" style="max-width:320px">Theme<select id="se-theme">${themeOptions(song.themeId, true)}</select></label>`;
+          <div class="row" style="gap:12px">
+            <label class="field" style="max-width:320px">Theme<select id="se-theme">${themeOptions(song.themeId, true)}</select></label>
+            <label class="field" style="max-width:260px">Font<select id="se-font"><option value="">Theme default</option>${FONTS.map(f => `<option ${f === song.font ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
+          </div>`;
         const upd = () => {
           const slides = songToSlides({ lyrics: $('#se-lyrics').value, title: $('#se-title').value });
           $('#se-preview').innerHTML = slides.map((s, i) => `<div class="s"><span class="lbl">${i + 1}${s.label ? ' · ' + esc(s.label) : ''}</span>${esc(s.text)}</div>`).join('');
@@ -977,7 +983,7 @@
           if (!title) { toast('Please enter a title', 'error'); return false; }
           Object.assign(song, {
             title, author: $('#se-author').value.trim(), copyright: $('#se-copy').value.trim(),
-            lyrics: $('#se-lyrics').value, themeId: $('#se-theme').value || null, updated: Date.now()
+            lyrics: $('#se-lyrics').value, themeId: $('#se-theme').value || null, font: $('#se-font').value || null, updated: Date.now()
           });
           if (isNew) { song.created = Date.now(); S.songs.push(song); }
           S.selectedSongId = song.id;
@@ -1718,7 +1724,8 @@
             <div class="section-title">Text</div>
             <div class="form-grid three">
               <label class="field">Font<select data-k="fontFamily">${fontOpts(t.fontFamily)}</select></label>
-              <label class="field">Max size<input type="number" min="20" max="200" data-k="fontSize" value="${t.fontSize}"></label>
+              <label class="field">Base size<input type="number" min="20" max="200" data-k="fontSize" value="${t.fontSize}"></label>
+              <label class="field">Fill up to<input type="number" min="40" max="400" data-k="maxFontSize" value="${t.maxFontSize || 220}"></label>
               <label class="field">Weight<select data-k="fontWeight">${opt([[300, 'Light'], [400, 'Normal'], [600, 'Semibold'], [700, 'Bold'], [900, 'Black']], t.fontWeight)}</select></label>
               <div class="field">Colour<input type="color" data-k="color" value="${t.color}"></div>
               <label class="field">Align<select data-k="align">${opt([['left', 'Left'], ['center', 'Centre'], ['right', 'Right']], t.align)}</select></label>
@@ -1728,6 +1735,7 @@
               <div class="field">Outline<div class="color-row"><input type="checkbox" data-k="outline" ${t.outline ? 'checked' : ''}><input type="color" data-k="outlineColor" value="${t.outlineColor}"></div></div>
             </div>
             <div class="row" style="gap:16px">
+              <label class="check"><input type="checkbox" data-k="autoFit" ${t.autoFit !== false ? 'checked' : ''}> Auto-fit (enlarge short verses to fill)</label>
               <label class="check"><input type="checkbox" data-k="shadow" ${t.shadow ? 'checked' : ''}> Shadow</label>
               <label class="check"><input type="checkbox" data-k="italic" ${t.italic ? 'checked' : ''}> Italic</label>
               <label class="check"><input type="checkbox" data-k="uppercase" ${t.uppercase ? 'checked' : ''}> UPPERCASE</label>
@@ -1735,9 +1743,10 @@
             </div>
             <div class="section-title">Scripture reference</div>
             <div class="form-grid three">
-              <label class="field">Size<input type="number" min="12" max="120" data-k="refSize" value="${t.refSize}"></label>
+              <label class="field">Size<input type="number" min="12" max="160" data-k="refSize" value="${t.refSize}"></label>
               <div class="field">Colour<input type="color" data-k="refColor" value="${t.refColor}"></div>
               <label class="field">Align<select data-k="refAlign">${opt([['left', 'Left'], ['center', 'Centre'], ['right', 'Right']], t.refAlign)}</select></label>
+              <label class="check"><input type="checkbox" data-k="refBold" ${t.refBold !== false ? 'checked' : ''}> Bold reference</label>
             </div>
             <div class="section-title">Second Bible version (dual display)</div>
             <div class="form-grid three">
@@ -3223,6 +3232,19 @@
     delete S.settings.windowBounds; delete S.settings.windowMaximized;  // owned by main process
     S.themes = (themes && themes.length ? themes : DEFAULT_THEMES).map(t => Object.assign({}, LWRender.DEFAULT_THEME, t));
     if (!themes) lw.save('themes', S.themes);
+    // Scripture reference becomes bold and centred, and text auto-fits (enlarges short verses to fill
+    // the screen). Applied once to saved themes; changeable afterwards in the theme editor.
+    if (!S.settings.refStyleApplied) {
+      S.themes.forEach(t => {
+        t.refAlign = 'center';
+        t.refBold = true;
+        if (!t.refSize || t.refSize < 56) t.refSize = 56;
+        if (t.autoFit === undefined) t.autoFit = true;
+        if (!t.maxFontSize) t.maxFontSize = 220;
+      });
+      S.settings.refStyleApplied = 1;
+      lw.save('themes', S.themes); saveSettings();
+    }
     if (songs) S.songs = songs;
     else {
       S.songs = SAMPLE_SONGS.map(s => Object.assign({ id: uid(), themeId: null, created: Date.now() }, s));
