@@ -10,7 +10,7 @@
     "start": "electron .",
     "setup-assets": "node scripts/setup-assets.js",
     "icon": "electron scripts/make-icon.js",
-    "test": "node scripts/test-parser.js && node scripts/test-follow.js && node scripts/test-profile.js && node scripts/test-recorder.js && node scripts/test-services.js && node scripts/test-songimport.js && node scripts/test-bibles.js",
+    "test": "node scripts/test-parser.js && node scripts/test-follow.js && node scripts/test-profile.js && node scripts/test-recorder.js && node scripts/test-services.js && node scripts/test-songimport.js && node scripts/test-bibles.js && node scripts/test-zipremote.js && node scripts/test-apicache-open.js && node scripts/test-deepgram.js",
     "eval-bishop": "node tools/eval_bishop.js",
     "dist": "node scripts/setup-assets.js && electron-builder --win nsis --x64"
   },
@@ -55,6 +55,10 @@
       {
         "from": "resources/whisper",
         "to": "whisper"
+      },
+      {
+        "from": "resources/whisper-gpu",
+        "to": "whisper-gpu"
       },
       {
         "from": "resources/ffmpeg",
