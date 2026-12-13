@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('lw', {
   importSongLibrary: () => ipcRenderer.invoke('songs:importLibrary'),
   pickMedia: () => ipcRenderer.invoke('media:pick'),
   importMedia: (kind) => ipcRenderer.invoke('media:import', kind),
+  revealMedia: (url) => ipcRenderer.invoke('media:reveal', url),
   appInfo: () => ipcRenderer.invoke('app:info'),
   listBibles: () => ipcRenderer.invoke('bible:list'),
   importBible: () => ipcRenderer.invoke('bible:import'),

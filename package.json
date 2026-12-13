@@ -1,7 +1,7 @@
 {
   "name": "scriptureflow",
   "productName": "ScriptureFlow",
-  "version": "1.9.7",
+  "version": "1.9.17",
   "description": "Church presentation software with live verse detection",
   "main": "src/main/main.js",
   "author": "ScriptureFlow",

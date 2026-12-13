@@ -244,6 +244,18 @@
           </div>
           <input type="search" id="media-search" placeholder="Filter by name…">
           <div class="tb-spacer"></div>
+          <label class="media-sort">Sort
+            <select id="media-sort">
+              <option value="added">Recently added</option>
+              <option value="name">Name A–Z</option>
+              <option value="name-desc">Name Z–A</option>
+            </select>
+          </label>
+          <div class="seg seg-thumb" id="seg-thumb" title="Thumbnail size">
+            <button data-s="sm">Small</button>
+            <button data-s="md" class="active">Medium</button>
+            <button data-s="lg">Large</button>
+          </div>
           <span class="hint" id="media-count"></span>
         </div>
         <div class="media-grid" id="media-grid"></div>

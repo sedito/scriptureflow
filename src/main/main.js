@@ -224,6 +224,19 @@ ipcMain.handle('media:import', async (_e, kind) => {
   return out;
 });
 
+// Show a media file in the system file manager. url is the app URL stored on the item
+// (…/media/<name>); only files inside MEDIA_DIR are revealed.
+ipcMain.handle('media:reveal', (_e, url) => {
+  let rel;
+  try { rel = new URL(url, ORIGIN).pathname; } catch { rel = String(url || ''); }
+  rel = decodeURIComponent(rel).replace(/^\/+/, '');
+  if (!rel.startsWith('media/')) return false;
+  const full = safeJoin(MEDIA_DIR, rel.slice(6));
+  if (!full || !fs.existsSync(full)) return false;
+  shell.showItemInFolder(full);
+  return true;
+});
+
 // ---------------------------------------------------------------- song import (other programs)
 ipcMain.handle('songs:importFiles', async () => {
   const { parseFile, EXTENSIONS } = require('./songimport');

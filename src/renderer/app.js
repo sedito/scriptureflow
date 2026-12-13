@@ -34,6 +34,7 @@
     displayId: null, windowed: false, mode: 'full',
     songThemeId: 'theme-worship', scriptureThemeId: 'theme-scripture', bibleVersion: 'KJV',
     versesPerSlide: 1, lowerThird: {}, resourcesHeight: 330,
+    mediaView: { thumb: 'md', sort: 'added' },
     detection: { deviceId: '', autoLive: false, followUps: true, focused: false, engine: 'whisper', desktopAudio: false, voiceVersion: true, speakerProfile: 'bishop_simeon' },
     alert: {}, cameraFit: 'cover',
     panic: { mode: 'black', logoUrl: '' },
@@ -131,6 +132,65 @@
         onClose: () => resolve(result)
       });
     });
+  }
+
+  // one-line text prompt; resolves the trimmed value, or null if cancelled
+  function promptBox({ title, label, value, okLabel, placeholder }) {
+    return new Promise(resolve => {
+      let result = null, input;
+      modal({
+        title: title || 'Enter a value', cls: 'narrow',
+        build: b => {
+          b.innerHTML = `<label class="field">${esc(label || '')}<input type="text" id="prompt-input"></label>`;
+          input = $('#prompt-input', b);
+          input.value = value || ''; if (placeholder) input.placeholder = placeholder;
+          input.onkeydown = (e) => { if (e.key === 'Enter') { result = input.value.trim(); e.preventDefault(); b.closest('.modal').querySelector('.modal-foot .primary').click(); } };
+        },
+        buttons: [{ label: 'Cancel' }, { label: okLabel || 'Save', cls: 'primary', onClick: () => { result = input.value.trim(); } }],
+        onClose: () => resolve(result)
+      });
+    });
+  }
+
+  // a right-click menu at (x, y). items: {label, onClick, disabled, checked, danger, sep, head}
+  let openCtxMenu = null;
+  function popupMenu(x, y, items) {
+    if (openCtxMenu) openCtxMenu();
+    const el = document.createElement('div');
+    el.className = 'ctxmenu';
+    items.filter(Boolean).forEach(it => {
+      if (it.sep) { const s = document.createElement('div'); s.className = 'sep'; el.appendChild(s); return; }
+      if (it.head) { const h = document.createElement('div'); h.className = 'ctx-head'; h.textContent = it.label; h.title = it.label; el.appendChild(h); return; }
+      const b = document.createElement('button');
+      b.innerHTML = `<span class="ck">${it.checked ? '✓' : ''}</span><span>${esc(it.label)}</span>`;
+      if (it.danger) b.classList.add('danger');
+      b.disabled = !!it.disabled;
+      b.onclick = () => { close(); if (it.onClick) it.onClick(); };
+      el.appendChild(b);
+    });
+    document.body.appendChild(el);
+    // keep it inside the window
+    const r = el.getBoundingClientRect();
+    el.style.left = Math.max(6, Math.min(x, window.innerWidth - r.width - 6)) + 'px';
+    el.style.top = Math.max(6, Math.min(y, window.innerHeight - r.height - 6)) + 'px';
+    const close = () => {
+      if (openCtxMenu !== close) return;
+      openCtxMenu = null; el.remove();
+      document.removeEventListener('mousedown', onDown, true);
+      document.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('blur', close); window.removeEventListener('resize', close);
+      document.removeEventListener('scroll', close, true);
+    };
+    const onDown = (e) => { if (!e.target.closest('.ctxmenu')) close(); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    openCtxMenu = close;
+    setTimeout(() => {
+      document.addEventListener('mousedown', onDown, true);
+      document.addEventListener('keydown', onKey, true);
+      window.addEventListener('blur', close); window.addEventListener('resize', close);
+      document.addEventListener('scroll', close, true);
+    }, 0);
+    return close;
   }
 
   // ============================================================ slides
@@ -1848,7 +1908,16 @@
   function mediaEntries() {
     if (S.mediaTab === 'camera') return S.cameras.map(c => ({ id: 'cam:' + c.id, kind: 'camera', name: c.label, deviceId: c.id }));
     const q = $('#media-search').value.trim().toLowerCase();
-    return S.media.filter(m => m.kind === S.mediaTab && (!q || m.name.toLowerCase().includes(q)));
+    const list = S.media.filter(m => m.kind === S.mediaTab && (!q || m.name.toLowerCase().includes(q)));
+    const sort = (S.settings.mediaView || {}).sort || 'added';
+    if (sort === 'name' || sort === 'name-desc') {
+      list.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+      if (sort === 'name-desc') list.reverse();
+    } else {
+      // recently added first; items without a timestamp keep their stored order
+      list.sort((a, b) => (b.added || 0) - (a.added || 0));
+    }
+    return list;
   }
 
   function selectedMedia() {
@@ -1863,6 +1932,9 @@
     stopCamThumbs();
     const grid = $('#media-grid');
     grid.innerHTML = '';
+    const view = S.settings.mediaView || {};
+    grid.classList.remove('thumb-sm', 'thumb-md', 'thumb-lg');
+    grid.classList.add('thumb-' + (view.thumb || 'md'));
     const list = mediaEntries();
     const kind = S.mediaTab;
     $$('#seg-media button').forEach(b => b.classList.toggle('active', b.dataset.k === kind));
@@ -1920,6 +1992,12 @@
         if (!S.mediaSel.has(m.id)) { S.mediaSel = new Set([m.id]); S.mediaAnchor = i; updateMediaSelection(); }
         const sel = selectedMedia();
         startNewDrag(e, () => sel.length ? makeMediaItem(sel) : null, m.name);
+      };
+      card.oncontextmenu = (e) => {
+        e.preventDefault();
+        // right-clicking an unselected card selects just it; keep an existing multi-selection
+        if (!S.mediaSel.has(m.id)) { S.mediaSel = new Set([m.id]); S.mediaAnchor = i; updateMediaSelection(); }
+        mediaContextMenu(m, e.clientX, e.clientY);
       };
       grid.appendChild(card);
     });
@@ -2186,9 +2264,83 @@
     if (S.mediaTab === 'camera') refreshCameras(); else renderMedia();
   }
 
+  // Make a new theme whose background is the selected camera, photo or video.
+  function newThemeFromMedia() {
+    const m = selectedBackground();
+    if (!m) return toast('Click one camera, photo or video first');
+    themeEditor(null, m.kind === 'camera'
+      ? { name: 'Camera · ' + m.name, bgType: 'camera', bgDevice: m.deviceId, bgDeviceLabel: m.name, bgDim: 0.3, shadow: true }
+      : { name: BG_NAME[m.kind] + ' · ' + m.name, bgType: m.kind, bgUrl: m.url, bgPoster: m.poster || '', bgName: m.name, bgDim: 0.3, shadow: true });
+  }
+
+  function setMediaFit(fit) {
+    if (S.mediaTab === 'camera') { S.settings.cameraFit = fit; saveSettings(); }
+    else { selectedMedia().forEach(x => { x.fit = fit; }); saveMedia(); }
+    renderMedia();
+  }
+  function setMediaLoop(on) {
+    selectedMedia().forEach(x => { if (x.kind === 'video') x.loop = on; });
+    saveMedia(); renderMedia();
+  }
+  async function renameMedia(m) {
+    const name = await promptBox({ title: 'Rename', label: 'Name shown in the media library', value: m.name, okLabel: 'Rename' });
+    if (name == null || name === '' || name === m.name) return;
+    m.name = name; saveMedia(); renderMedia();
+  }
+  async function revealMedia(m) {
+    if (!lw.revealMedia) return toast('Not available', 'error');
+    const ok = await lw.revealMedia(m.url);
+    if (!ok) toast('Could not find that file on disk', 'error');
+  }
+
+  // the right-click menu for a media card
+  function mediaContextMenu(m, x, y) {
+    const sel = selectedMedia();
+    const multi = sel.length > 1;
+    const isCam = m.kind === 'camera', isVid = m.kind === 'video', single = !multi && !isCam;
+    const curFit = isCam ? (S.settings.cameraFit || 'cover') : (m.fit || 'contain');
+    const goLiveSel = () => { const it = mediaItemFromSelection(); if (it) { setPreview(it); goLive(it, 0); } };
+    const scheduleSel = () => { const it = mediaItemFromSelection(); if (it) addToSchedule(it); };
+    const items = [
+      { head: true, label: multi ? `${sel.length} items selected` : m.name },
+      { label: 'Preview', onClick: previewMedia },
+      { label: 'Go Live', onClick: goLiveSel },
+      { label: 'Add to Schedule', onClick: scheduleSel }
+    ];
+    if (!multi && BG_NAME[m.kind]) {
+      items.push({ sep: true });
+      items.push({ label: 'Show behind songs', onClick: () => toggleBehind('songs') });
+      items.push({ label: 'Show behind scriptures', onClick: () => toggleBehind('scripture') });
+      if (isCam) items.push({ label: 'Show behind lower third', onClick: toggleCameraLowerThird });
+      items.push({ label: 'New theme from this…', onClick: newThemeFromMedia });
+    }
+    items.push({ sep: true });
+    items.push({ label: 'Fit — show the whole picture', checked: curFit === 'contain', onClick: () => setMediaFit('contain') });
+    items.push({ label: 'Fill — crop to the screen', checked: curFit === 'cover', onClick: () => setMediaFit('cover') });
+    if (isVid || (multi && sel.some(x => x.kind === 'video'))) items.push({ label: 'Loop video', checked: !!m.loop, onClick: () => setMediaLoop(!m.loop) });
+    if (!isCam) {
+      items.push({ sep: true });
+      if (single) {
+        items.push({ label: 'Rename…', onClick: () => renameMedia(m) });
+        items.push({ label: 'Open file location', onClick: () => revealMedia(m) });
+        items.push({ sep: true });
+      }
+      items.push({ label: multi ? `Remove ${sel.length} items` : 'Remove', danger: true, onClick: removeMedia });
+    }
+    popupMenu(x, y, items);
+  }
+
   function wireMedia() {
     $$('#seg-media button, #seg-media-bg button').forEach(b => b.onclick = () => showMediaSection(b.dataset.k));
     $('#media-search').addEventListener('input', debounce(renderMedia, 120));
+    // sort + thumbnail size (remembered in settings)
+    const view = S.settings.mediaView = Object.assign({ thumb: 'md', sort: 'added' }, S.settings.mediaView);
+    const sortSel = $('#media-sort');
+    if (sortSel) { sortSel.value = view.sort; sortSel.onchange = () => { view.sort = sortSel.value; saveSettings(); renderMedia(); }; }
+    $$('#seg-thumb button').forEach(b => {
+      b.classList.toggle('active', b.dataset.s === view.thumb);
+      b.onclick = () => { view.thumb = b.dataset.s; saveSettings(); $$('#seg-thumb button').forEach(x => x.classList.toggle('active', x === b)); renderMedia(); };
+    });
     $('#btn-media-preview').onclick = previewMedia;
     $('#btn-media-schedule').onclick = () => { const it = mediaItemFromSelection(); if (it) addToSchedule(it); };
     $('#btn-media-live').onclick = () => { const it = mediaItemFromSelection(); if (it) { setPreview(it); goLive(it, 0); } };
@@ -2198,13 +2350,7 @@
     $('#cam-use-songs').onclick = () => toggleBehind('songs');
     $('#cam-use-scripture').onclick = () => toggleBehind('scripture');
     $('#cam-use-lt').onclick = toggleCameraLowerThird;
-    $('#cam-use-theme').onclick = () => {
-      const m = selectedBackground();
-      if (!m) return toast('Click one camera, photo or video first');
-      themeEditor(null, m.kind === 'camera'
-        ? { name: 'Camera · ' + m.name, bgType: 'camera', bgDevice: m.deviceId, bgDeviceLabel: m.name, bgDim: 0.3, shadow: true }
-        : { name: BG_NAME[m.kind] + ' · ' + m.name, bgType: m.kind, bgUrl: m.url, bgPoster: m.poster || '', bgName: m.name, bgDim: 0.3, shadow: true });
-    };
+    $('#cam-use-theme').onclick = newThemeFromMedia;
     $('#sel-media-fit').onchange = (e) => {
       const sel = selectedMedia();
       if (S.mediaTab === 'camera') { S.settings.cameraFit = e.target.value; saveSettings(); return; }
