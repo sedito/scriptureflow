@@ -9,6 +9,9 @@ release/
 *.log
 .DS_Store
 Thumbs.db
+# macOS native engines are produced by the mac CI build (.github/workflows/build-mac.yml), not committed
+resources/mac/whisper/
+resources/mac/ffmpeg/
 # Bishop evaluation: downloaded audio and decoded PCM (never committed)
 bishop_data/cache/
 # Large source transcript corpus and raw analysis CSV (kept out of the repo; reports are committed)

@@ -15,6 +15,10 @@ const os = require('os');
 const fs = require('fs');
 const path = require('path');
 
+// Executables and the engines that back them are per-platform: Windows ships whisper-server.exe with
+// its DLLs; macOS/Linux ship whisper-server with its dylibs/.so. Only the suffix differs here.
+const EXE = process.platform === 'win32' ? '.exe' : '';
+
 const BOOKS = require('../shared/refparser.js').BOOKS;
 // Priming Whisper with the book names greatly improves how it spells them.
 // the version names help it write "NIV" rather than "and I V" when the preacher asks for a translation
@@ -55,10 +59,10 @@ class WhisperService {
     this.logFile = logFile || null;   // the last engine start's output, for help with problems
     this.resDir = resDir;
     this.modelsDir = modelsDir || path.join(resDir, 'models');
-    this.cpuExe = path.join(resDir, 'whisper', 'whisper-server.exe');
-    this.gpuExe = path.join(resDir, 'whisper-gpu', 'whisper-server.exe');
+    this.cpuExe = path.join(resDir, 'whisper', 'whisper-server' + EXE);
+    this.gpuExe = path.join(resDir, 'whisper-gpu', 'whisper-server' + EXE);
     this.cudaDir = path.join(enginesDir || path.join(this.modelsDir, '..', 'engines'), 'whisper-cuda');
-    this.cudaExe = path.join(this.cudaDir, 'whisper-server.exe');
+    this.cudaExe = path.join(this.cudaDir, 'whisper-server' + EXE);
     this.cudaDownload = null;   // fraction while the NVIDIA engine downloads
     this.device = 'auto';   // 'auto' | 'gpu' | 'cpu'
     this.modelId = 'base.en';
@@ -158,6 +162,8 @@ class WhisperService {
 
   // Download the NVIDIA (CUDA) engine into the data folder. onProgress(fraction).
   async downloadCuda(fetchImpl, onProgress) {
+    // The official CUDA engine is a Windows x64 build; there is no such download for macOS/Linux.
+    if (process.platform !== 'win32') throw new Error('The NVIDIA engine is only available on Windows');
     if (fs.existsSync(this.cudaExe)) return true;
     if (this.cudaDownload != null) throw new Error('Already downloading');
     this.cudaDownload = 0;

@@ -12,7 +12,8 @@
     "icon": "electron scripts/make-icon.js",
     "test": "node scripts/test-parser.js && node scripts/test-follow.js && node scripts/test-profile.js && node scripts/test-recorder.js && node scripts/test-services.js && node scripts/test-songimport.js && node scripts/test-bibles.js && node scripts/test-zipremote.js && node scripts/test-apicache-open.js && node scripts/test-deepgram.js && node scripts/test-firewall.js",
     "eval-bishop": "node tools/eval_bishop.js",
-    "dist": "node scripts/setup-assets.js && electron-builder --win nsis --x64"
+    "dist": "node scripts/setup-assets.js && electron-builder --win nsis --x64",
+    "dist:mac": "electron-builder --mac --arm64"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
@@ -51,18 +52,6 @@
       {
         "from": "resources/models",
         "to": "models"
-      },
-      {
-        "from": "resources/whisper",
-        "to": "whisper"
-      },
-      {
-        "from": "resources/whisper-gpu",
-        "to": "whisper-gpu"
-      },
-      {
-        "from": "resources/ffmpeg",
-        "to": "ffmpeg"
       }
     ],
     "publish": [
@@ -80,7 +69,61 @@
           ]
         }
       ],
-      "icon": "build/icon.ico"
+      "icon": "build/icon.ico",
+      "extraResources": [
+        {
+          "from": "resources/whisper",
+          "to": "whisper"
+        },
+        {
+          "from": "resources/whisper-gpu",
+          "to": "whisper-gpu"
+        },
+        {
+          "from": "resources/ffmpeg",
+          "to": "ffmpeg"
+        }
+      ]
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "ScriptureFlow listens to the service audio to detect the Bible references being read.",
+        "NSCameraUsageDescription": "ScriptureFlow can show a connected camera as a background or stage source.",
+        "LSMinimumSystemVersion": "11.0"
+      },
+      "extraResources": [
+        {
+          "from": "resources/mac/whisper",
+          "to": "whisper"
+        },
+        {
+          "from": "resources/mac/ffmpeg",
+          "to": "ffmpeg"
+        }
+      ]
+    },
+    "dmg": {
+      "artifactName": "ScriptureFlow-${version}-${arch}.dmg"
     },
     "nsis": {
       "oneClick": false,

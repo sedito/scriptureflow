@@ -1,0 +1,111 @@
+name: Build macOS (arm64)
+
+# Packages the macOS (Apple Silicon) build of ScriptureFlow. electron-builder's mac target can only
+# run on macOS, so this does the whole job on a macos-14 (arm64) runner:
+#   - builds whisper.cpp from source (CPU engine) -> resources/mac/whisper
+#   - makes a relocatable FFmpeg (with libx264) from Homebrew -> resources/mac/ffmpeg
+#   - renders build/icon.icns from build/logo.svg
+#   - runs electron-builder to produce an UNSIGNED .dmg and .zip
+#
+# The build is unsigned and not notarized: downloaders must clear quarantine before first launch
+#   xattr -dr com.apple.quarantine /Applications/ScriptureFlow.app
+# To ship signed/notarized builds, add Apple Developer secrets (CSC_LINK, CSC_KEY_PASSWORD,
+# APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID) and remove CSC_IDENTITY_AUTO_DISCOVERY=false.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*-mac'
+      - 'mac-*'
+
+jobs:
+  build:
+    runs-on: macos-14   # Apple Silicon (arm64)
+    env:
+      WHISPER_TAG: v1.8.4   # keep in step with scripts/setup-assets.js (Windows engine)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build whisper.cpp (CPU engine)
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$WHISPER_TAG" https://github.com/ggml-org/whisper.cpp.git whisper-src
+          # Static libraries -> a self-contained whisper-server (no dylibs to relocate). GGML_METAL=OFF
+          # keeps it CPU-only (uses NEON + the system Accelerate framework on Apple Silicon).
+          cmake -S whisper-src -B whisper-src/build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DGGML_METAL=OFF \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DWHISPER_BUILD_EXAMPLES=ON \
+            -DWHISPER_BUILD_TESTS=OFF
+          cmake --build whisper-src/build --config Release -j"$(sysctl -n hw.ncpu)" --target whisper-server
+          SERVER="$(find whisper-src/build -name whisper-server -type f -perm +111 | head -n1)"
+          if [ -z "$SERVER" ]; then echo "whisper-server was not built"; exit 1; fi
+          DEST="resources/mac/whisper"
+          rm -rf "$DEST" && mkdir -p "$DEST"
+          cp "$SERVER" "$DEST/whisper-server"
+          # Safety net in case this tag still emits backend dylibs: place them flat beside the server
+          # (like the Windows DLLs) and let @loader_path resolve them from their own folder.
+          find whisper-src/build -name '*.dylib' -type f -exec cp {} "$DEST/" \; 2>/dev/null || true
+          for f in "$DEST/whisper-server" "$DEST"/*.dylib; do
+            [ -e "$f" ] && install_name_tool -add_rpath @loader_path "$f" 2>/dev/null || true
+          done
+          cp whisper-src/LICENSE "$DEST/LICENSE-whisper.cpp.txt" || true
+          echo "whisper engine:" && ls -la "$DEST"
+          "$DEST/whisper-server" --help >/dev/null 2>&1 || "$DEST/whisper-server" -h >/dev/null 2>&1 || true
+
+      - name: Make relocatable FFmpeg (with libx264)
+        run: |
+          set -euo pipefail
+          brew update
+          brew install ffmpeg dylibbundler
+          DEST="resources/mac/ffmpeg"
+          rm -rf "$DEST" && mkdir -p "$DEST/libs"
+          cp "$(brew --prefix)/bin/ffmpeg" "$DEST/ffmpeg"
+          chmod +x "$DEST/ffmpeg"
+          # Rewrite the Homebrew dylib paths to @loader_path/libs so FFmpeg runs on machines without Homebrew.
+          dylibbundler -od -b -x "$DEST/ffmpeg" -d "$DEST/libs/" -p @loader_path/libs/
+          cat > "$DEST/README.txt" <<'EOF'
+          FFmpeg built by the Homebrew project, made relocatable for ScriptureFlow with dylibbundler.
+          FFmpeg is licensed under the GNU GPL/LGPL. Source: https://ffmpeg.org/download.html
+          ScriptureFlow runs it as a separate program to record video and audio.
+          EOF
+          echo "ffmpeg bundle:" && ls -la "$DEST" && "$DEST/ffmpeg" -hide_banner -version | head -n1
+
+      - name: Render app icon (icns)
+        run: |
+          set -euo pipefail
+          brew install librsvg
+          mkdir -p icon.iconset
+          for s in 16 32 64 128 256 512; do
+            d=$((s*2))
+            rsvg-convert -w "$s"  -h "$s"  build/logo.svg -o "icon.iconset/icon_${s}x${s}.png"
+            rsvg-convert -w "$d"  -h "$d"  build/logo.svg -o "icon.iconset/icon_${s}x${s}@2x.png"
+          done
+          iconutil -c icns icon.iconset -o build/icon.icns
+          ls -la build/icon.icns
+
+      - name: Build macOS app (unsigned)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npm run dist:mac
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: scriptureflow-macos-arm64
+          path: |
+            release/*.dmg
+            release/*.zip
+          if-no-files-found: error

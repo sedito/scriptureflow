@@ -11,6 +11,19 @@ const OFFICE_EXT = ['pptx', 'ppt', 'pps', 'ppsx', 'odp', 'key'];
 
 function findLibreOffice() {
   if (process.env.LW_SOFFICE) return fs.existsSync(process.env.LW_SOFFICE) ? process.env.LW_SOFFICE : null;
+  if (process.platform !== 'win32') {
+    // macOS/Linux: the binary is just "soffice" (inside LibreOffice.app on macOS), then fall back to PATH.
+    const known = [
+      '/Applications/LibreOffice.app/Contents/MacOS/soffice',
+      '/usr/bin/soffice', '/usr/local/bin/soffice', '/opt/homebrew/bin/soffice', '/snap/bin/libreoffice'
+    ];
+    for (const f of known) if (fs.existsSync(f)) return f;
+    for (const dir of String(process.env.PATH || '').split(path.delimiter)) {
+      const f = dir && path.join(dir, 'soffice');
+      if (f && fs.existsSync(f)) return f;
+    }
+    return null;
+  }
   const roots = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs')].filter(Boolean);
   const names = ['LibreOffice', 'LibreOffice 7', 'LibreOffice 24', 'LibreOffice 25', 'LibreOffice 26'];
   for (const r of roots) {

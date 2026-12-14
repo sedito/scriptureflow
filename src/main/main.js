@@ -33,7 +33,7 @@ function startupError(where, err) {
 }
 process.on('uncaughtException', (e) => { if (!app.isReady() || !controlWinShown) startupError('main process', e); else slog('uncaught: ' + (e && e.stack || e)); });
 process.on('unhandledRejection', (e) => slog('unhandled rejection: ' + (e && e.stack || e)));
-slog(`start v${app.getVersion()} · Windows ${require('os').release()} · ${(require('os').cpus()[0] || {}).model || '?'} · ${process.arch} · ${process.execPath} ${process.argv.slice(1).join(' ')}`);
+slog(`start v${app.getVersion()} · ${process.platform} ${require('os').release()} · ${(require('os').cpus()[0] || {}).model || '?'} · ${process.arch} · ${process.execPath} ${process.argv.slice(1).join(' ')}`);
 
 // Development/testing: run with a separate profile folder.
 if (process.env.LW_USERDATA) app.setPath('userData', process.env.LW_USERDATA);
@@ -46,6 +46,8 @@ else {
 slog('data folder: ' + app.getPath('userData'));
 const SRC_DIR = path.join(__dirname, '..');                     // .../src
 const RES_DIR = app.isPackaged ? process.resourcesPath : path.join(__dirname, '..', '..', 'resources');
+// Bundled FFmpeg: ffmpeg.exe on Windows, a plain ffmpeg binary on macOS/Linux.
+const FFMPEG = path.join(RES_DIR, 'ffmpeg', process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
 const DATA_DIR = path.join(app.getPath('userData'), 'data');
 const MEDIA_DIR = path.join(app.getPath('userData'), 'media');
 const USER_BIBLE_DIR = path.join(app.getPath('userData'), 'bibles');
@@ -143,6 +145,9 @@ async function alreadyRunning(why) {
 }
 // end every other ScriptureFlow / LiveWord process tree (or another copy of this very program file)
 function closeOtherCopies() {
+  // Process enumeration here is Windows-specific; Electron's single-instance lock covers the common
+  // case on every platform, so this extra sweep simply does nothing off Windows.
+  if (process.platform !== 'win32') return;
   const { execFileSync } = require('child_process');
   const out = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
     'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId)|$($_.ParentProcessId)|$($_.Name)|$($_.ExecutablePath)" }'],
@@ -460,7 +465,7 @@ function bgList() {
 function setupBackgrounds() {
   const { Backgrounds } = require('./backgrounds');
   backgrounds = new Backgrounds({
-    dataDir: DATA_DIR, mediaDir: MEDIA_DIR, origin: ORIGIN, ffmpeg: path.join(RES_DIR, 'ffmpeg', 'ffmpeg.exe'),
+    dataDir: DATA_DIR, mediaDir: MEDIA_DIR, origin: ORIGIN, ffmpeg: FFMPEG,
     BrowserWindow, safeStorage, bggenUrl: ORIGIN + '/bggen/bggen.html'
   });
   backgrounds.on('changed', () => toControl('bg:changed', bgList()));
@@ -611,7 +616,7 @@ ipcMain.handle('app:info', () => ({
 // ---------------------------------------------------------------- recording (FFmpeg in a child process)
 function setupRecorder() {
   // LW_FFMPEG_CMD='["node.exe","scripts/fake-ffmpeg.js"]' swaps in a stand-in for testing
-  const cmd = process.env.LW_FFMPEG_CMD ? JSON.parse(process.env.LW_FFMPEG_CMD) : [path.join(RES_DIR, 'ffmpeg', 'ffmpeg.exe')];
+  const cmd = process.env.LW_FFMPEG_CMD ? JSON.parse(process.env.LW_FFMPEG_CMD) : [FFMPEG];
   recorder = new Recorder({
     ffmpegPath: cmd[0], ffmpegPrefix: cmd.slice(1),
     preload: path.join(__dirname, 'preload.js'),
@@ -997,7 +1002,19 @@ function startApp() {
   for (const d of [DATA_DIR, MEDIA_DIR, USER_BIBLE_DIR]) {
     try { fs.mkdirSync(d, { recursive: true }); } catch (e) { slog('could not create ' + d + ': ' + e.message); }
   }
-  Menu.setApplicationMenu(null);
+  // Windows/Linux: no menu bar (the app drives everything from its own UI). macOS always shows a menu
+  // bar for the focused app, and an empty one disables the standard Cmd+C/V/X/A and Cmd+Q shortcuts, so
+  // give it a minimal standard menu built from roles.
+  if (process.platform === 'darwin') {
+    Menu.setApplicationMenu(Menu.buildFromTemplate([
+      { role: 'appMenu' },
+      { role: 'editMenu' },
+      { label: 'View', submenu: [{ role: 'togglefullscreen' }, { role: 'toggleDevTools' }] },
+      { role: 'windowMenu' }
+    ]));
+  } else {
+    Menu.setApplicationMenu(null);
+  }
   registerAppProtocol();
   setupPermissions();
   setupRecorder();

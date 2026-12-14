@@ -52,6 +52,8 @@
   function firewallText(f) {
     if (!f) return 'Checking Windows Firewall…';
     const net = f.network ? ` (this network is marked ${f.network})` : '';
+    // Non-Windows: there is no per-app firewall rule to manage.
+    if (f.state === 'na') return '✓ If macOS asks to allow incoming connections, click Allow so OBS, vMix and phones on the network can connect.';
     return {
       allowed: '✓ Windows Firewall lets other devices connect to ScriptureFlow' + net + '.',
       blocked: '⚠ Windows Firewall blocks other devices' + net + ': OBS sees the NDI name but gets a black picture, and phones can\'t connect.',
@@ -66,8 +68,9 @@
     if (fresh || !fwState) { t.textContent = firewallText(null); fwState = await window.lw.firewallCheck(); }
     if (!body.isConnected) return;
     t.textContent = firewallText(fwState);
-    t.className = 'hint ' + (fwState.state === 'allowed' ? 'ok-text' : fwState.state === 'unknown' ? '' : 'warn-text');
-    b.hidden = fwState.state === 'allowed';
+    const fine = fwState.state === 'allowed' || fwState.state === 'na';
+    t.className = 'hint ' + (fine ? 'ok-text' : fwState.state === 'unknown' ? '' : 'warn-text');
+    b.hidden = fine;
   }
   async function allowFirewall(body) {
     const b = $('#fw-allow', body);

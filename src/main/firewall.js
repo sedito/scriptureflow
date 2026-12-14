@@ -32,6 +32,10 @@ function evaluate(rules, networks) {
 }
 
 async function check(exe) {
+  // Only Windows has a per-application inbound firewall rule to inspect. On macOS the application
+  // firewall (if on) prompts the user to allow incoming connections the first time, so there is
+  // nothing to read or change here.
+  if (process.platform !== 'win32') return { state: 'na', network: '', rules: [] };
   const script = `
 $ErrorActionPreference = 'SilentlyContinue'
 $rules = @(Get-NetFirewallApplicationFilter -Program ${q(exe)} | Get-NetFirewallRule | Where-Object { $_.Direction -eq 'Inbound' } |
@@ -48,7 +52,8 @@ $nets = @(Get-NetConnectionProfile | ForEach-Object { "$($_.NetworkCategory)" })
 }
 
 async function allow(exe) {
-  const inner = `Get-NetFirewallApplicationFilter -Program ${q(exe)} -ErrorAction SilentlyContinue | Get-NetFirewallRule | Remove-NetFirewallRule
+  if (process.platform !== 'win32') return check(exe);
+  const inner =`Get-NetFirewallApplicationFilter -Program ${q(exe)} -ErrorAction SilentlyContinue | Get-NetFirewallRule | Remove-NetFirewallRule
 New-NetFirewallRule -DisplayName 'ScriptureFlow' -Description 'NDI picture and phone remote' -Direction Inbound -Program ${q(exe)} -Action Allow -Profile Any | Out-Null`;
   const b64 = Buffer.from(inner, 'utf16le').toString('base64');
   // Start-Process -Verb RunAs shows the Windows permission prompt; "No" makes it throw
