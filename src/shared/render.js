@@ -660,6 +660,7 @@
               v.src = media.url;
               v.muted = !this.opts.audio || !!ctl.muted;
               this._mediaSeq = ctl.seq;
+              this._seekN = ctl.seek ? ctl.seek.n : undefined;   // a seek made before this video opened is not repeated
               this._mediaPlaying = ctl.playing !== false;
               if (this._mediaPlaying) { v.autoplay = true; v.play().catch(() => {}); }
               this._mediaVideo = v;
@@ -688,6 +689,11 @@
           this._mediaSeq = ctl.seq;
           v.currentTime = 0;
           restart = true;
+        }
+        // the operator moved the progress bar
+        if (ctl.seek && ctl.seek.n !== this._seekN) {
+          this._seekN = ctl.seek.n;
+          try { v.currentTime = ctl.seek.t; } catch { /* not loaded yet */ }
         }
         if (!playing) { if (!v.paused) v.pause(); }
         else if (v.paused && (restart || this._mediaPlaying === false)) v.play().catch(() => {});

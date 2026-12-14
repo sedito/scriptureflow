@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const { pathToFileURL } = require('url');
+const { Readable } = require('stream');
 
 // ---- start-up log and error message. If ScriptureFlow can't start it says why instead of closing
 // silently, and every start is written to %LOCALAPPDATA%\ScriptureFlow\startup.log (kept small).
@@ -175,11 +176,39 @@ function resolveAppPath(pathname) {
   return safeJoin(SRC_DIR, rel);
 }
 
+const RANGE_TYPES = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mkv': 'video/x-matroska',
+  '.ogv': 'video/ogg', '.avi': 'video/x-msvideo', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg', '.oga': 'audio/ogg', '.opus': 'audio/ogg', '.flac': 'audio/flac' };
+// a 206 answer with the asked bytes of the file; null if the file is missing (the normal path answers 404)
+function rangeResponse(file, header) {
+  let size;
+  try { const st = fs.statSync(file); if (!st.isFile()) return null; size = st.size; } catch { return null; }
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(header).trim());
+  let start, end;
+  if (m && m[1] !== '') { start = +m[1]; end = m[2] !== '' ? Math.min(+m[2], size - 1) : size - 1; }
+  else if (m && m[2] !== '') { start = Math.max(0, size - +m[2]); end = size - 1; }   // the last N bytes
+  if (!m || start === undefined || start >= size || end < start) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  }
+  const body = Readable.toWeb(fs.createReadStream(file, { start, end }));
+  return new Response(body, { status: 206, headers: {
+    'Content-Type': RANGE_TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream',
+    'Content-Length': String(end - start + 1), 'Content-Range': `bytes ${start}-${end}/${size}`, 'Accept-Ranges': 'bytes'
+  } });
+}
+
 function registerAppProtocol() {
   protocol.handle('app', async (request) => {
     const url = new URL(request.url);
     const file = resolveAppPath(url.pathname);
     if (!file) return new Response('Forbidden', { status: 403 });
+    // videos and sound ask for parts of the file ("Range: bytes=…"): answer them, so the player can
+    // jump (the progress bar under Live). net.fetch on a file: URL ignores Range.
+    const range = request.headers.get('range');
+    if (range) {
+      const part = rangeResponse(file, range);
+      if (part) return part;
+    }
     try {
       const res = await net.fetch(pathToFileURL(file).toString(), { headers: request.headers });
       return res;
@@ -826,6 +855,12 @@ ipcMain.handle('projector:open', (_e, opts) => outputs.open(opts || {}));
 ipcMain.handle('projector:close', () => outputs.close());
 ipcMain.handle('outputs:status', () => outputs.status());
 ipcMain.handle('outputs:stream', (_e, cfg) => outputs.setStream(cfg || {}));
+// Windows Firewall: other devices need to connect in for the NDI picture and the phone remote
+ipcMain.handle('firewall:check', () => require('./firewall').check(process.execPath));
+ipcMain.handle('firewall:allow', async () => {
+  try { return await require('./firewall').allow(process.execPath); }
+  catch (e) { slog('firewall allow: ' + e.message); return Object.assign(await require('./firewall').check(process.execPath), { declined: true }); }
+});
 ipcMain.on('projector:state', (_e, state) => {
   projectorState = state;
   try { outputs.sendState(state); } catch (e) { console.error('outputs', e); }

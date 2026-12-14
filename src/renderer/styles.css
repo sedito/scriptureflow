@@ -150,7 +150,12 @@ body.dragging-to-schedule .schedule-list { outline: 2px dashed rgba(91,141,239,.
 #live-slides li.active .thumb { position: relative; }
 #live-slides.is-clear li.active .thumb::after { content: 'NO TEXT'; background: rgba(0,0,0,.45); color: #f5a524; }
 #live-slides.is-black li.active .thumb::after { content: 'LOGO'; background: rgba(0,0,0,.85); color: #ff8a8d; }
-.media-ctl { display: inline-flex; gap: 4px; }
+.vid-bar { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #15161c; border-top: 1px solid var(--border, #2a2d36); }
+.vid-bar[hidden] { display: none; }
+.vid-bar button { min-width: 34px; }
+.vid-bar .vid-play { min-width: 44px; font-weight: 700; }
+.vid-bar .vid-time { font-variant-numeric: tabular-nums; font-size: 12px; color: #cfd3dc; min-width: 40px; text-align: center; }
+.vid-bar input[type=range] { flex: 1; min-width: 60px; accent-color: var(--live, #e5484d); cursor: pointer; }
 .follow-ind { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: #cfe0ff; white-space: nowrap; }
 .follow-ind #follow-label { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
 .queue .kind { color: #7cb3ff; }
@@ -489,6 +494,11 @@ body.panic .live-panel, body.panic #live-slides { outline: 3px solid var(--live)
 .toolbar .tb-output.on .ic { color: #4cc38a; }
 .toolbar .tb-logo .ic { color: #ffd666; }
 .toolbar .tb-logo.on { background: #5a4510; border-color: #ffd666; color: #fff; }
+.toolbar .tb-sermon .ic { color: #4cc38a; }
+.toolbar .tb-sermon.on { background: #14432c; border-color: #4cc38a; color: #fff; }
+.toolbar .tb-sermon.on .lbl { font-variant-numeric: tabular-nums; min-width: 64px; }
+.toolbar .tb-sermon.warn.on { background: #4a3510; border-color: #f5a524; }
+.toolbar .tb-sermon.over.on { background: #4a1416; border-color: #ff4d4f; }
 .toolbar .tb-panic { color: #ff9a9d; border-color: #4a2a2e; }
 .toolbar .tb-panic .ic { color: #ff6b6f; }
 .toolbar .tb-panic:hover { background: #3a1c1f; border-color: #e5484d; }
@@ -649,3 +659,8 @@ body.panic .live-panel, body.panic #live-slides { outline: 3px solid var(--live)
 .dlog-row .refs b { display: inline-block; background: #16422c; color: #9ff0c4; border-radius: 4px; padding: 0 6px; margin-left: 4px; font-weight: 600; }
 .dlog-row .ms { color: var(--muted); font-size: 11px; white-space: nowrap; }
 .dlog-row.hit { background: rgba(48,164,108,.08); }
+
+.fw-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.fw-row .hint { flex: 1; min-width: 240px; margin: 0; }
+.ok-text { color: #4cc38a !important; }
+.warn-text { color: #f5a524 !important; }

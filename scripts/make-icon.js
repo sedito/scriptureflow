@@ -1,4 +1,4 @@
-// Makes the app icon from build/logo.svg (an open Bible, a cross of light and the "flow"):
+// Makes the app icon from build/logo.svg (a cross of light on a presentation screen):
 //   build/icon.png (256x256), build/icon.ico (16-256 px) and src/renderer/logo.svg (the toolbar logo).
 // Runs inside Electron, which draws the SVG: npm run icon  (= electron scripts/make-icon.js)
 const fs = require('fs');

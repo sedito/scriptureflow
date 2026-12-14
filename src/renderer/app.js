@@ -39,7 +39,7 @@
     alert: {}, cameraFit: 'cover',
     panic: { mode: 'black', logoUrl: '' },
     updates: { enabled: true, url: '', notSunday: true },
-    outputs: { roles: {}, stream: { window: false, ndi: false, background: 'green', ndiName: 'ScriptureFlow', size: '1920x1080' } },
+    outputs: { roles: {}, stream: { window: false, ndi: false, background: 'green', ndiName: 'ScriptureFlow', size: '1920x1080', ndiContent: 'full' } },
     stage: { clock24: false, showNext: true, minutes: 30, warnMinutes: 5, scriptureLook: '' },
     remote: { enabled: false, pin: '', port: 8090, address: '' },
     follow: { enabled: true, readAlong: true, quotes: true },
@@ -462,10 +462,11 @@
     if (sl) sl.onclick = () => LWOutputs.setOnLive('off');
     // video transport
     const vid = isVideoSlide(st.slide) && !S.output.clear;
-    $('#live-media-ctl').hidden = !vid;
+    $('#live-vid-bar').hidden = !vid;
     if (vid) {
-      $('#btn-vid-play').textContent = S.mediaCtl.playing ? '❚❚ Pause' : '▶ Play';
+      $('#btn-vid-play').textContent = S.mediaCtl.playing ? '❚❚' : '▶';
       $('#btn-vid-mute').textContent = S.mediaCtl.muted ? '🔇' : '🔊';
+      updateVidBar();
     }
     // alert strip
     $('#alert-strip').hidden = !S.alert;
@@ -677,7 +678,7 @@
     return {
       current: item ? slideInfo(item, i) : null, next,
       message: S.stage.message, timer: S.stage.timer, timerOnly: S.stage.onLive === 'full',
-      mediaCtl: { playing: !!S.mediaCtl.playing, seq: S.mediaCtl.seq || 0 }, showNext: S.settings.stage.showNext !== false,
+      mediaCtl: { playing: !!S.mediaCtl.playing, seq: S.mediaCtl.seq || 0, seek: S.mediaCtl.seek || null }, showNext: S.settings.stage.showNext !== false,
       black: S.output.black, clear: S.output.clear, panic: !!S.output.panic,
       scriptureLook: stageScriptureLook(item),
       logo: S.output.black ? (S.settings.panic.logoUrl || '') : '',
@@ -718,6 +719,43 @@
       lw.sendStageState(st);
       if (window.LWOutputs) LWOutputs.onStage(st);
     }, 30);
+  }
+
+  // ---- the live video's progress bar: read from the video playing (muted) in the live pane;
+  // a seek goes to every output through mediaCtl.seek {t, n}
+  let vidDragging = false, seekN = 0;
+  function liveVideoEl() {
+    const st = panes.live.stages[S.live.index];
+    return st && st._mediaVideo && isVideoSlide(S.live.item && S.live.item.slides[S.live.index]) ? st._mediaVideo : null;
+  }
+  function fmtVid(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
+    return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0');
+  }
+  function updateVidBar() {
+    const bar = $('#live-vid-bar');
+    if (!bar || bar.hidden) return;
+    const v = liveVideoEl(), range = $('#vid-seek');
+    const dur = v && isFinite(v.duration) ? v.duration : 0;
+    range.disabled = !dur;
+    range.max = dur || 1;
+    $('#vid-dur').textContent = fmtVid(dur);
+    if (!vidDragging) {
+      const t = v ? v.currentTime : 0;
+      range.value = t;
+      $('#vid-pos').textContent = fmtVid(t);
+    }
+    range.style.background = '';
+  }
+  function seekVideo(t) {
+    const v = liveVideoEl();
+    const dur = v && isFinite(v.duration) ? v.duration : 0;
+    if (!dur) return;
+    t = Math.max(0, Math.min(dur - 0.05, t));
+    S.mediaCtl = Object.assign({}, S.mediaCtl, { seek: { t, n: ++seekN } });
+    pushOutput();
+    updateVidBar();
   }
 
   function restartMedia() { S.mediaCtl = { playing: true, seq: (S.mediaCtl.seq || 0) + 1, muted: S.mediaCtl.muted }; }
@@ -1190,7 +1228,7 @@
       if (!r) return;
       // a search result opens its book, with the verse selected
       selectRef({ book: r.book, chapter: r.chapter, verse: r.verse });
-      if (dbl) liveScripture(); else { autoPreviewScripture(); sc.moved = true; }
+      if (dbl) liveScripture(); else { autoPreviewScripture(); sc.moved = true; fillScriptureBox(); }
       return;
     }
     const c = +tr.dataset.c, v = +tr.dataset.v;
@@ -1203,6 +1241,35 @@
     updateScriptureSelection();
     autoPreviewScripture();
     sc.moved = true;
+    fillScriptureBox();
+  }
+
+  // The search box shows the chosen verse ("Genesis 1:6") with the book name selected (blue), so
+  // typing a new book replaces it. A click in the box selects the book, the chapter or the verse under it.
+  function refParts(val) {
+    const m = /^(\s*)(.*?[A-Za-z\u00C0-\uFFFF].*?)\s+(\d+)(?:\s*:\s*(\d+(?:\s*-\s*\d+)?))?\s*$/.exec(val);
+    if (!m) return null;
+    const book = { kind: 'book', a: m[1].length, b: m[1].length + m[2].length };
+    const ca = val.indexOf(m[3], book.b);
+    const parts = [book, { kind: 'chapter', a: ca, b: ca + m[3].length }];
+    if (m[4]) { const va = val.indexOf(m[4], ca + m[3].length); parts.push({ kind: 'verse', a: va, b: va + m[4].length }); }
+    return parts;
+  }
+  function selectBoxPart(si, part) {
+    si.setSelectionRange(part.a, part.b);
+    si.dataset.part = part.kind;
+  }
+  function fillScriptureBox() {
+    const r = currentScriptureRef();
+    if (!r) return;
+    const si = $('#scripture-input');
+    si.value = RefParser.formatRef(r.book, r.chapter, r.verse, r.verseEnd);
+    si.dataset.completing = '';
+    const p = refParts(si.value);
+    if (!p) return;
+    si.focus({ preventScroll: true });
+    selectBoxPart(si, p[0]);
+    si.dataset.fromTable = '1';   // ← → and Space still move the live slides, as when the table had the focus
   }
 
   // Up/Down in the box: the next or previous verse (across chapters)
@@ -1222,6 +1289,7 @@
     updateScriptureSelection();
     autoPreviewScripture();
     sc.moved = true;   // Enter now sends this verse, not what is typed
+    fillScriptureBox();
   }
 
   // "gen" -> "Genesis", "1 co" / "1co" -> "1 Corinthians", "song" -> "Song of Solomon":
@@ -2524,6 +2592,12 @@
     $('#btn-vid-play').onclick = () => { S.mediaCtl = Object.assign({}, S.mediaCtl, { playing: !S.mediaCtl.playing }); pushOutput(); };
     $('#btn-vid-restart').onclick = () => { S.mediaCtl = Object.assign({}, S.mediaCtl, { playing: true, seq: S.mediaCtl.seq + 1 }); pushOutput(); };
     $('#btn-vid-mute').onclick = () => { S.mediaCtl = Object.assign({}, S.mediaCtl, { muted: !S.mediaCtl.muted }); pushOutput(); };
+    $('#btn-vid-back').onclick = () => { const v = liveVideoEl(); if (v) seekVideo(v.currentTime - 10); };
+    $('#btn-vid-fwd').onclick = () => { const v = liveVideoEl(); if (v) seekVideo(v.currentTime + 10); };
+    const vs = $('#vid-seek');
+    vs.addEventListener('input', () => { vidDragging = true; $('#vid-pos').textContent = fmtVid(+vs.value); });
+    vs.addEventListener('change', () => { vidDragging = false; seekVideo(+vs.value); });
+    setInterval(updateVidBar, 250);
   }
 
   // ============================================================ verse detection UI
@@ -3306,11 +3380,39 @@
     const lookup = debounce(() => scriptureInput(false), 200);
     si.addEventListener('input', (e) => {
       si.dataset.completing = '';
+      si.dataset.part = ''; si.dataset.fromTable = '';
       S.scripture.moved = false;
       if (e.inputType === 'insertText' || e.inputType === 'insertFromPaste') autoCompleteBook(si);
       lookup();
     });
+    // a click in the box selects the book, chapter or verse under the pointer (not a drag, not past the end)
+    si.addEventListener('mousedown', () => { si.dataset.fromTable = ''; si.dataset.part = ''; });
+    si.addEventListener('mouseup', () => {
+      const pos = si.selectionStart;
+      if (pos !== si.selectionEnd || pos >= si.value.trimEnd().length) return;
+      const parts = refParts(si.value);
+      const hit = parts && parts.find(p => pos >= p.a && pos <= p.b);
+      if (hit) selectBoxPart(si, hit);
+    });
     si.addEventListener('keydown', (e) => {
+      const plain = !e.ctrlKey && !e.altKey && !e.metaKey;
+      // the book name is selected: a letter or number starts a new reference ("ex" -> Exodus)
+      if (plain && e.key.length === 1 && e.key !== ' ' && si.dataset.part === 'book') {
+        const parts = refParts(si.value);
+        if (parts && si.selectionStart === parts[0].a && si.selectionEnd === parts[0].b) {
+          e.preventDefault();
+          si.value = e.key;
+          si.setSelectionRange(1, 1);
+          si.dispatchEvent(new InputEvent('input', { inputType: 'insertText', data: e.key }));
+          return;
+        }
+      }
+      // straight after a click in the verse table: ← → Space PageUp PageDown still move the live slides
+      if (plain && si.dataset.fromTable === '1' && ['ArrowLeft', 'ArrowRight', ' ', 'PageUp', 'PageDown'].includes(e.key)) {
+        e.preventDefault();
+        handleKey({ key: e.key, ctrl: false, shift: e.shiftKey });
+        return;
+      }
       const completing = si.dataset.completing === '1' && si.selectionStart < si.selectionEnd && si.selectionEnd === si.value.length;
       if (completing && (e.key === ' ' || e.key === 'Tab' || e.key === 'ArrowRight' || e.key === ':' || /^\d$/.test(e.key))) {
         // keep the completed book name: "gen5" -> "Genesis 5"

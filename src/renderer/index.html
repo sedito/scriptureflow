@@ -33,6 +33,7 @@
         <button data-mode="full" class="active tb-btn" title="Full screen output"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="lbl">Full screen</span></button>
         <button data-mode="lowerthird" class="tb-btn" title="Lower third over a transparent background, for OBS or vMix"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18"/><path d="M7 17h7"/></svg><span class="lbl">Lower third</span></button>
       </div>
+      <button id="btn-sermon" class="toggle tb-btn tb-sermon" title="Sermon timer: show the countdown full screen on the stage display and start it. Click again to go back to the normal stage display (the timer keeps running in its corner). Minutes, pause and reset are in the Stage tab."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg><span class="lbl" id="sermon-label">Sermon Timer</span></button>
       <button id="btn-black" class="toggle tb-btn tb-logo" title="Show the church logo on the screens (B). Click again to go back. Choose the logo in ☰ Menu → Settings."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M10 4h4"/><path d="M5 22V11l7-5 7 5v11"/><path d="M10 22v-4a2 2 0 0 1 4 0v4"/><path d="M2 22h20"/></svg><span class="lbl">Logo</span><kbd>B</kbd></button>
       <button id="btn-panic" class="toggle danger tb-btn tb-panic panic-btn" title="Clear: cover every output at once with black or the church logo, and clear the stage display except the sermon timer (F12). Press again to go back."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span class="lbl">Clear</span><kbd>F12</kbd></button>
     </div>
@@ -93,11 +94,6 @@
           <span id="follow-label"></span>
           <button id="btn-follow-lock" class="small toggle" title="Lock the followed passage">🔓</button>
         </span>
-        <span class="media-ctl" id="live-media-ctl" hidden>
-          <button id="btn-vid-play" class="small" title="Play / pause the video">❚❚ Pause</button>
-          <button id="btn-vid-restart" class="small" title="Restart the video">⟲</button>
-          <button id="btn-vid-mute" class="small" title="Mute / unmute the video sound">🔊</button>
-        </span>
         <span class="state-tags" id="live-tags"></span>
       </div>
       <ol class="slide-list" id="live-slides"></ol>
@@ -106,6 +102,16 @@
         <div class="tb-spacer"></div>
         <button id="live-prev" class="small" title="Previous verse (←)">‹</button>
         <button id="live-next" class="small" title="Next verse (→)">›</button>
+      </div>
+      <div class="vid-bar" id="live-vid-bar" hidden>
+        <button id="btn-vid-restart" class="small" title="Back to the start">⏮</button>
+        <button id="btn-vid-back" class="small" title="Back 10 seconds">−10s</button>
+        <button id="btn-vid-play" class="small vid-play" title="Play / pause the video">❚❚</button>
+        <button id="btn-vid-fwd" class="small" title="Forward 10 seconds">+10s</button>
+        <span class="vid-time" id="vid-pos">0:00</span>
+        <input type="range" id="vid-seek" min="0" max="1" step="0.1" value="0" title="Drag to move through the video">
+        <span class="vid-time" id="vid-dur">0:00</span>
+        <button id="btn-vid-mute" class="small" title="Mute / unmute the video sound">🔊</button>
       </div>
       <div class="alert-strip" id="alert-strip" hidden>
         <span class="lbl">ALERT</span><span class="txt" id="alert-strip-text"></span>

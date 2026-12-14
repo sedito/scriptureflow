@@ -208,8 +208,13 @@
       const v = src && src.kind === 'video' ? this.el.mbox.querySelector('video') : null;
       if (v) {
         ctl = ctl || { playing: true, seq: 0 };
-        if (this.mediaSeq !== undefined && ctl.seq !== this.mediaSeq) { try { v.currentTime = 0; } catch { /* not loaded */ } }
+        const fresh = this.mediaSeq === undefined;
+        if (!fresh && ctl.seq !== this.mediaSeq) { try { v.currentTime = 0; } catch { /* not loaded */ } }
         this.mediaSeq = ctl.seq;
+        // the operator moved the progress bar (a seek made before this video opened is not repeated)
+        const sn = ctl.seek ? ctl.seek.n : undefined;
+        if (!fresh && sn !== undefined && sn !== this.seekN) { try { v.currentTime = ctl.seek.t; } catch { /* not loaded */ } }
+        this.seekN = sn;
         if (ctl.playing) v.play().catch(() => {}); else v.pause();
       }
     }

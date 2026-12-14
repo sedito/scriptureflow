@@ -3,7 +3,7 @@
 // It loads Processing.NDI.Lib.x64.dll from the NDI Runtime (installed with the free NDI Tools)
 // through koffi and sends the BGRA frames it is given.
 //
-// messages in:  {type:'init', dll, name, alpha, fake}  {type:'frame', width, height, fps, data}  {type:'stop'}
+// messages in:  {type:'init', dll, name, alpha, fake}  {type:'frame', width, height, stride, fps, data}  {type:'stop'}
 // messages out: {type:'ready'}  {type:'error', message}  {type:'stats', connections, frames}
 'use strict';
 
@@ -66,7 +66,7 @@ function sendFrame(msg) {
     frame_rate_N: (msg.fps || 30) * 1000, frame_rate_D: 1000, picture_aspect_ratio: msg.width / msg.height,
     frame_format_type: 1,                         // progressive
     timecode: 0x7fffffffffffffffn,                // let NDI make the timecode
-    p_data: data, line_stride_in_bytes: msg.width * 4, p_metadata: null, timestamp: 0n
+    p_data: data, line_stride_in_bytes: msg.stride || msg.width * 4, p_metadata: null, timestamp: 0n
   });
 }
 

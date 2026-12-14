@@ -48,7 +48,7 @@ class Outputs extends EventEmitter {
     this.config = null;           // last open() config
     this.state = null;            // last projector state
     this.stageState = null;       // last stage state
-    this.stream = { window: false, ndi: false, background: 'green', ndiName: 'ScriptureFlow', size: '1920x1080' };
+    this.stream = { window: false, ndi: false, background: 'green', ndiName: 'ScriptureFlow', size: '1920x1080', ndiContent: 'full' };
     this.streamWin = null;
     this.ndi = { state: 'off', error: null, connections: 0, frames: 0, dll: null };
     this.ndiProc = null; this.ndiSource = null; this.ndiTimer = null;
@@ -178,7 +178,7 @@ class Outputs extends EventEmitter {
     const prev = this.stream;
     this.stream = Object.assign({}, this.stream, cfg || {});
     const s = this.stream;
-    const look = (x) => [x.background, x.size].join('|');
+    const look = (x) => [x.background, x.size, x.ndiContent].join('|');
     // window for OBS/vMix window capture
     if (!s.window || prev.size !== s.size) this.closeStreamWindow();
     if (s.window && !this.streamWin) this.openStreamWindow();
@@ -237,7 +237,8 @@ class Outputs extends EventEmitter {
     }
     const s = this.stream;
     const [w, h] = s.size.split('x').map(Number);
-    const alpha = s.background === 'transparent';
+    const full = s.ndiContent !== 'lowerthird';
+    const alpha = !full && s.background === 'transparent';
     this.setNdi({ state: 'starting', error: null, dll, connections: 0, frames: 0 });
     let proc;
     try {
@@ -249,7 +250,7 @@ class Outputs extends EventEmitter {
     this.ndiProc = proc;
     proc.on('message', (m) => {
       if (proc !== this.ndiProc) return;
-      if (m.type === 'ready') { this.setNdi({ state: 'on' }); this.startNdiSource(w, h, alpha); }
+      if (m.type === 'ready') { this.setNdi({ state: 'on' }); this.startNdiSource(w, h, alpha, full); }
       else if (m.type === 'error') { this.stopNdi(); this.setNdi({ state: 'error', error: 'NDI: ' + m.message }); }
       else if (m.type === 'stats') { this.ndi.connections = m.connections; this.ndi.frames = m.frames; this.emitStatus(); }
       else if (m.type === 'probe') { this.ndi.probe = m; }
@@ -264,17 +265,23 @@ class Outputs extends EventEmitter {
     proc.postMessage({ type: 'init', dll, name: s.ndiName || 'ScriptureFlow', alpha, fake });
   }
 
-  startNdiSource(w, h, alpha) {
-    const src = new FrameSource('overlay', {
-      width: w, height: h, fps: 30, origin: this.opts.origin, preload: this.opts.preload,
-      transparent: alpha, query: { bg: alpha ? 'transparent' : 'green' }
-    });
+  // full: exactly what the projector shows (role program, no camera); otherwise the lower third on green
+  // or on nothing (transparent)
+  startNdiSource(w, h, alpha, full) {
+    const src = full
+      ? new FrameSource('program', { width: w, height: h, fps: 30, origin: this.opts.origin, preload: this.opts.preload })
+      : new FrameSource('overlay', {
+        width: w, height: h, fps: 30, origin: this.opts.origin, preload: this.opts.preload,
+        transparent: alpha, query: { bg: alpha ? 'transparent' : 'green' }
+      });
     this.ndiSource = src;
     let lastSent = 0;
     const push = () => {
       if (!this.ndiProc || !src.latest || src !== this.ndiSource) return;
       lastSent = Date.now();
-      try { this.ndiProc.postMessage({ type: 'frame', width: src.size.width, height: src.size.height, fps: 30, data: src.latest }); } catch { /* process gone */ }
+      // the offscreen page can come out a few pixels taller (1920x1084): send exactly the chosen size
+      const fw = Math.min(src.size.width, w), fh = Math.min(src.size.height, h);
+      try { this.ndiProc.postMessage({ type: 'frame', width: fw, height: fh, stride: src.size.width * 4, fps: 30, data: src.latest }); } catch { /* process gone */ }
     };
     src.onFrame = push;
     src.onFail = (msg) => this.setNdi({ error: msg });

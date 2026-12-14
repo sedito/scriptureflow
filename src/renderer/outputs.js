@@ -41,10 +41,43 @@
 
   function ndiText(n) {
     if (!n) return '';
-    if (n.state === 'on') return `On: ${n.connections ? n.connections + ' receiver' + (n.connections === 1 ? '' : 's') + ' connected' : 'waiting for OBS/vMix to connect'}`;
+    if (n.state === 'on') return `On: ${n.connections ? n.connections + ' receiver' + (n.connections === 1 ? '' : 's') + ' connected' : 'waiting for OBS/vMix to connect (if OBS shows the name but a black picture, check Windows Firewall below)'}`;
     if (n.state === 'starting') return 'Starting…';
     if (n.state === 'error') return n.error || 'Error';
     return n.found ? 'Off' : 'Off · the NDI Runtime is not installed (free NDI Tools from ndi.video)';
+  }
+
+  // Windows Firewall: OBS on another PC sees the NDI name even when the firewall blocks the picture
+  let fwState = null;
+  function firewallText(f) {
+    if (!f) return 'Checking Windows Firewall…';
+    const net = f.network ? ` (this network is marked ${f.network})` : '';
+    return {
+      allowed: '✓ Windows Firewall lets other devices connect to ScriptureFlow' + net + '.',
+      blocked: '⚠ Windows Firewall blocks other devices' + net + ': OBS sees the NDI name but gets a black picture, and phones can\'t connect.',
+      none: '⚠ ScriptureFlow is not allowed through Windows Firewall yet' + net + ': other devices may see the NDI name but get a black picture.',
+      'other-network': '⚠ ScriptureFlow is allowed on other networks, not on this one' + net + ': other devices get a black picture.',
+      unknown: 'Could not read the Windows Firewall settings.'
+    }[f.state] || '';
+  }
+  async function drawFirewall(body, fresh) {
+    const t = $('#fw-text', body), b = $('#fw-allow', body);
+    if (!t) return;
+    if (fresh || !fwState) { t.textContent = firewallText(null); fwState = await window.lw.firewallCheck(); }
+    if (!body.isConnected) return;
+    t.textContent = firewallText(fwState);
+    t.className = 'hint ' + (fwState.state === 'allowed' ? 'ok-text' : fwState.state === 'unknown' ? '' : 'warn-text');
+    b.hidden = fwState.state === 'allowed';
+  }
+  async function allowFirewall(body) {
+    const b = $('#fw-allow', body);
+    b.disabled = true; b.textContent = 'Waiting for Windows…';
+    app.toast('Windows asks for permission: click Yes');
+    fwState = await window.lw.firewallAllow();
+    b.disabled = false; b.textContent = 'Allow ScriptureFlow through the firewall';
+    drawFirewall(body);
+    if (fwState.state === 'allowed') app.toast('Other devices can now connect: in OBS, pick the NDI source again', 'ok');
+    else if (fwState.declined) app.toast('Windows did not give permission. Ask whoever looks after this PC to click Yes, or allow ScriptureFlow in Windows Security → Firewall.', 'error');
   }
 
   function displaysDialog() {
@@ -67,20 +100,28 @@
               </select></td></tr>`).join('')}
           </table>
           <p class="hint">Several displays can show the projector. The stage display shows the current and next slide, the sermon timer and messages from the booth (Stage tab). <b>Output On</b> opens them all; a display with this window on it still works but covers it.</p>
-          <div class="section-title">Stream output (lower third for OBS / vMix)</div>
-          <p class="hint" style="margin-top:0">Always the lower third, whatever the projector shows: lyrics and verses in a bar, no photos or videos.</p>
+          <div class="section-title">Stream output and NDI (for OBS / vMix)</div>
+          <p class="hint" style="margin-top:0">The Stream output window is always the lower third: lyrics and verses in a bar on the key colour, no photos or videos. NDI can send the same lower third, or the full screen exactly as the projector shows it.</p>
           <label class="check"><input type="checkbox" id="so-window" ${st.window ? 'checked' : ''}> Open a <b>Stream output</b> window on the key colour (capture it with Window Capture and a Chroma Key filter)</label>
           <label class="check"><input type="checkbox" id="so-ndi" ${st.ndi ? 'checked' : ''}> Send it over <b>NDI</b> to OBS (DistroAV plugin), vMix or other NDI software on the network</label>
           <div class="row">
             <label class="field">NDI source name<input type="text" id="so-name" value="${app.esc(st.ndiName)}" maxlength="40"></label>
-            <label class="field">NDI background<select id="so-bg">
+            <label class="field">NDI picture<select id="so-content">
+              <option value="full" ${st.ndiContent !== 'lowerthird' ? 'selected' : ''}>Full screen (what the projector shows)</option>
+              <option value="lowerthird" ${st.ndiContent === 'lowerthird' ? 'selected' : ''}>Lower third only (words in a bar)</option></select></label>
+            <label class="field">Lower-third background<select id="so-bg" ${st.ndiContent !== 'lowerthird' ? 'disabled' : ''}>
               <option value="transparent" ${st.background === 'transparent' ? 'selected' : ''}>Transparent (no keying needed)</option>
               <option value="green" ${st.background !== 'transparent' ? 'selected' : ''}>Key colour (green)</option></select></label>
             <label class="field">Size<select id="so-size">
               <option value="1920x1080" ${st.size === '1920x1080' ? 'selected' : ''}>1920×1080</option>
               <option value="1280x720" ${st.size === '1280x720' ? 'selected' : ''}>1280×720</option></select></label>
           </div>
-          <div class="hint">NDI: <span id="ndi-state">${app.esc(ndiText(outStatus && outStatus.ndi))}</span></div>`;
+          <div class="hint">NDI: <span id="ndi-state">${app.esc(ndiText(outStatus && outStatus.ndi))}</span></div>
+          <div class="fw-row"><span class="hint" id="fw-text"></span>
+            <button id="fw-allow" hidden title="Adds a Windows Firewall rule so OBS, vMix and phones on the network can connect. Windows asks for permission once.">Allow ScriptureFlow through the firewall</button></div>`;
+        $('#so-content', b).onchange = (e) => { $('#so-bg', b).disabled = e.target.value !== 'lowerthird'; };
+        $('#fw-allow', b).onclick = () => allowFirewall(b);
+        drawFirewall(b, true);
       },
       buttons: [{ label: 'Cancel' }, {
         label: 'Save', cls: 'primary', onClick: async () => {
@@ -91,7 +132,7 @@
           const next = {
             window: $('#so-window', body).checked, ndi: $('#so-ndi', body).checked,
             ndiName: $('#so-name', body).value.trim().replace(/[^\w .()-]/g, '') || 'ScriptureFlow',
-            background: $('#so-bg', body).value, size: $('#so-size', body).value
+            background: $('#so-bg', body).value, size: $('#so-size', body).value, ndiContent: $('#so-content', body).value
           };
           S.settings.outputs.stream = next;
           app.saveSettings();
@@ -149,6 +190,26 @@
     el.textContent = fmt(left) + (t.running ? '' : ' ❚❚');
     el.className = 'stage-timer' + (left < 0 ? ' over' : left <= t.warn ? ' warn' : '');
     $('#stage-dot').hidden = !t.running && !S.stage.message;
+    renderSermonButton(left);
+  }
+
+  // the Sermon Timer button in the header: on while the stage display shows the timer full screen
+  function renderSermonButton(left) {
+    const b = $('#btn-sermon');
+    if (!b) return;
+    const t = T(), on = S.stage.onLive === 'full';
+    b.classList.toggle('on', on);
+    b.classList.toggle('warn', on && left >= 0 && left <= t.warn);
+    b.classList.toggle('over', on && left < 0);
+    $('#sermon-label').textContent = on ? fmt(left) + (t.running ? '' : ' ❚❚') : 'Sermon Timer';
+  }
+  function sermonButton() {
+    if (S.stage.onLive === 'full') { setOnLive('off'); app.toast('Stage display back to normal: the sermon timer keeps running in its corner'); }
+    else {
+      timerStart();
+      setOnLive('full');
+    }
+    renderTimer();
   }
 
   // where the sermon timer shows: 'off' (top of the stage display), 'full' (the stage display shows
@@ -246,6 +307,8 @@
               <label class="field">Network (the church Wi-Fi)<select id="rm-addr"></select></label>
               <div class="hint" id="rm-status"></div>
               <p class="hint">Scan the code with the phone's camera, or type the address. The phone shows what you see here: the live output, this screen, Preview and Live with their slides and the schedule, with Next/Back, Go Live, Logo, Clear, the sermon timer and stage messages. The phone must be on the same network as this PC. If Windows asks, allow ScriptureFlow on <b>private</b> networks.</p>
+              <div class="fw-row"><span class="hint" id="fw-text"></span>
+                <button id="fw-allow" hidden title="Adds a Windows Firewall rule so phones, OBS and vMix on the network can connect. Windows asks for permission once.">Allow ScriptureFlow through the firewall</button></div>
             </div>
             <div class="rm-qrbox"><div id="rm-qr"></div><div class="rm-url" id="rm-url"></div></div>
           </div>`;
@@ -264,6 +327,8 @@
         $('#rm-port', b).onchange = apply;
         $('#rm-newpin', b).onclick = () => { $('#rm-pin', b).value = newPin(); apply(); };
         $('#rm-addr', b).onchange = (e) => { r.address = e.target.value; app.saveSettings(); draw(); };
+        $('#fw-allow', b).onclick = () => allowFirewall(b);
+        drawFirewall(b, true);
       },
       buttons: [{ label: 'Close' }],
       onClose: () => { mdl = null; }
@@ -312,6 +377,7 @@
     $('#st-min').onchange = (e) => { st.minutes = Math.max(1, Math.min(300, +e.target.value || 30)); app.saveSettings(); if (!T().running) timerReset(); };
     $('#st-warn').onchange = (e) => { st.warnMinutes = Math.max(0, +e.target.value || 0); T().warn = st.warnMinutes * 60; app.saveSettings(); app.pushStage(); };
     $('#st-start').onclick = timerStart;
+    $('#btn-sermon').onclick = sermonButton;
     $('#st-pause').onclick = timerPause;
     $('#st-reset').onclick = timerReset;
     $('#st-minus').onclick = () => timerAdd(-60);

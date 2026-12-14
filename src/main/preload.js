@@ -120,6 +120,8 @@ contextBridge.exposeInMainWorld('lw', {
   // outputs: display roles, stage display, stream output (window + NDI)
   outputsStatus: () => ipcRenderer.invoke('outputs:status'),
   setStreamOutput: (cfg) => ipcRenderer.invoke('outputs:stream', cfg),
+  firewallCheck: () => ipcRenderer.invoke('firewall:check'),
+  firewallAllow: () => ipcRenderer.invoke('firewall:allow'),
   onOutputsStatus: (cb) => ipcRenderer.on('outputs:status', (_e, s) => cb(s)),
   sendStageState: (st) => ipcRenderer.send('stage:state', st),
   getStageState: () => ipcRenderer.invoke('stage:getState'),
