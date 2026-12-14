@@ -23,7 +23,8 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14   # Apple Silicon (arm64)
+    runs-on: macos-13   # Intel x64 (arm64 runners are gated on new/private repos). The x64 app runs on
+                        # Apple Silicon via Rosetta 2; switch to macos-14 + x64->arm64 once arm64 runners are available.
     env:
       WHISPER_TAG: v1.8.4   # keep in step with scripts/setup-assets.js (Windows engine)
     steps:
